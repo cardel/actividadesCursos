@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El clúster que deja minikube start</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  #cuerpo-puertos td:first-child { font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>El clúster que deja <code>minikube start</code></h1>
+  <p class="intro">Una orden levanta un clúster de Kubernetes sobre el mismo motor de
+  contenedores de las sesiones anteriores. Lo que queda en la máquina se puede contar:
+  un contenedor, cinco puertos publicados y cuatro componentes que tienen que decir
+  <code>Running</code>. Antes de ver cada número hay que escoger uno.</p>
+
+  <div class="carta">
+    <h2>1. Lo que apareció en la máquina</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">#</span><span class="txt">Arrancar el cluster: un nodo, sobre Docker</span></div>
+      <div class="linea bloque-1"><span class="num">$</span><span class="txt">minikube start --cpus=2 --memory=2g --driver=docker</span></div>
+      <div class="linea bloque-2"><span class="num">$</span><span class="txt">docker ps</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">CONTAINER ID   IMAGE                                 STATUS          NAMES</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">5eeed819be57   gcr.io/k8s-minikube/kicbase:v0.0.46   Up 56 seconds   minikube</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántos contenedores deja esa orden en
+    el motor de la máquina?</p>
+    <div class="opciones" id="op-contenedores"></div>
+    <div id="ver-contenedores" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Qué corre dentro de ese contenedor?</p>
+    <div class="opciones" id="op-dentro">
+      <button data-op="vacio">Nada todavía: es la máquina en blanco donde se crearán los Pods</button>
+      <button data-op="correcta">El plano de control y el kubelet del único nodo del clúster</button>
+      <button data-op="cliente">El cliente <code>kubectl</code>, que desde ahí manda las órdenes</button>
+      <button data-op="etcd">Solo <code>etcd</code>: el resto del plano corre en el equipo</button>
+    </div>
+    <div id="ver-dentro" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Los cinco puertos publicados</h2>
+    <div class="codigo">
+      <div class="linea"><span class="num"></span><span class="txt">PORTS</span></div>
+      <div class="linea bloque-1"><span class="num"></span><span class="txt">127.0.0.1:32768->22/tcp     127.0.0.1:32769->2376/tcp</span></div>
+      <div class="linea bloque-1"><span class="num"></span><span class="txt">127.0.0.1:32770->5000/tcp   127.0.0.1:32771->8443/tcp</span></div>
+      <div class="linea bloque-1"><span class="num"></span><span class="txt">127.0.0.1:32772->32443/tcp</span></div>
+    </div>
+    <p style="margin-top:0.9rem">Diga para qué sirve cada puerto interno.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Puerto</th><th>Para qué</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-puertos"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-puertos">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-puertos"></span>
+    </div>
+    <div class="chips" id="chips-puertos" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuál de los cinco puertos publicados
+    atiende las órdenes de <code>kubectl</code>?</p>
+    <div class="opciones" id="op-api"></div>
+    <div id="ver-api" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. <code>minikube status</code></h2>
+    <div class="codigo">
+      <div class="linea bloque-2"><span class="num">$</span><span class="txt">minikube status</span></div>
+    </div>
+    <p style="margin-top:0.7rem">De lo que contesta, los componentes <code>host</code>,
+    <code>kubelet</code> y <code>apiserver</code> tienen que aparecer como
+    <code>Running</code>, y <code>kubeconfig</code> como <code>Configured</code>. Desde ese
+    punto <code>kubectl</code> ya habla con el clúster.</p>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">De los cuatro, el último no dice
+    <code>Running</code> sino <code>Configured</code>. ¿Qué informa?</p>
+    <div class="opciones" id="op-status">
+      <button data-op="archivo">Que el archivo existe, aunque falte decirle a qué clúster apunta</button>
+      <button data-op="demonio">Que hay un proceso más, el que mantiene la configuración al día</button>
+      <button data-op="nube">Que las credenciales del proveedor de nube quedaron cargadas</button>
+      <button data-op="correcta">Que <code>kubectl</code> ya sabe a qué clúster hablarle y con qué credenciales</button>
+    </div>
+    <div id="ver-status" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Lo que este clúster no puede mostrar</h2>
+    <p style="margin-top:0">El clúster tiene un nodo y ese nodo es el contenedor
+    <code>minikube</code>, con los <code>--cpus=2</code> y los <code>--memory=2g</code> que se
+    pidieron.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Qué prueba de la sesión anterior no se
+    puede repetir aquí?</p>
+    <div class="opciones" id="op-unnodo">
+      <button data-op="matar">Matar una réplica y ver quién la vuelve a levantar</button>
+      <button data-op="balanceo">Repartir el tráfico de un nombre entre varias réplicas</button>
+      <button data-op="correcta">Apagar el nodo de una réplica y verla aparecer en otro</button>
+      <button data-op="escalar">Subir las réplicas de un servicio y contar las que quedan</button>
+    </div>
+    <div id="ver-unnodo" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Con todo en un contenedor, ¿entre quiénes
+    se reparten esos 2 núcleos y esos 2 GB?</p>
+    <div class="opciones" id="op-recursos">
+      <button data-op="correcta">Entre el plano de control, el kubelet y los Pods de la carga, que están todos ahí</button>
+      <button data-op="pods">Entre los Pods, porque el plano corre fuera y usa los del equipo</button>
+      <button data-op="mitad">Mitad para el plano y mitad para la carga, como fija Minikube</button>
+      <button data-op="suma">Entre los Pods, y cada uno pide al equipo lo que le falte</button>
+    </div>
+    <div id="ver-recursos" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Al terminar la sesión</h2>
+    <p style="margin-top:0">Quedan Pods aplicados y mañana hay que seguir con ellos, pero la
+    máquina se necesita libre esta noche.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Cuál de las dos órdenes del tema deja
+    los objetos del clúster donde están?</p>
+    <div class="opciones" id="op-cierre">
+      <button data-op="delete"><code>minikube delete</code>, que apaga el nodo y lo deja listo</button>
+      <button data-op="correcta"><code>minikube stop</code>, que apaga el contenedor del nodo</button>
+      <button data-op="docker"><code>docker stop minikube</code>, sin que Minikube se entere</button>
+      <button data-op="ninguna">Ninguna: hay que exportar los manifiestos antes de apagar</button>
+    </div>
+    <div id="ver-cierre" class="veredicto"></div>
+    <div class="nota">La orden que borra el clúster es <code>minikube delete</code>, y se lleva
+    con él los objetos aplicados. El archivo del manifiesto queda en el disco, así que un
+    clúster nuevo se puebla con el mismo <code>kubectl apply</code>.</div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Arranque el clúster, aplique <code>01-pod-basico/pod.yaml</code> y
+    averigüe desde el equipo a qué dirección y a qué puerto está hablando
+    <code>kubectl</code>. Entre después al nodo con <code>minikube ssh</code>, liste los
+    contenedores que hay ahí dentro y diga cuántos de ellos no son de la carga que usted
+    aplicó.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="entorno.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

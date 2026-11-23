@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano de control y nodos</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  #cuerpo-componentes td:first-child { text-align: left; }
+  #cuerpo-camino td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Plano de control y nodos</h1>
+  <p class="intro">Siete componentes, repartidos entre el plano de control y cada nodo. Lo que
+  hay que poder hacer con ellos es dos cosas: decir de qué lado vive cada uno y seguir el camino
+  de un <code>kubectl apply</code> hasta el contenedor corriendo. Con eso, un Pod que no
+  arranca deja de ser un misterio y pasa a ser un componente que no pudo hacer su trabajo.</p>
+
+  <div class="carta">
+    <h2>1. De qué lado vive cada componente</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Componente</th><th>De qué lado</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-componentes"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-componentes">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-componentes"></span>
+    </div>
+    <div class="chips" id="chips-componentes" style="margin-top:0.7rem"></div>
+    <div class="nota">En producción el plano de control tiene varias réplicas, y en el clúster
+    de Minikube los siete viven dentro del mismo contenedor.</div>
+  </div>
+
+  <div class="carta">
+    <h2>2. El camino de un <code>kubectl apply</code></h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">$</span><span class="txt">kubectl apply -f pod.yaml</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">pod/web created</span></div>
+      <div class="linea bloque-2"><span class="num">$</span><span class="txt">kubectl get pod web -o wide</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">NAME   READY   STATUS    IP           NODE</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">web    1/1     Running   10.244.0.7   minikube</span></div>
+    </div>
+    <p style="margin-top:0.9rem">Entre las dos salidas pasaron cuatro cosas. Diga quién hizo
+    cada una.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Qué pasó</th><th>Quién</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-camino"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-camino">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-camino"></span>
+    </div>
+    <div class="chips" id="chips-camino" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">De los siete componentes, ¿cuántos nombra
+    ese camino?</p>
+    <div class="opciones" id="op-toca"></div>
+    <div id="ver-toca" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Qué significa que el API server sea el
+    punto único de entrada?</p>
+    <div class="opciones" id="op-apiserver">
+      <button data-op="conexion">Que atiende una conexión a la vez, y de ahí que se replique</button>
+      <button data-op="kubectl">Que <code>kubectl</code> es el único programa que puede hablarle</button>
+      <button data-op="correcta">Que todo cambio pasa por él, que valida y persiste en <code>etcd</code></button>
+      <button data-op="directo">Que los demás componentes se avisan entre ellos sin pasar por él</button>
+    </div>
+    <div id="ver-apiserver" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Cómo escoge el scheduler</h2>
+    <p style="margin-top:0;margin-bottom:0.3rem">El scheduler filtra los nodos y puntúa los que
+    quedan. ¿Qué mira?</p>
+    <div class="opciones" id="op-scheduler">
+      <button data-op="uso">La CPU que cada nodo esté usando en el momento de llegar el Pod</button>
+      <button data-op="correcta">Los <code>requests</code> del Pod, los taints del nodo y la afinidad</button>
+      <button data-op="turnos">El orden en que llegaron los manifiestos, un Pod por nodo por turnos</button>
+      <button data-op="imagen">El nodo que ya tenga descargada la imagen del contenedor</button>
+    </div>
+    <div id="ver-scheduler" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Un Pod se queda en <code>Pending</code>.
+    ¿Quién no pudo hacer su trabajo?</p>
+    <div class="opciones" id="op-pending">
+      <button data-op="kubelet">El kubelet, que recibió la spec y no logró levantar el contenedor</button>
+      <button data-op="api">El API server, que no alcanzó a validar el manifiesto del Pod</button>
+      <button data-op="controller">El controller manager, que todavía no ha creado el objeto</button>
+      <button data-op="correcta">El scheduler, que no encontró nodo con espacio para los <code>requests</code></button>
+    </div>
+    <div id="ver-pending" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Lo que cuesta tener una sola base de datos</h2>
+    <p style="margin-top:0"><code>etcd</code> guarda todo el estado del clúster y lo replica con
+    Raft entre los miembros del plano de control.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">Con tres miembros, ¿cuántos tienen que
+    estar en pie para que el quórum se mantenga?</p>
+    <div class="opciones" id="op-quorum"></div>
+    <div id="ver-quorum" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Se pierde <code>etcd</code> por completo y
+    los nodos siguen encendidos con sus Pods corriendo. ¿Qué queda del clúster?</p>
+    <div class="opciones" id="op-etcd-perdido">
+      <button data-op="correcta">Los contenedores siguen corriendo, y el clúster no: no hay estado deseado</button>
+      <button data-op="nada">Nada cambia: el estado real vive en los nodos y el kubelet lo sostiene</button>
+      <button data-op="reconstruye">El API server lo reconstruye preguntándole a cada kubelet</button>
+      <button data-op="paran">Los kubelets paran sus Pods al perder contacto con el plano</button>
+    </div>
+    <div id="ver-etcd-perdido" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">En producción el plano de control corre
+    con varias réplicas. ¿Qué se consigue?</p>
+    <div class="opciones" id="op-replicas-plano">
+      <button data-op="correcta">Que perder una máquina del plano no deje al clúster sin quien reconcilie</button>
+      <button data-op="carga">Que los Pods de la carga se reparten entre más nodos</button>
+      <button data-op="rapido">Que el scheduler decida más rápido, repartiéndose las decisiones</button>
+      <button data-op="etcd">Que <code>etcd</code> deje de ser la única base de datos del clúster</button>
+    </div>
+    <div id="ver-replicas-plano" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Un nodo que dejó de repartir</h2>
+    <p style="margin-top:0">En un clúster de tres nodos, las peticiones que entran por uno de
+    ellos dejaron de llegar a los Pods. Los Pods de ese nodo están en
+    <code>Running</code> y responden si se les llama por su propia dirección.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Qué componente de ese nodo hay que
+    mirar?</p>
+    <div class="opciones" id="op-proxy">
+      <button data-op="kubelet">El kubelet, que publica los puertos del Pod hacia la red del nodo</button>
+      <button data-op="correcta"><code>kube-proxy</code>, que mantiene las reglas de red de ese nodo</button>
+      <button data-op="runtime">El runtime del contenedor, que adjunta la red a cada Pod</button>
+      <button data-op="api">El API server, que resuelve el nombre del Service en cada petición</button>
+    </div>
+    <div id="ver-proxy" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Para resolver en la máquina</h2>
+    <p style="margin-top:0">En el clúster de Minikube, liste los Pods del namespace
+    <code>kube-system</code> y empareje lo que encuentre con los siete componentes del tema.
+    Diga cuáles aparecen como Pod, cuál no aparece ahí y por qué, y qué pasaría con los Pods de
+    la carga si borrara el Pod del scheduler.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="arquitectura.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

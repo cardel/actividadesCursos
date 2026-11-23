@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La actualización progresiva y la vuelta atrás</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .fila-n label { min-width: 13rem; }
+  #cuerpo-traza td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>La actualización progresiva y la vuelta atrás</h1>
+  <p class="intro">Seis réplicas cambian de <code>nginx:1.25-alpine</code> a
+  <code>nginx:1.27-alpine</code>. Dos números del manifiesto fijan la banda por la que el
+  controlador se puede mover: cuántos Pods vivos como máximo y cuántos disponibles como mínimo.
+  Muévalos, lea la banda y siga después la traza de los ocho momentos del cambio.</p>
+
+  <div class="carta">
+    <h2>1. La banda que fijan los dos números</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">1</span><span class="txt">spec:</span></div>
+      <div class="linea bloque-1"><span class="num">2</span><span class="txt">  replicas: 6</span></div>
+      <div class="linea bloque-2"><span class="num">3</span><span class="txt">  strategy:</span></div>
+      <div class="linea bloque-2"><span class="num">4</span><span class="txt">    type: RollingUpdate</span></div>
+      <div class="linea bloque-2"><span class="num">5</span><span class="txt">    rollingUpdate:</span></div>
+      <div class="linea bloque-2"><span class="num">6</span><span class="txt">      maxSurge: 2          # crea hasta 2 extras</span></div>
+      <div class="linea bloque-2"><span class="num">7</span><span class="txt">      maxUnavailable: 1    # tolera 1 caida durante el rollout</span></div>
+    </div>
+    <div class="fila-n" style="margin-top:0.9rem">
+      <label for="rango-surge"><code>maxSurge</code></label>
+      <input type="range" id="rango-surge" min="0" max="4" step="1" value="2">
+      <span class="valor-n" id="valor-surge">2</span>
+    </div>
+    <div class="fila-n">
+      <label for="rango-unavailable"><code>maxUnavailable</code></label>
+      <input type="range" id="rango-unavailable" min="0" max="4" step="1" value="1">
+      <span class="valor-n" id="valor-unavailable">1</span>
+    </div>
+    <div class="chips" id="chips-banda" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántos Pods vivos tolera el rollout como
+    máximo?</p>
+    <div class="opciones" id="op-techo"></div>
+    <div id="ver-techo" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántos disponibles tiene que haber como
+    mínimo?</p>
+    <div class="opciones" id="op-piso"></div>
+    <div id="ver-piso" class="veredicto"></div>
+    <div class="alerta" id="nota-banda" hidden>Con los dos números en cero la banda se cierra:
+    no se puede crear un Pod de más ni dejar uno de menos, así que no hay movimiento que el
+    controlador pueda hacer para cambiar de versión.</div>
+  </div>
+
+  <div class="carta">
+    <h2>2. La traza del cambio</h2>
+    <p style="margin-top:0">Con los números del manifiesto, <code>maxSurge: 2</code> y
+    <code>maxUnavailable: 1</code>, diga cuántos Pods vivos hay en cada momento.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Paso</th><th>Pods vivos</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-traza"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-traza">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-traza"></span>
+    </div>
+    <div class="chips" id="chips-traza" style="margin-top:0.7rem"></div>
+    <div class="alerta" id="nota-traza" hidden>La columna de Pods vivos nunca pasa de 8 y la de
+    disponibles nunca baja de 5. El controlador avanza por dentro de esa banda, y los dos
+    números del manifiesto son los que la fijan.</div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Los dos extremos de <code>maxUnavailable</code></h2>
+    <p style="margin-top:0;margin-bottom:0.3rem">Con <code>maxUnavailable: 0</code> y el
+    <code>maxSurge</code> del manifiesto, ¿qué cambia?</p>
+    <div class="opciones" id="op-unavailable-cero">
+      <button data-op="correcta">Hay que crear antes de retirar en cada paso, y el cambio entero tarda más</button>
+      <button data-op="nada">Nada: el techo de ocho ya obligaba a crear antes de retirar</button>
+      <button data-op="bloquea">El rollout no arranca: cambiar de versión deja a alguna sin estar lista</button>
+      <button data-op="piso">El piso de disponibles baja a cero y el servicio deja de atender</button>
+    </div>
+    <div id="ver-unavailable-cero" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Con <code>maxUnavailable: 6</code>,
+    ¿cuántos disponibles puede llegar a haber?</p>
+    <div class="opciones" id="op-unavailable-seis"></div>
+    <div id="ver-unavailable-seis" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Cuando la versión nueva no pasa readiness</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">1</span><span class="txt">readinessProbe:</span></div>
+      <div class="linea bloque-1"><span class="num">2</span><span class="txt">  httpGet: { path: /, port: 80 }</span></div>
+      <div class="linea bloque-1"><span class="num">3</span><span class="txt">  periodSeconds: 3</span></div>
+      <div class="linea bloque-2"><span class="num">4</span><span class="txt">$ kubectl set image deployment/web nginx=nginx:1.27-alpine</span></div>
+      <div class="linea bloque-2"><span class="num">5</span><span class="txt">$ kubectl rollout status deployment/web --timeout=90s</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Las dos réplicas nuevas arrancan y nunca
+    pasan readiness. El rollout se detiene ahí. ¿Cuántos Pods vivos hay?</p>
+    <div class="opciones" id="op-detenido-vivos"></div>
+    <div id="ver-detenido-vivos" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Y disponibles, ¿cuántos?</p>
+    <div class="opciones" id="op-detenido-disponibles"></div>
+    <div id="ver-detenido-disponibles" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Qué hace
+    <code>kubectl rollout status</code> mientras tanto?</p>
+    <div class="opciones" id="op-status-espera">
+      <button data-op="rollback">Declara el fallo y devuelve el Deployment a la versión anterior</button>
+      <button data-op="exito">Declara éxito, porque los ocho Pods del techo llegaron a arrancar</button>
+      <button data-op="correcta">Se queda esperando el final del rollout, y nunca declara el éxito</button>
+      <button data-op="corta">Corta el rollout y deja el Deployment en la revisión nueva igual</button>
+    </div>
+    <div id="ver-status-espera" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Si el contenedor no declarara
+    <code>readinessProbe</code>, ¿qué contaría el clúster como disponible?</p>
+    <div class="opciones" id="op-sin-readiness">
+      <button data-op="puerto">Cualquier Pod cuyo puerto 80 acepte conexiones, que es lo de siempre</button>
+      <button data-op="correcta">Cualquier Pod en ejecución, aunque la aplicación no esté lista</button>
+      <button data-op="ninguno">Ninguno, y un Deployment sin sonda no termina nunca su rollout</button>
+      <button data-op="service">Los que un Service tenga seleccionados, porque es quien manda el tráfico</button>
+    </div>
+    <div id="ver-sin-readiness" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. La sonda y el arranque de la aplicación</h2>
+    <p style="margin-top:0">La sonda pregunta cada <code>3</code> segundos y la primera pregunta
+    sale a los 3 segundos de arrancar el contenedor. Escoja cuánto tarda la aplicación en
+    contestar bien.</p>
+    <div class="fila-n">
+      <label for="rango-arranque">la app responde a los</label>
+      <input type="range" id="rango-arranque" min="1" max="20" step="1" value="10">
+      <span class="valor-n" id="valor-arranque">10 s</span>
+    </div>
+    <div class="chips" id="chips-sonda" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántas preguntas falla la sonda antes de
+    que la réplica cuente como disponible?</p>
+    <div class="opciones" id="op-sonda"></div>
+    <div id="ver-sonda" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Deshacer</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">1</span><span class="txt">kubectl rollout history deployment/web</span></div>
+      <div class="linea bloque-1"><span class="num">2</span><span class="txt">kubectl rollout pause deployment/web</span></div>
+      <div class="linea bloque-1"><span class="num">3</span><span class="txt">kubectl rollout resume deployment/web</span></div>
+      <div class="linea bloque-1"><span class="num">4</span><span class="txt">kubectl rollout undo deployment/web --to-revision=2</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿De dónde sale el <code>2</code> de la
+    última línea?</p>
+    <div class="opciones" id="op-history">
+      <button data-op="replicas">Del número de réplicas que tenía la versión a la que se quiere volver</button>
+      <button data-op="imagen">Del tag de la imagen, abreviado al número que la distingue</button>
+      <button data-op="hash">Del hash del ReplicaSet de esa versión, convertido a número</button>
+      <button data-op="correcta">De <code>rollout history</code>, que lista las revisiones guardadas</button>
+    </div>
+    <div id="ver-history" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Con el rollout detenido en el segundo
+    paso, el equipo escribe <code>kubectl rollout pause</code>. ¿Qué queda?</p>
+    <div class="opciones" id="op-pause">
+      <button data-op="correcta">Los Pods que ya entraron se quedan atendiendo, y no entra ninguno más</button>
+      <button data-op="viejas">Las nuevas se detienen y quedan atendiendo solo las viejas</button>
+      <button data-op="reinicia">El rollout vuelve a empezar desde el primer paso al reanudarlo</button>
+      <button data-op="bloqueo">El Deployment queda bloqueado y rechaza cualquier cambio</button>
+    </div>
+    <div id="ver-pause" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">La versión nueva no sirve y hay que volver
+    atrás con el servicio en pie. ¿Qué orden?</p>
+    <div class="opciones" id="op-deshacer">
+      <button data-op="pause"><code>kubectl rollout pause deployment/web</code>, y revisar qué entró</button>
+      <button data-op="borrar"><code>kubectl delete deployment web</code> y aplicar la versión vieja</button>
+      <button data-op="correcta"><code>kubectl rollout undo deployment/web</code>, sin más banderas</button>
+      <button data-op="cero"><code>kubectl scale deployment web --replicas=0</code> y volver a subirlo</button>
+    </div>
+    <div id="ver-deshacer" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>7. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Despliegue <code>14-rolling-rollback</code> con la versión uno,
+    lance el cambio a la dos con un tag que no existe y reconstruya la traza con
+    <code>kubectl get pods --watch</code>: en qué paso se detuvo, cuántos Pods vivos y cuántos
+    disponibles quedaron. Deshaga después y diga qué revisiones aparecen en
+    <code>rollout history</code> al terminar.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="actualizacion.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

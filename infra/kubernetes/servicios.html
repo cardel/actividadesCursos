@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labels, selectors y el Service</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  #tabla-pods td { font-size: 0.85rem; }
+  #tabla-pods td:first-child { font-family: ui-monospace, monospace; }
+  #cuerpo-llegar td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Labels, selectors y el Service</h1>
+  <p class="intro">Los labels no significan nada por sí solos: valen porque otros recursos
+  preguntan por ellos. Arme el selector término a término sobre los cuatro Pods de los dos
+  namespaces y lea cuántos devuelve. Con eso se entiende qué hace un Service, que es
+  exactamente lo mismo para decidir a quién le manda el tráfico.</p>
+
+  <div class="carta">
+    <h2>1. Los labels y el selector</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num"></span><span class="txt">metadata:</span></div>
+      <div class="linea bloque-1"><span class="num"></span><span class="txt">  labels:</span></div>
+      <div class="linea bloque-1"><span class="num"></span><span class="txt">    app: web</span></div>
+      <div class="linea bloque-1"><span class="num"></span><span class="txt">    env: prod</span></div>
+      <div class="linea bloque-1"><span class="num"></span><span class="txt">    tier: frontend</span></div>
+    </div>
+    <p style="margin-top:0.9rem">En el clúster hay dos namespaces, con una réplica en
+    <code>dev</code> y tres en <code>prod</code>:</p>
+    <div class="envoltura-tabla">
+      <table id="tabla-pods">
+        <thead><tr><th>Pod</th><th><code>app</code></th><th><code>env</code></th><th><code>tier</code></th><th>¿lo devuelve?</th></tr></thead>
+        <tbody id="cuerpo-pods"></tbody>
+      </table>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Encienda los términos del selector:</p>
+    <div class="presets" id="terminos"></div>
+    <div class="codigo" style="margin-top:0.7rem">
+      <div class="linea bloque-2"><span class="num">$</span><span class="txt" id="orden-selector"></span></div>
+    </div>
+    <div class="chips" id="chips-selector" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántos Pods devuelve ese selector?</p>
+    <div class="opciones" id="op-selector"></div>
+    <div id="ver-selector" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Qué hace la coma entre dos términos?</p>
+    <div class="opciones" id="op-selector-and">
+      <button data-op="correcta">Pide que el Pod cumpla los dos términos a la vez</button>
+      <button data-op="o">Pide que cumpla alguno de los dos, como hace el <code>in</code></button>
+      <button data-op="orden">Fija el orden de evaluación, para descartar por el más barato</button>
+      <button data-op="separa">Separa dos consultas, y el comando imprime las dos</button>
+    </div>
+    <div id="ver-selector-and" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Por qué hace falta un Service</h2>
+    <p style="margin-top:0;margin-bottom:0.3rem">¿Por qué un cliente no puede usar la dirección
+    de un Pod como destino?</p>
+    <div class="opciones" id="op-efimero">
+      <button data-op="nodo">Porque esa dirección solo se ve desde el nodo donde el Pod corre</button>
+      <button data-op="correcta">Porque cambia cada vez que el Pod se recrea con otro nombre</button>
+      <button data-op="comparte">Porque el Pod no tiene dirección propia: usa la del nodo</button>
+      <button data-op="puerto">Porque hace falta un puerto del nodo y el Pod no publica</button>
+    </div>
+    <div id="ver-efimero" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Tres Pods detrás de un Service de tipo
+    <code>ClusterIP</code>. ¿Cuántas direcciones tiene que conocer el cliente?</p>
+    <div class="opciones" id="op-direcciones-cliente"></div>
+    <div id="ver-direcciones-cliente" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Se borra uno de esos tres Pods y vuelve
+    otro con otra dirección. ¿Qué cambia para el cliente?</p>
+    <div class="opciones" id="op-ip-cambia">
+      <button data-op="reintento">Pierde la conexión y hay que reiniciarlo para que resuelva</button>
+      <button data-op="service">Tiene que resolver otra vez: el Service cambió de dirección</button>
+      <button data-op="correcta">Nada: el nombre y la dirección virtual del Service siguen siendo los mismos</button>
+      <button data-op="editar">Hay que editar el Service con la dirección del Pod que entró</button>
+    </div>
+    <div id="ver-ip-cambia" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Lo que devuelve <code>kubectl get services</code></h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">$</span><span class="txt">kubectl get services</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">NAME            TYPE           CLUSTER-IP       EXTERNAL-IP  PORT(S)          AGE</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">app-service     ClusterIP      10.110.209.140   &lt;none&gt;       3000/TCP         5m</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">hello-node      LoadBalancer   10.105.166.183   &lt;pending&gt;    8080:30877/TCP   4m</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">kubernetes      ClusterIP      10.96.0.1        &lt;none&gt;       443/TCP          22m</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">mysql-service   ClusterIP      10.97.116.108    &lt;none&gt;       3306/TCP         5m</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">nginx-service   NodePort       10.108.217.246   &lt;none&gt;       80:30575/TCP     5m</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">De los cinco Services, ¿cuántos tienen
+    dirección externa?</p>
+    <div class="opciones" id="op-external"></div>
+    <div id="ver-external" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem"><code>hello-node</code> lleva cuatro
+    minutos en <code>&lt;pending&gt;</code>. ¿Por dónde se alcanza mientras tanto?</p>
+    <div class="opciones" id="op-pending-lb">
+      <button data-op="interna">Por la <code>10.105.166.183</code>, la dirección que ya tiene</button>
+      <button data-op="puerto">Por el <code>8080</code>, con que el Service quedó declarado</button>
+      <button data-op="nunca">Por ninguna parte, hasta que alguien le dé una externa</button>
+      <button data-op="correcta">Por el <code>30877</code>, que el clúster le asignó de todos modos</button>
+    </div>
+    <div id="ver-pending-lb" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">El manifiesto de
+    <code>10-services</code> declara <code>nodePort: 30080</code>, y aquí
+    <code>nginx-service</code> aparece con el <code>30575</code>. ¿Qué pasó?</p>
+    <div class="opciones" id="op-nodeport-asignado">
+      <button data-op="ocupado">El <code>30080</code> estaba ocupado y el clúster corrió el número al siguiente</button>
+      <button data-op="correcta">Son dos Services distintos: este no fijó el puerto y lo recibió del rango</button>
+      <button data-op="ignora">El clúster ignora el <code>nodePort</code> y asigna siempre uno suyo</button>
+      <button data-op="interno">El <code>30080</code> es el de dentro y el <code>30575</code> el de fuera</button>
+    </div>
+    <div id="ver-nodeport-asignado" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Llegar a cada tipo desde el equipo</h2>
+    <p style="margin-top:0">En el clúster local, cada tipo de Service se alcanza con una orden
+    distinta. Empareje cada uno con la suya.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Tipo</th><th>Con qué orden</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-llegar"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-llegar">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-llegar"></span>
+    </div>
+    <div class="chips" id="chips-llegar" style="margin-top:0.7rem"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Qué tipo para cada cosa</h2>
+    <p style="margin-top:0">Una aplicación con dos partes: la base de datos, a la que solo le
+    habla el backend, y el backend, que durante la clase hay que abrir en el navegador del
+    equipo. El clúster es el de Minikube.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Qué tipo de Service para cada uno?</p>
+    <div class="opciones" id="op-situacion-tipos">
+      <button data-op="lb"><code>LoadBalancer</code> para los dos, como en producción</button>
+      <button data-op="nodeport"><code>NodePort</code> para los dos, y así es un tipo solo</button>
+      <button data-op="correcta"><code>ClusterIP</code> para la base y <code>NodePort</code> para el backend</button>
+      <button data-op="clusterip"><code>ClusterIP</code> para los dos, con la <code>CLUSTER-IP</code> en el navegador</button>
+    </div>
+    <div id="ver-situacion-tipos" class="veredicto"></div>
+    <div class="nota">Con <code>ClusterIP</code> en los dos también se llega al backend desde el
+    equipo, por <code>kubectl port-forward</code>, y eso sirve para probar. Lo que no da es una
+    dirección que alguien más pueda escribir en su navegador.</div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Aplique <code>07-namespaces-labels</code> y compruebe con
+    <code>kubectl get pods -A -l</code> cuántos Pods devuelve cada uno de los tres selectores
+    del tema. Aplique después <code>10-services</code> y averigüe, con un Pod cliente dentro
+    del clúster, a cuál de las tres réplicas llega cada petición al <code>ClusterIP</code>;
+    diga cómo lo comprobó.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="servicios.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

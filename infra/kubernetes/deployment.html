@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment, ReplicaSet y Pods</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .fila-n label { min-width: 11rem; }
+  #cuerpo-borrado td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Deployment, ReplicaSet y Pods</h1>
+  <p class="intro">El manifiesto declara un Deployment y el clúster termina con tres objetos
+  encadenados. Mueva el número de réplicas y lea cuántos objetos quedan, cuánta CPU se reserva y
+  cuánta memoria puede llegar a usar el conjunto. Las cifras son las de
+  <code>02-deployment/deployment.yaml</code>.</p>
+
+  <div class="carta">
+    <h2>1. Tres objetos encadenados</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">1</span><span class="txt">apiVersion: apps/v1</span></div>
+      <div class="linea bloque-1"><span class="num">2</span><span class="txt">kind: Deployment</span></div>
+      <div class="linea bloque-1"><span class="num">3</span><span class="txt">metadata:</span></div>
+      <div class="linea bloque-1"><span class="num">4</span><span class="txt">  name: web</span></div>
+      <div class="linea bloque-2"><span class="num">5</span><span class="txt">spec:</span></div>
+      <div class="linea bloque-2"><span class="num">6</span><span class="txt">  replicas: 3</span></div>
+      <div class="linea bloque-2"><span class="num">7</span><span class="txt">  selector:</span></div>
+      <div class="linea bloque-2"><span class="num">8</span><span class="txt">    matchLabels:</span></div>
+      <div class="linea bloque-2"><span class="num">9</span><span class="txt">      app: web</span></div>
+      <div class="linea bloque-3"><span class="num">10</span><span class="txt">  template:</span></div>
+      <div class="linea bloque-3"><span class="num">11</span><span class="txt">    metadata:</span></div>
+      <div class="linea bloque-3"><span class="num">12</span><span class="txt">      labels:</span></div>
+      <div class="linea bloque-3"><span class="num">13</span><span class="txt">        app: web</span></div>
+      <div class="linea bloque-3"><span class="num">14</span><span class="txt">    spec:</span></div>
+      <div class="linea bloque-3"><span class="num">15</span><span class="txt">      containers:</span></div>
+      <div class="linea bloque-3"><span class="num">16</span><span class="txt">        - name: nginx</span></div>
+      <div class="linea bloque-3"><span class="num">17</span><span class="txt">          image: nginx:1.27-alpine</span></div>
+      <div class="linea bloque-3"><span class="num">18</span><span class="txt">          resources:</span></div>
+      <div class="linea bloque-3"><span class="num">19</span><span class="txt">            requests:</span></div>
+      <div class="linea bloque-3"><span class="num">20</span><span class="txt">              cpu: "100m"</span></div>
+      <div class="linea bloque-3"><span class="num">21</span><span class="txt">              memory: "64Mi"</span></div>
+      <div class="linea bloque-3"><span class="num">22</span><span class="txt">            limits:</span></div>
+      <div class="linea bloque-3"><span class="num">23</span><span class="txt">              cpu: "500m"</span></div>
+      <div class="linea bloque-3"><span class="num">24</span><span class="txt">              memory: "128Mi"</span></div>
+    </div>
+    <div class="fila-n" style="margin-top:0.9rem">
+      <label for="rango-replicas">réplicas pedidas</label>
+      <input type="range" id="rango-replicas" min="1" max="8" step="1" value="3">
+      <span class="valor-n" id="valor-replicas">3</span>
+    </div>
+    <div class="chips" id="chips-cadena" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántos objetos deja ese manifiesto en el
+    clúster, contando los tres tipos?</p>
+    <div class="opciones" id="op-objetos"></div>
+    <div id="ver-objetos" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">El valor <code>app: web</code> aparece dos
+    veces, en el <code>selector</code> y en los <code>labels</code> de la plantilla. ¿Para qué
+    cada uno?</p>
+    <div class="opciones" id="op-selector">
+      <button data-op="correcta">El selector dice sobre qué Pods manda y la plantilla pone ese label en los que crea</button>
+      <button data-op="nombres">Uno nombra al Deployment y el otro a sus Pods, de ahí el mismo valor</button>
+      <button data-op="deduce">Es redundante: el clúster deduce el selector de la plantilla</button>
+      <button data-op="comentario">El de la plantilla queda como anotación y actúa solo el selector</button>
+    </div>
+    <div id="ver-selector" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Por qué casi nunca se escribe un
+    ReplicaSet a mano?</p>
+    <div class="opciones" id="op-rs-a-mano">
+      <button data-op="una">Porque un ReplicaSet escrito a mano no admite más de una réplica</button>
+      <button data-op="correcta">Porque el Deployment lo crea, lo gobierna y lo reemplaza cuando hace falta</button>
+      <button data-op="labels">Porque no selecciona por labels y habría que enumerar los Pods</button>
+      <button data-op="interno">Porque es un objeto interno y el API server no lo acepta</button>
+    </div>
+    <div id="ver-rs-a-mano" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Lo que el conjunto le pide al nodo</h2>
+    <p style="margin-top:0">Cada réplica reserva <code>100m</code> de CPU y <code>64Mi</code> de
+    memoria, y tiene un techo de <code>500m</code> y <code>128Mi</code>. Mueva el control de
+    arriba y conteste con el número que esté puesto.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Cuántos milicores reserva el scheduler
+    para el conjunto?</p>
+    <div class="opciones" id="op-cpu"></div>
+    <div id="ver-cpu" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuánta memoria puede llegar a usar el
+    conjunto antes de que el kubelet corte, en MiB?</p>
+    <div class="opciones" id="op-memoria"></div>
+    <div id="ver-memoria" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">El clúster de Minikube arrancó con
+    <code>--cpus=2</code>, que son 2000 milicores. Contando solo los
+    <code>requests</code> de este Deployment, ¿cuántas réplicas caben?</p>
+    <div class="opciones" id="op-caben"></div>
+    <div id="ver-caben" class="veredicto"></div>
+    <div class="nota">El <code>requests</code> es lo que el scheduler compromete y el
+    <code>limits</code> es el techo que el kubelet hace cumplir. Un nodo se llena por los
+    <code>requests</code> mucho antes de que su CPU esté ocupada.</div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Los nombres de los Pods</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">$</span><span class="txt">kubectl get deploy,rs,pods -l app=web</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">NAME                                READY  STATUS    RESTARTS  AGE</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">nginx-deployment-65d5b8cd9b-6mqx6   1/1    Running   0         12s</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿De dónde sale el
+    <code>65d5b8cd9b</code> del medio?</p>
+    <div class="opciones" id="op-hash">
+      <button data-op="nodo">Identifica el nodo donde cayó el Pod, y dos Pods de ahí lo comparten</button>
+      <button data-op="azar">Es un identificador al azar, para que dos Pods no coincidan</button>
+      <button data-op="correcta">Identifica al ReplicaSet, y sale de la plantilla del Pod</button>
+      <button data-op="imagen">Es la versión de la imagen, abreviada a diez caracteres</button>
+    </div>
+    <div id="ver-hash" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Se borra ese Pod con <code>kubectl delete
+    pod</code>. ¿Qué nombre lleva el que lo reemplaza?</p>
+    <div class="opciones" id="op-nombre-nuevo">
+      <button data-op="mismo">El mismo, porque el nombre está escrito en el estado deseado</button>
+      <button data-op="correcta">El mismo hash del ReplicaSet, con otro sufijo al final</button>
+      <button data-op="sin">El nombre del Deployment sin sufijo, que es el Pod que falta</button>
+      <button data-op="otro-hash">Otro hash y otro sufijo, porque el ReplicaSet se recrea</button>
+    </div>
+    <div id="ver-nombre-nuevo" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. La traza del borrado</h2>
+    <p style="margin-top:0">El Deployment corre con <code>kubectl scale deployment web
+    --replicas=5</code> y alguien borra un Pod a mano. Diga cuántos Pods hay en cada momento.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Momento</th><th>Pods</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-borrado"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-borrado">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-borrado"></span>
+    </div>
+    <div class="chips" id="chips-borrado" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Ese <code>kubectl scale</code>, ¿qué
+    objeto cambió?</p>
+    <div class="opciones" id="op-escala-objeto">
+      <button data-op="pods">Los Pods, que se crean sin que ningún otro objeto se entere</button>
+      <button data-op="rs">El ReplicaSet, y el Deployment se queda diciendo tres réplicas</button>
+      <button data-op="ninguno">Ninguno: es una orden del momento y no queda escrita</button>
+      <button data-op="correcta">El <code>replicas</code> del Deployment, y el ReplicaSet lo sigue de ahí</button>
+    </div>
+    <div id="ver-escala-objeto" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Apagar sin borrar</h2>
+    <p style="margin-top:0">El servicio no se usa los fines de semana y la máquina hace falta
+    para otra cosa. El lunes tiene que volver como estaba, con su historial.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Qué orden deja eso?</p>
+    <div class="opciones" id="op-cero">
+      <button data-op="delete"><code>kubectl delete -f deployment.yaml</code>, y el lunes aplicarlo otra vez</button>
+      <button data-op="pods"><code>kubectl delete pods -l app=web</code>, que quita los Pods de una</button>
+      <button data-op="correcta"><code>kubectl scale deployment web --replicas=0</code>, y el lunes a cinco</button>
+      <button data-op="nodo"><code>minikube stop</code>, que es lo que libera la máquina de verdad</button>
+    </div>
+    <div id="ver-cero" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Levante <code>02-deployment</code> con cinco réplicas, borre un Pod
+    y mida con <code>kubectl get pods --watch</code> cuántos segundos pasan hasta que vuelve a
+    haber cinco en <code>1/1</code>. Suba después las réplicas hasta que alguna quede en
+    <code>Pending</code>, y diga con qué número ocurrió y qué recurso se agotó.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="deployment.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

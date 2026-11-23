@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Pod y lo que dice kubectl get pods</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .fila-n label { min-width: 13rem; }
+  #cuerpo-salida td:first-child { text-align: left; font-family: ui-monospace, monospace; font-size: 0.8rem; }
+  #cuerpo-estados td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>El Pod y lo que dice <code>kubectl get pods</code></h1>
+  <p class="intro">Un Pod es un grupo de contenedores que comparten dirección, volúmenes y nodo.
+  Mueva cuántos contenedores lleva y diga qué número cambia con eso y qué número no. Después hay
+  que leer una salida real de seis Pods, donde solo dos atienden, y decidir cuál de los otros
+  cuatro va a arrancar solo.</p>
+
+  <div class="carta">
+    <h2>1. La unidad de despliegue</h2>
+    <p style="margin-top:0">Los contenedores de un Pod comparten el mismo namespace de red, el
+    mismo conjunto de volúmenes y el mismo destino de planificación.</p>
+    <div class="fila-n">
+      <label for="rango-contenedores">contenedores en el Pod</label>
+      <input type="range" id="rango-contenedores" min="2" max="5" step="1" value="2">
+      <span class="valor-n" id="valor-contenedores">2</span>
+    </div>
+    <div class="chips" id="chips-pod" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántas direcciones tiene ese Pod?</p>
+    <div class="opciones" id="op-direcciones"></div>
+    <div id="ver-direcciones" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">La app y un sidecar que reenvía sus logs
+    van en el mismo Pod. ¿Cuántas veces atraviesa la red del clúster cada log que uno le pasa al
+    otro?</p>
+    <div class="opciones" id="op-red-sidecar"></div>
+    <div id="ver-red-sidecar" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Por qué esos dos procesos en el mismo Pod
+    y no en dos Pods?</p>
+    <div class="opciones" id="op-sidecar-porque">
+      <button data-op="nodo">Porque dos Pods distintos no pueden caer en el mismo nodo</button>
+      <button data-op="dns">Porque el sidecar necesita el mismo nombre DNS que la app</button>
+      <button data-op="correcta">Porque comparten red y disco sin atravesar la red del clúster, y van muy acoplados</button>
+      <button data-op="logs">Porque el kubelet solo recoge logs de contenedores del mismo Pod</button>
+    </div>
+    <div id="ver-sidecar-porque" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">La app escucha el 80 y al sidecar le
+    ponen también el 80. ¿Qué pasa?</p>
+    <div class="opciones" id="op-puerto-sidecar">
+      <button data-op="dos">Los dos escuchan el 80, cada uno en su dirección del Pod</button>
+      <button data-op="corre">El clúster le corre el puerto al segundo, como el motor</button>
+      <button data-op="rechazo">El API server rechaza el manifiesto por el puerto repetido</button>
+      <button data-op="correcta">El segundo no arranca: el puerto se lo llevó el primero</button>
+    </div>
+    <div id="ver-puerto-sidecar" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Leer una salida real</h2>
+    <p style="margin-top:0">Doce segundos después de aplicar una carpeta de manifiestos:</p>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">$</span><span class="txt">kubectl get pods</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">NAME                                READY  STATUS              RESTARTS      AGE</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">app-deployment-6994f5bd48-4nqc5     0/1    ContainerCreating   0             12s</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">app-deployment-6994f5bd48-m7c8l     0/1    ContainerCreating   0             12s</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">app-deployment-6994f5bd48-mgrtv     0/1    ContainerCreating   0             12s</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">hello-node-58dc948877-59r2s         0/1    ImagePullBackOff    0             4m</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">mysql-0                             1/1    Running             1 (3m ago)    12s</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">nginx-deployment-65d5b8cd9b-6mqx6   1/1    Running             0             12s</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántos de los seis Pods reciben tráfico
+    de un Service?</p>
+    <div class="opciones" id="op-atienden"></div>
+    <div id="ver-atienden" class="veredicto"></div>
+    <p style="margin-top:0.9rem">Diga en qué situación está cada fila.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Pod</th><th>En qué situación</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-salida"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-salida">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-salida"></span>
+    </div>
+    <div class="chips" id="chips-salida" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Las tres de <code>app-deployment</code>
+    muestran <code>0/1</code> en <code>READY</code>. ¿Qué dice ese par?</p>
+    <div class="opciones" id="op-ready">
+      <button data-op="correcta">Que el Pod existe y ningún Service le manda tráfico todavía</button>
+      <button data-op="cero">Que declara un contenedor y pidió levantar cero de ellos</button>
+      <button data-op="falta">Que hay un contenedor corriendo y falta otro por declarar</button>
+      <button data-op="labels">Que el contenedor está listo y falta que un Service lo tome</button>
+    </div>
+    <div id="ver-ready" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem"><code>mysql-0</code> trae <code>1 (3m
+    ago)</code> en <code>RESTARTS</code>. ¿Qué cuenta esa columna?</p>
+    <div class="opciones" id="op-restarts">
+      <button data-op="nodo">Las veces que el Pod cambió de nodo, la última hace tres minutos</button>
+      <button data-op="correcta">Los reinicios del contenedor, y el último fue hace tres minutos</button>
+      <button data-op="espera">Los minutos que lleva esperando a que el kubelet lo atienda</button>
+      <button data-op="descargas">Los intentos de bajar la imagen, que llevan tres minutos</button>
+    </div>
+    <div id="ver-restarts" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. La imagen que no baja</h2>
+    <p style="margin-top:0"><code>hello-node</code> lleva cuatro minutos en
+    <code>ImagePullBackOff</code> mientras los demás Pods llevan doce segundos.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Cuándo arranca?</p>
+    <div class="opciones" id="op-backoff-espera">
+      <button data-op="segundos">En unos segundos, cuando el backoff termine su cuenta</button>
+      <button data-op="espacio">Cuando el nodo tenga espacio: la imagen no cupo en el disco</button>
+      <button data-op="borrar">Al borrar el Pod, porque el nuevo baja la imagen de cero</button>
+      <button data-op="correcta">No arranca: el kubelet reintenta y espera cada vez más</button>
+    </div>
+    <div id="ver-backoff-espera" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">El evento de ese Pod dice:</p>
+    <div class="codigo">
+      <div class="linea bloque-3"><span class="num"></span><span class="txt">Warning  Failed  kubelet  Failed to pull image</span></div>
+      <div class="linea bloque-3"><span class="num"></span><span class="txt">  "registry.k8s.io/echoserver:1.4": no such manifest</span></div>
+    </div>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">De las tres causas típicas, ¿cuál es?</p>
+    <div class="opciones" id="op-manifest">
+      <button data-op="correcta">El tag no existe para la arquitectura del nodo que lo pidió</button>
+      <button data-op="nombre">El nombre del repositorio está mal escrito y no hay tal imagen</button>
+      <button data-op="privado">El registry es privado y falta la credencial con que entrar</button>
+      <button data-op="disco">El nodo se quedó sin espacio y la descarga no alcanzó a caber</button>
+    </div>
+    <div id="ver-manifest" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Estados que conviene reconocer</h2>
+    <p style="margin-top:0">Empareje cada síntoma con el estado que lo nombra.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Síntoma</th><th>Estado</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-estados"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-estados">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-estados"></span>
+    </div>
+    <div class="chips" id="chips-estados" style="margin-top:0.7rem"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Dónde está el mensaje</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">1</span><span class="txt">kubectl get events --sort-by=.lastTimestamp</span></div>
+      <div class="linea bloque-2"><span class="num">2</span><span class="txt">kubectl describe pod hello-node-58dc948877-59r2s</span></div>
+      <div class="linea bloque-3"><span class="num">3</span><span class="txt">kubectl logs hello-node-58dc948877-59r2s --previous</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Sobre el Pod en
+    <code>ImagePullBackOff</code>, ¿qué devuelve la tercera orden?</p>
+    <div class="opciones" id="op-logs-vacio">
+      <button data-op="registry">El error del registry, que es lo que hay que leer aquí</button>
+      <button data-op="correcta">Nada, porque el contenedor no llegó a arrancar nunca</button>
+      <button data-op="kubelet">El log del kubelet, que es quien intentó la descarga</button>
+      <button data-op="anterior">El log del intento anterior, que es lo que pide la bandera</button>
+    </div>
+    <div id="ver-logs-vacio" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Otro Pod, este en
+    <code>CrashLoopBackOff</code>. ¿Dónde está el mensaje que explica la caída?</p>
+    <div class="opciones" id="op-crash-donde">
+      <button data-op="describe">En el bloque <code>Events</code> del <code>describe</code>, que recoge la aplicación</button>
+      <button data-op="eventos">En <code>kubectl get events</code>, con la salida de los procesos</button>
+      <button data-op="correcta">En <code>kubectl logs --previous</code>, que trae el log del contenedor que ya murió</button>
+      <button data-op="actual">En el log del contenedor actual, sin ninguna bandera de más</button>
+    </div>
+    <div id="ver-crash-donde" class="veredicto"></div>
+    <div class="nota">El orden de diagnóstico empieza por <code>get events</code>, que cuenta lo
+    que el scheduler y el kubelet intentaron en todo el namespace, sigue con
+    <code>describe</code> sobre el Pod sospechoso y deja <code>logs</code> para cuando el
+    contenedor llegó a arrancar.</div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Cambie en <code>02-deployment/deployment.yaml</code> el tag de la
+    imagen por uno que no exista, aplique y reconstruya el camino del diagnóstico: qué devuelve
+    <code>kubectl get pods</code>, qué dice el evento más reciente y qué trae el bloque
+    <code>Events</code> del <code>describe</code>. Arregle después el tag y diga cuántos
+    segundos pasan hasta que el Pod queda en <code>1/1</code>, sin borrar nada a mano.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="pod.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

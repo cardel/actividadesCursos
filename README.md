@@ -473,6 +473,14 @@ abrirlas desde el sitio de notas, porque el enlace de vuelta usa el referente.
 |  | [`falso`](infra/introduccion-programacion-paralela/falso.html) | la línea que va y viene |
 |  | [`localidad`](infra/introduccion-programacion-paralela/localidad.html) | la misma matriz, dos recorridos |
 |  | [`walls`](infra/introduccion-programacion-paralela/walls.html) | por qué la frecuencia dejó de subir |
+| `kubernetes` | [`actualizacion`](infra/kubernetes/actualizacion.html) | el techo, el piso y la traza de los ocho pasos |
+|  | [`arquitectura`](infra/kubernetes/arquitectura.html) | los siete componentes y el camino de un apply |
+|  | [`declarativo`](infra/kubernetes/declarativo.html) | el bucle de reconciliación y el manifiesto por secciones |
+|  | [`deployment`](infra/kubernetes/deployment.html) | los tres objetos encadenados y lo que reserva cada réplica |
+|  | [`entorno`](infra/kubernetes/entorno.html) | un contenedor, cinco puertos y un solo nodo |
+|  | [`orquestador`](infra/kubernetes/orquestador.html) | quién repara cuando cae la réplica y cuando cae el host |
+|  | [`pod`](infra/kubernetes/pod.html) | la unidad de despliegue y seis Pods donde dos atienden |
+|  | [`servicios`](infra/kubernetes/servicios.html) | el selector término a término y el nombre estable |
 | `openmp-cpp` | [`comprobar`](infra/openmp-cpp/comprobar.html) | Cómo saber si de verdad corrieron doce hilos |
 |  | [`depurar`](infra/openmp-cpp/depurar.html) | Depurar un programa de OpenMP |
 |  | [`enfoques`](infra/openmp-cpp/enfoques.html) | Tres formas de paralelizar el mismo ciclo |

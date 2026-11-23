@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tres réplicas y un servidor que se cae</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  #cuerpo-momentos td:first-child { text-align: left; }
+  #cuerpo-capacidades td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Tres réplicas y un servidor que se cae</h1>
+  <p class="intro">El punto de partida es el backend de la sesión anterior: tres réplicas
+  levantadas con <code>docker compose up --scale backend=3</code> en una sola máquina. Se mata
+  una réplica, se apaga el host y se repite la prueba sobre un clúster. Lo que hay que seguir es
+  quién reacciona en cada momento y dónde vive ese quién.</p>
+
+  <div class="carta">
+    <h2>1. Lo que comparten las tres réplicas</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">$</span><span class="txt">docker compose ps</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">NAME              STATUS         PORTS</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo-backend-1    Up 5 minutes   8000/tcp</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo-backend-2    Up 5 minutes   8000/tcp</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo-backend-3    Up 5 minutes   8000/tcp</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">Las tres escuchan el mismo puerto interno
+    y las tres corren en el mismo servidor. ¿Qué comparten?</p>
+    <div class="opciones" id="op-comparten">
+      <button data-op="correcta">El kernel, los recursos y el disco de la máquina donde corren</button>
+      <button data-op="puerto">Solo el puerto, que es el que sale repetido en la columna</button>
+      <button data-op="imagen">Solo la imagen: cada contenedor trae su kernel y su disco</button>
+      <button data-op="red">La red del proyecto, y los recursos los pide cada réplica aparte</button>
+    </div>
+    <div id="ver-comparten" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Quién reacciona en cada momento</h2>
+    <div class="codigo">
+      <div class="linea bloque-2"><span class="num">$</span><span class="txt">docker kill demo-backend-2</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo-backend-2</span></div>
+      <div class="linea bloque-2"><span class="num">$</span><span class="txt">docker compose ps</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo-backend-1    Up 5 minutes           8000/tcp</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo-backend-2    Restarting (1)         8000/tcp</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo-backend-3    Up 5 minutes           8000/tcp</span></div>
+      <div class="linea bloque-3"><span class="num">$</span><span class="txt">ssh demo-host</span></div>
+      <div class="linea bloque-3"><span class="num">$</span><span class="txt">sudo systemctl poweroff</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">Connection to demo-host closed by remote host.</span></div>
+    </div>
+    <p style="margin-top:0.9rem">Diga quién repara en cada momento de la traza.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Momento</th><th>Quién repara</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-momentos"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-momentos">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-momentos"></span>
+    </div>
+    <div class="chips" id="chips-momentos" style="margin-top:0.7rem"></div>
+    <div class="alerta" id="nota-momentos" hidden>En el momento del <code>kill</code> el que
+    repara vive dentro de la máquina que falló; cuando cae el nodo de un clúster, vive fuera.
+    Esa es la línea que separa a los dos montajes, y no tiene nada que ver con lo rápido que
+    reaccione cada uno.</div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Las cifras de los dos fallos</h2>
+    <p style="margin-top:0;margin-bottom:0.3rem">Con el host apagado, ¿cuántas réplicas
+    atienden peticiones?</p>
+    <div class="opciones" id="op-apagado"></div>
+    <div id="ver-apagado" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">El mismo servicio en un clúster de tres
+    nodos, y se apaga el nodo donde estaba una réplica:</p>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">$</span><span class="txt">docker service ps demo_backend</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">NAME             NODE        DESIRED   CURRENT</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo_backend.1   node-a      Running   Running</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo_backend.2   node-b      Running   Shutdown</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo_backend.2   node-c      Running   Running</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">demo_backend.3   node-a      Running   Running</span></div>
+    </div>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">De esas cuatro filas, ¿cuántas son tareas
+    que atienden?</p>
+    <div class="opciones" id="op-tareas"></div>
+    <div id="ver-tareas" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Por qué <code>demo_backend.2</code>
+    aparece dos veces?</p>
+    <div class="opciones" id="op-replanifica">
+      <button data-op="dos">El servicio pasó a cuatro tareas: el líder creó una por precaución</button>
+      <button data-op="correcta">Es la misma réplica: la tarea vieja queda en el historial y la nueva corre en otro nodo</button>
+      <button data-op="vuelve">Una espera a que node-b encienda y la otra atiende mientras</button>
+      <button data-op="nombre">El nombre se repite porque la numeración es por nodo</button>
+    </div>
+    <div id="ver-replanifica" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Lo que falló al apagar el host</h2>
+    <div class="codigo">
+      <div class="linea bloque-3"><span class="num">$</span><span class="txt">docker compose ps</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">ERROR: error during connect: ... no such host</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Qué informa ese error?</p>
+    <div class="opciones" id="op-poweroff">
+      <button data-op="dns">Que el nombre dejó de resolverse, con la máquina encendida</button>
+      <button data-op="archivo">Que el archivo del proyecto ya no está en este directorio</button>
+      <button data-op="correcta">Que no hay con quién hablar: Compose vive dentro del host que gestiona</button>
+      <button data-op="permiso">Que el usuario perdió el permiso sobre el socket del motor</button>
+    </div>
+    <div id="ver-poweroff" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Qué separa este fallo del que se arregló
+    con el <code>kill</code>?</p>
+    <div class="opciones" id="op-linea">
+      <button data-op="rapidez">Que el clúster reacciona en menos tiempo que Compose</button>
+      <button data-op="replicas">Que en el clúster el archivo pedía más réplicas y sobraban</button>
+      <button data-op="datos">Que la réplica del clúster vuelve con sus datos y la otra no</button>
+      <button data-op="correcta">Que quien repara vive fuera de la máquina que falló</button>
+    </div>
+    <div id="ver-linea" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Lo que ya tenía el clúster y lo que todavía no</h2>
+    <p style="margin-top:0">Replanificar una réplica caída es lo que Swarm resolvió. Diga de qué
+    lado cae cada una de estas capacidades.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Capacidad</th><th>De qué lado</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-capacidades"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-capacidades">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-capacidades"></span>
+    </div>
+    <div class="chips" id="chips-capacidades" style="margin-top:0.7rem"></div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Una réplica que no está rota</h2>
+    <p style="margin-top:0">La réplica <code>demo_backend.3</code> quedó con la base de datos
+    sin conexión y contesta un error a cada petición. Su proceso sigue vivo y el contenedor
+    nunca se detuvo.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Qué hace Swarm con el tráfico de esa
+    réplica?</p>
+    <div class="opciones" id="op-enferma">
+      <button data-op="correcta">Se lo sigue mandando: nadie distingue viva de lista</button>
+      <button data-op="reinicia">La reinicia: las respuestas con error cuentan como fallo</button>
+      <button data-op="corta">Le corta el tráfico y lo reparte entre las otras dos</button>
+      <button data-op="replanifica">La replanifica en otro nodo, como con una tarea muerta</button>
+    </div>
+    <div id="ver-enferma" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">El servicio tiene que seguir atendiendo
+    cuando la máquina se apague para mantenimiento. ¿Qué hace falta?</p>
+    <div class="opciones" id="op-decision">
+      <button data-op="seis">Subir a seis réplicas en la misma máquina, para que sobren cuando caigan</button>
+      <button data-op="restart">Poner <code>restart: always</code>, que levanta lo que muera</button>
+      <button data-op="copia">Un segundo compose en otra máquina, arrancado a mano</button>
+      <button data-op="correcta">Varios nodos, con quien repara fuera de la máquina que se apaga</button>
+    </div>
+    <div id="ver-decision" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>7. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Levante tres réplicas de un servicio con Compose, mate una y mida
+    cuántos segundos pasan hasta que vuelve a responder. Pare después el motor de contenedores
+    completo, en vez de una réplica, y diga qué queda de las tres y quién tendría que haberlas
+    repuesto.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="orquestador.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

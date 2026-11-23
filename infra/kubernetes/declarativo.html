@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estado deseado, reconciliación y el manifiesto línea por línea</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .fila-n label { min-width: 13rem; }
+  #cuerpo-claves td:first-child { text-align: left; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Estado deseado, reconciliación y el manifiesto línea por línea</h1>
+  <p class="intro">El usuario declara lo que quiere y un controlador compara esa declaración
+  con lo que hay. Mueva las dos cuentas y diga cuántos Pods toca el controlador en la pasada
+  siguiente. Después se arma desde cero el manifiesto del Pod, sección por sección, y se separa
+  lo que se escribe de lo que añade el clúster.</p>
+
+  <div class="carta">
+    <h2>1. El bucle de reconciliación</h2>
+    <p style="margin-top:0">El manifiesto pide un número de réplicas de
+    <code>nginx:1.27-alpine</code>. El controlador observa el clúster y actúa.</p>
+    <div class="fila-n">
+      <label for="rango-deseadas">réplicas que pide el YAML</label>
+      <input type="range" id="rango-deseadas" min="1" max="6" step="1" value="3">
+      <span class="valor-n" id="valor-deseadas">3</span>
+    </div>
+    <div class="fila-n">
+      <label for="rango-reales">réplicas que hay ahora</label>
+      <input type="range" id="rango-reales" min="0" max="6" step="1" value="2">
+      <span class="valor-n" id="valor-reales">2</span>
+    </div>
+    <div class="chips" id="chips-bucle" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Cuántos Pods crea o elimina el
+    controlador en la pasada siguiente?</p>
+    <div class="opciones" id="op-bucle"></div>
+    <div id="ver-bucle" class="veredicto"></div>
+    <div class="nota">El bucle no termina. Mientras el clúster esté vivo, el controlador vuelve
+    a comparar y vuelve a actuar, aunque nadie haya tocado el manifiesto.</div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Lo que separa esto de <code>docker compose up</code></h2>
+    <p style="margin-top:0;margin-bottom:0.3rem">El manifiesto pide tres réplicas, las tres
+    están corriendo y alguien escribe <code>kubectl delete pod</code> sobre una. ¿Qué queda?</p>
+    <div class="opciones" id="op-delete-pod">
+      <button data-op="dos">Dos réplicas, hasta que alguien vuelva a aplicar el manifiesto</button>
+      <button data-op="mismo">Vuelve el mismo Pod, con su nombre y su dirección de antes</button>
+      <button data-op="correcta">El controlador crea otro, porque el manifiesto sigue pidiendo tres réplicas</button>
+      <button data-op="deseado">El estado deseado baja a dos: borrar es una orden tan válida como aplicar</button>
+    </div>
+    <div id="ver-delete-pod" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. El manifiesto, sección por sección</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">1</span><span class="txt">apiVersion: v1</span></div>
+      <div class="linea bloque-1"><span class="num">2</span><span class="txt">kind: Pod</span></div>
+      <div class="linea bloque-2"><span class="num">3</span><span class="txt">metadata:</span></div>
+      <div class="linea bloque-2"><span class="num">4</span><span class="txt">  name: web</span></div>
+      <div class="linea bloque-2"><span class="num">5</span><span class="txt">  labels:</span></div>
+      <div class="linea bloque-2"><span class="num">6</span><span class="txt">    app: web</span></div>
+      <div class="linea bloque-3"><span class="num">7</span><span class="txt">spec:</span></div>
+      <div class="linea bloque-3"><span class="num">8</span><span class="txt">  containers:</span></div>
+      <div class="linea bloque-3"><span class="num">9</span><span class="txt">    - name: nginx</span></div>
+      <div class="linea bloque-3"><span class="num">10</span><span class="txt">      image: nginx:1.27-alpine</span></div>
+      <div class="linea bloque-3"><span class="num">11</span><span class="txt">      ports:</span></div>
+      <div class="linea bloque-3"><span class="num">12</span><span class="txt">        - containerPort: 80</span></div>
+    </div>
+    <p style="margin-top:0.9rem">Diga bajo qué clave de raíz cuelga cada dato.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Dato</th><th>Bajo qué clave</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-claves"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar-claves">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-claves"></span>
+    </div>
+    <div class="chips" id="chips-claves" style="margin-top:0.7rem"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">A mitad de camino el manifiesto decía
+    <code>containers: []</code>. ¿Qué pasaba al aplicarlo así?</p>
+    <div class="opciones" id="op-vacio">
+      <button data-op="correcta">Pasa el schema y el objeto entra sin nada que ejecutar</button>
+      <button data-op="rechazo">El API server lo rechaza: la lista de contenedores no queda vacía</button>
+      <button data-op="default">Arranca con la imagen por omisión que el nodo tenga descargada</button>
+      <button data-op="espera">Queda como borrador y el clúster espera el resto del manifiesto</button>
+    </div>
+    <div id="ver-vacio" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">La pareja
+    <code>(apiVersion, kind)</code>, ¿qué decide?</p>
+    <div class="opciones" id="op-apiversion">
+      <button data-op="version">Qué versión de Kubernetes hace falta para aceptar el manifiesto</button>
+      <button data-op="namespace">En qué namespace queda el objeto cuando el manifiesto no lo dice</button>
+      <button data-op="correcta">Con qué schema valida el API server el resto del manifiesto</button>
+      <button data-op="nodos">A qué grupo de nodos puede ir el objeto cuando lo reparta el scheduler</button>
+    </div>
+    <div id="ver-apiversion" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">El Pod lleva <code>labels: {app:
+    web}</code> y por ahora nada los usa. ¿Para qué están?</p>
+    <div class="opciones" id="op-labels">
+      <button data-op="listar">Para que el Pod aparezca en <code>kubectl get pods</code>, que los usa al listar</button>
+      <button data-op="correcta">Para que otros recursos lo seleccionen más adelante por su valor</button>
+      <button data-op="dns">Para fijar el nombre DNS por el que se alcanza el Pod</button>
+      <button data-op="comentario">Son una anotación del operador y el clúster no les da uso</button>
+    </div>
+    <div id="ver-labels" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Lo que escribe el usuario y lo que añade el clúster</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">$</span><span class="txt">kubectl apply -f pod.yaml</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">pod/web created</span></div>
+      <div class="linea bloque-2"><span class="num">$</span><span class="txt">kubectl get pod web -o yaml | head -20</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">apiVersion: v1</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">kind: Pod</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">metadata:</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">  name: web</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">  namespace: default</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">  uid: 9c3e...</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">spec:</span></div>
+      <div class="linea"><span class="num"></span><span class="txt">  containers: [...]</span></div>
+      <div class="linea bloque-3"><span class="num"></span><span class="txt">status:</span></div>
+      <div class="linea bloque-3"><span class="num"></span><span class="txt">  phase: Running</span></div>
+      <div class="linea bloque-3"><span class="num"></span><span class="txt">  podIP: 10.244.0.7</span></div>
+    </div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">De las cinco claves de raíz que devuelve
+    esa salida, ¿cuántas se escriben a mano?</p>
+    <div class="opciones" id="op-claves-mano"></div>
+    <div id="ver-claves-mano" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">La dirección <code>10.244.0.7</code>, ¿de
+    dónde salió?</p>
+    <div class="opciones" id="op-ip">
+      <button data-op="correcta">La puso el clúster en el <code>status</code>, que es su parte</button>
+      <button data-op="spec">Del campo <code>podIP</code> del <code>spec</code>, donde se pide la dirección</button>
+      <button data-op="puerto">Del <code>containerPort: 80</code>, que fija el rango del Pod</button>
+      <button data-op="usuario">La escogió el usuario al aplicar, y por eso sale en el objeto</button>
+    </div>
+    <div id="ver-ip" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Dos órdenes que se contradicen</h2>
+    <p style="margin-top:0">El manifiesto del repositorio pide tres réplicas. El martes alguien
+    aguanta un pico de tráfico con <code>kubectl scale deployment web --replicas=5</code>, y el
+    miércoles otra persona aplica el manifiesto del repositorio, que sigue diciendo tres.</p>
+    <p style="margin-top:0.7rem;margin-bottom:0.3rem">¿Cuántas réplicas quedan el miércoles?</p>
+    <div class="opciones" id="op-scale"></div>
+    <div id="ver-scale" class="veredicto"></div>
+    <p style="margin-top:0.9rem;margin-bottom:0.3rem">¿Qué habría que hacer para que el pico
+    sobreviva al miércoles?</p>
+    <div class="opciones" id="op-sobrevivir">
+      <button data-op="anotar">Anotar el cambio en el objeto, que manda sobre el archivo del repositorio</button>
+      <button data-op="nunca">Nada: el manifiesto solo se lee la primera vez que se aplica</button>
+      <button data-op="bloquear">Bloquear el Deployment para que otra pasada no lo pueda tocar</button>
+      <button data-op="correcta">Cambiar el número en el manifiesto y volver a aplicarlo</button>
+    </div>
+    <div id="ver-sobrevivir" class="veredicto"></div>
+    <div class="nota">El manifiesto es el estado deseado, así que lo que no está escrito ahí
+    dura hasta la pasada siguiente. Un cambio hecho con <code>kubectl scale</code> sirve para
+    salir del paso y queda sin registro de por qué se hizo.</div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Aplique <code>01-pod-basico/pod.yaml</code>, borre el Pod con
+    <code>kubectl delete pod web</code> y diga si vuelve. Repita el experimento con las tres
+    réplicas de <code>02-deployment</code>, borrando un Pod, y explique con el bucle de
+    reconciliación por qué los dos casos no terminan igual.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="declarativo.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>
