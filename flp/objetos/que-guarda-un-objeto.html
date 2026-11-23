@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qué guarda un objeto</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<link rel="stylesheet" href="../comun/ejercicios.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Qué guarda un objeto</h1>
+  <p class="intro">Los dos interpretadores de la sesión leen la misma gramática y entregan el mismo valor; lo que cambia es la forma del objeto. Tres bloques: el objeto como lista de partes, el objeto plano con una sola lista de celdas, y qué pasa cuando dos clases de la cadena declaran un campo con el mismo nombre. Los conteos y el orden de las celdas se leyeron del almacén que queda después de correr el mismo programa en los dos.</p>
+
+  <div class="carta">
+    <h2>La cadena de esta página</h2>
+    <div class="codigo gramatica">class figura extends object
+  field color
+  method initialize (c) set color = c
+  method leer-color () color
+class rect extends figura
+  field ancho
+  field alto
+  method initialize (c, a, b) begin super initialize(c); set ancho = a; set alto = b end
+  method area () *(ancho, alto)
+  method mirar-lado () lado
+class cuadrado extends rect
+  field lado
+  method initialize (c, l) begin super initialize(c, l, l); set lado = l end
+  method leer-lado () lado</div>
+    <p>Con <code>new cuadrado(7, 3)</code>, el almacén queda así en cada
+    interpretador. Las dos reservan cuatro celdas con los mismos valores, en
+    orden contrario.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Representación</th><th>Qué es el objeto</th><th>Celdas 0 a 3</th></tr></thead>
+        <tbody>
+          <tr><td>lista de partes</td><td>tres <code>a-part</code>: <code>cuadrado</code>, <code>rect</code>, <code>figura</code></td><td><code>lado 3</code>, <code>ancho 3</code>, <code>alto 3</code>, <code>color 7</code></td></tr>
+          <tr><td>plana</td><td>un <code>an-object</code> con la clase real y cuatro referencias</td><td><code>color 7</code>, <code>ancho 3</code>, <code>alto 3</code>, <code>lado 3</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota"><code>send q area()</code> entrega 9, <code>send q leer-color()</code> entrega 7 y <code>send q leer-lado()</code> entrega 3 en los dos. La forma del objeto no se ve desde el programa: se ve en el almacén.</div>
+  </div>
+
+  <div id="bloques"></div>
+
+  <div class="carta" id="carta-cierre" style="display:none">
+    <h2>Resueltos</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Pregunta sobre <code>new cuadrado(7, 3)</code></th><th>Respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>partes, en la representación simple</td><td>3: una por clase declarada, sin contar <code>object</code></td></tr>
+          <tr><td>celdas de campos</td><td>4 en las dos: una por campo de la cadena</td></tr>
+          <tr><td>dónde viven <code>ancho</code> y <code>alto</code></td><td>en la parte de <code>rect</code>, o en el medio de la lista plana</td></tr>
+          <tr><td>un método de <code>rect</code> que nombre <code>lado</code></td><td>aborta: <code>No binding for lado</code></td></tr>
+          <tr><td>la hija declarada antes del padre</td><td>corre en la simple, aborta en la plana</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">El objeto plano paga una pasada de elaboración antes de evaluar, y por eso detecta antes una cadena rota. La lista de partes no mira la cadena hasta que alguien crea un objeto.</div>
+
+    <h2 class="ejercicio-abierto">Un ejercicio más</h2>
+    <p>Agregue a la cadena una clase <code>cubo</code> que extienda <code>cuadrado</code> con un campo <code>alto-cubo</code> y un método <code>volumen</code>. Antes de correrla, escriba cuántas partes y cuántas celdas tendrá <code>new cubo(7, 3)</code> y en qué orden quedarán las celdas en cada representación. Después mida el almacén en los dos interpretadores y compare con lo que escribió. Para terminar, declare en <code>cubo</code> un campo <code>color</code> y averigüe qué entrega <code>send c leer-color()</code> y por qué.</p>
+  </div>
+
+</div>
+<script src="../comun/motor-decisiones.js"></script>
+
+<script src="que-guarda-un-objeto.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

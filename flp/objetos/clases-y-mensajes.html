@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clases y mensajes</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<link rel="stylesheet" href="../comun/ejercicios.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Clases y mensajes</h1>
+  <p class="intro">El lenguaje suma cuatro formas a las que ya tenía: <code>class</code> declara, <code>new</code> crea, <code>send</code> envía un mensaje y <code>super</code> sube un eslabón en la cadena. Tres bloques: qué declara cada forma, qué entrega cada una de las dos que se evalúan, y el valor de cinco programas cortos. Cada valor y cada mensaje de error de esta página se midió corriendo los dos interpretadores de la sesión.</p>
+
+  <div class="alerta">
+    Un programa es una secuencia de declaraciones de clase seguida de una sola
+    expresión:
+    <code>class &lt;id&gt; extends &lt;id&gt; field &lt;id&gt;… method &lt;id&gt; (&lt;ids&gt;) &lt;expresión&gt;…</code>,
+    y las expresiones nuevas son <code>new &lt;id&gt;(&lt;args&gt;)</code>,
+    <code>send &lt;expresión&gt; &lt;id&gt;(&lt;args&gt;)</code> y
+    <code>super &lt;id&gt;(&lt;args&gt;)</code>. Siguen disponibles
+    <code>let</code>, <code>proc</code>, <code>letrec</code>, la aplicación
+    <code>(f 2)</code>, <code>if e then e else e</code>,
+    <code>set &lt;id&gt; = e</code> y <code>begin e; e end</code>, con las
+    primitivas <code>+ - * add1 sub1 zero? list cons nil car cdr null?</code>
+    escritas antes del paréntesis y con comas: <code>+(total, v)</code>.
+    El valor de verdad es 1 y el de falsedad es 0, como en el lenguaje con
+    asignación. El ambiente inicial está vacío.
+  </div>
+
+  <div id="bloques"></div>
+
+  <div class="carta" id="carta-cierre" style="display:none">
+    <h2>Resueltos</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Expresión principal</th><th>Entrega</th></tr></thead>
+        <tbody>
+          <tr><td><code>new bolsa()</code></td><td>el objeto, no lo que devolvió <code>initialize</code></td></tr>
+          <tr><td><code>send b vaciar()</code></td><td><code>1</code>: el cuerpo es un <code>set</code></td></tr>
+          <tr><td><code>send b meter(4)</code></td><td><code>4</code>: la última expresión del <code>begin</code></td></tr>
+          <tr><td><code>send new bolsa() leer()</code></td><td><code>0</code>: el receptor es una expresión</td></tr>
+          <tr><td><code>send b total()</code></td><td>aborta: <code>No method for name total</code></td></tr>
+          <tr><td><code>send b meter()</code></td><td>aborta al buscar <code>v</code>, que quedó sin celda</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">El valor de un envío es el valor del cuerpo del método. De ahí que un método que termina en <code>set</code> entregue <code>1</code> y haya que pedir el campo con un segundo envío.</div>
+
+    <h2 class="ejercicio-abierto">Un ejercicio más</h2>
+    <p>Escriba una clase <code>reloj</code> con dos campos, <code>hora</code> y <code>minuto</code>, un <code>initialize</code> que los ponga en la hora que reciba, un método <code>avanzar</code> que sume un minuto y pase a la hora siguiente cuando llegue a 60, y un método <code>leer</code> que entregue la lista de los dos. Córrala en DrRacket y anote qué entrega <code>avanzar</code> cuando no cambia la hora y qué entrega cuando sí la cambia. Después, con un <code>letrec</code> en la expresión principal, avance el reloj sesenta veces y escriba la lista que queda.</p>
+  </div>
+
+</div>
+<script src="../comun/motor-decisiones.js"></script>
+
+<script src="clases-y-mensajes.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

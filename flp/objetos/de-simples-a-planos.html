@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De simples a planos: qué cambia</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<link rel="stylesheet" href="../comun/ejercicios.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>De simples a planos: qué cambia</h1>
+  <p class="intro">Los dos interpretadores leen la misma gramática y entregan los mismos valores. Lo que cambia es cuándo se calcula la información de cada clase y cuánto cuesta llegar a un campo: la representación por partes guarda las declaraciones como salieron del parser y arma el objeto como una lista de partes, y la plana hace una pasada de elaboración que deja la lista completa de campos, su largo y, por método, cuáles campos se ven. Cuatro bloques: la pasada de elaboración, encontrar un campo dentro de un método, lo que desaparece y lo que aparece, y dónde se separan las dos. Todo lo que esta página afirma, incluidos los conteos de eslabones y los mensajes de error, se midió corriendo los dos interpretadores.</p>
+
+  <div class="alerta">
+    La cadena de referencia de esta página es la misma en todos los bloques:
+    <code>class a extends object field p</code>,
+    <code>class b extends a field q</code> y
+    <code>class c extends b field r</code>, cada una con su
+    <code>initialize</code> y un método que lee los campos que ve. Donde se
+    nombra un eslabón del ambiente, el conteo incluye el que trae
+    <code>%super</code>, <code>self</code> y los parámetros, que es el que
+    pone <code>apply-method</code>.
+  </div>
+
+  <div id="bloques"></div>
+
+  <div class="carta" id="carta-cierre" style="display:none">
+    <h2>Resueltos</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Qué</th><th>5 ObjetosSimples</th><th>6 ObjetosPlanos</th></tr></thead>
+        <tbody>
+          <tr><td>El objeto</td><td>lista de partes, una por clase</td><td><code>an-object</code> con la clase real y una lista de celdas</td></tr>
+          <tr><td>La elaboración</td><td>guarda las declaraciones tal cual</td><td>arma <code>a-class</code> con largo, campos y métodos</td></tr>
+          <tr><td>Campos de <code>c</code></td><td><code>(c (r))</code>, <code>(b (q))</code>, <code>(a (p))</code></td><td><code>(p q r)</code>, largo <code>3</code></td></tr>
+          <tr><td>Celdas de <code>new c()</code></td><td><code>3</code>, en tres listas</td><td><code>3</code>, en una sola lista</td></tr>
+          <tr><td>Ambiente de un método de <code>c</code></td><td><code>(%super self) (r) (q) (p)</code></td><td><code>(%super self) (p q r)</code></td></tr>
+          <tr><td>Posición de un campo</td><td>la primera del eslabón más cercano</td><td>la última de la lista</td></tr>
+          <tr><td>Métodos por clase</td><td>los que declara</td><td>los que declara</td></tr>
+          <tr><td>Orden de declaración</td><td>cualquiera</td><td>el padre antes del hijo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">Aplanar movió trabajo de la corrida a la elaboración, y solo para los campos: la tabla de métodos de cada clase sigue teniendo los que la clase declara, de modo que la subida por la cadena al buscar un método es la misma en las dos. Lo que se gana es un ambiente de método de dos eslabones por larga que sea la herencia; lo que se paga es que la elaboración del padre tiene que correr antes que la del hijo.</div>
+
+    <h2 class="ejercicio-abierto">Un ejercicio más</h2>
+    <p>Tome una cadena de cuatro clases, cada una con un campo propio, y un método declarado en la segunda que lea los dos campos que ve. Antes de medir nada, escriba cuántos eslabones tiene el ambiente de ese método en cada representación y en qué posición de la lista de campos cae cada nombre en la plana; después mídalo con los dos interpretadores. Después haga que la tercera clase vuelva a declarar el campo de la primera con el mismo nombre y mida qué lee cada método. Cierre con un programa que corra en una representación y aborte en la otra, y con otro donde las dos aborten con mensajes distintos.</p>
+  </div>
+
+</div>
+<script src="../comun/motor-decisiones.js"></script>
+
+<script src="de-simples-a-planos.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

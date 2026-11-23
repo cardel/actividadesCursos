@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El ambiente del método</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<link rel="stylesheet" href="../comun/ejercicios.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>El ambiente del método</h1>
+  <p class="intro">Un envío evalúa el cuerpo del método en un ambiente que <code>apply-method</code> arma de cero: un eslabón con <code>%super</code>, <code>self</code> y los parámetros, debajo los campos del objeto, y después el ambiente vacío. Tres bloques: qué eslabones arma el envío, por qué un <code>set</code> a un campo cambia el objeto y qué deja una secuencia de dos envíos sobre dos objetos. Los valores y el contenido de cada celda se midieron corriendo los dos interpretadores.</p>
+
+  <div class="carta">
+    <h2>El marco de un envío, celda por celda</h2>
+    <p style="margin-top:0"><code>let a = new termo(10) in send a subir(5)</code>, con <code>method subir (d) begin set grados = +(grados, d); grados end</code>. Así queda el ambiente mientras corre el cuerpo, y el almacén al terminar.</p>
+    <div class="envoltura-ambientes">
+      <svg class="diagrama-ambientes" viewBox="0 0 700 250" width="700" role="img" aria-label="Ambiente del método subir y almacén del programa">
+        <defs><marker id="pR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="alm-punta"/></marker>
+        <marker id="pA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="amb-punta"/></marker></defs>
+        <rect class="amb-caja amb-nuevo" x="4" y="4" width="190" height="82" rx="8"/>
+        <text class="amb-nombre" x="99" y="23">marco de subir</text>
+        <text class="amb-ligadura" x="99" y="41">%super = (a-ref 5)</text>
+        <text class="amb-ligadura" x="99" y="59">self = (a-ref 6)</text>
+        <text class="amb-ligadura" x="99" y="77">d = (a-ref 7)</text>
+        <line class="amb-flecha" x1="200" y1="45" x2="244" y2="45" marker-end="url(#pA)"/>
+        <text class="amb-rotulo" x="222" y="38">extiende</text>
+        <rect class="amb-caja" x="250" y="22" width="190" height="46" rx="8"/>
+        <text class="amb-nombre" x="345" y="41">campos de termo</text>
+        <text class="amb-ligadura" x="345" y="59">grados = (a-ref 0)</text>
+        <line class="amb-flecha" x1="446" y1="45" x2="490" y2="45" marker-end="url(#pA)"/>
+        <text class="amb-rotulo" x="468" y="38">extiende</text>
+        <rect class="amb-caja amb-vacio" x="496" y="22" width="106" height="46" rx="8"/>
+        <text class="amb-nombre" x="549" y="50">empty-env</text>
+        <text class="alm-titulo" x="470" y="177">almacén</text>
+        <rect class="alm-celda alm-escrita" x="4" y="160" width="56" height="26"/><text class="amb-ligadura" x="32" y="177">15</text>
+        <rect class="alm-celda" x="60" y="160" width="56" height="26"/><text class="amb-ligadura" x="88" y="177">object</text>
+        <rect class="alm-celda" x="116" y="160" width="56" height="26"/><text class="amb-ligadura" x="144" y="177">objeto</text>
+        <rect class="alm-celda" x="172" y="160" width="56" height="26"/><text class="amb-ligadura" x="200" y="177">10</text>
+        <rect class="alm-celda" x="228" y="160" width="56" height="26"/><text class="amb-ligadura" x="256" y="177">objeto</text>
+        <rect class="alm-celda" x="284" y="160" width="56" height="26"/><text class="amb-ligadura" x="312" y="177">object</text>
+        <rect class="alm-celda" x="340" y="160" width="56" height="26"/><text class="amb-ligadura" x="368" y="177">objeto</text>
+        <rect class="alm-celda" x="396" y="160" width="56" height="26"/><text class="amb-ligadura" x="424" y="177">5</text>
+        <text class="alm-pos" x="32" y="200">0</text><text class="alm-pos" x="88" y="200">1</text>
+        <text class="alm-pos" x="144" y="200">2</text><text class="alm-pos" x="200" y="200">3</text>
+        <text class="alm-pos" x="256" y="200">4</text><text class="alm-pos" x="312" y="200">5</text>
+        <text class="alm-pos" x="368" y="200">6</text><text class="alm-pos" x="424" y="200">7</text>
+        <text class="alm-titulo" x="4" y="222">campo del objeto</text>
+        <text class="alm-titulo" x="116" y="222">marco de initialize</text>
+        <text class="alm-titulo" x="238" y="222">let a</text>
+        <text class="alm-titulo" x="290" y="222">marco de subir</text>
+        <path class="alm-flecha" d="M 345 70 C 320 110, 70 115, 32 155" marker-end="url(#pR)"/>
+      </svg>
+    </div>
+    <p>La celda 0 es el campo, y es la misma desde <code>new</code>: la escribió <code>initialize</code> con 10 y la volvió a escribir el <code>set</code> con 15. Las celdas 1 a 3 y 5 a 7 son los dos marcos de método, cada uno con su <code>%super</code>, su <code>self</code> y sus parámetros. El eslabón de los campos no reserva ninguna celda: nombra la que ya tenía el objeto.</p>
+  </div>
+
+  <div id="bloques"></div>
+
+  <div class="carta" id="carta-cierre" style="display:none">
+    <h2>Resueltos</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Programa sobre <code>termo</code></th><th>Entrega</th></tr></thead>
+        <tbody>
+          <tr><td><code>send a subir(5)</code> con <code>a</code> en 10</td><td><code>15</code>: escribió la celda del objeto</td></tr>
+          <tr><td><code>begin send a olvidar(x); x end</code></td><td><code>7</code>: el <code>set</code> al parámetro no sale del marco</td></tr>
+          <tr><td><code>begin send a poner(99); send a leer() end</code></td><td><code>10</code>: el parámetro tapó al campo</td></tr>
+          <tr><td><code>let b = a</code> y después <code>send b leer()</code></td><td><code>15</code>: un objeto con dos nombres</td></tr>
+          <tr><td><code>send b igualar(a)</code></td><td><code>1</code>, y la celda de <code>b</code> queda en 15</td></tr>
+          <tr><td>un método que nombre la <code>x</code> de un <code>let</code></td><td>aborta: <code>No binding for x</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">El eslabón de los campos se arma con <code>extend-env-refs</code>, que extiende con celdas que ya existen; el de <code>%super</code>, <code>self</code> y los parámetros, con <code>extend-env</code>, que reserva una celda por valor. De esa diferencia salen las seis líneas de la tabla.</div>
+
+    <h2 class="ejercicio-abierto">Un ejercicio más</h2>
+    <p>Agregue a <code>termo</code> lo que haga falta para que un termómetro intercambie sus grados con otro, sin campos nuevos y sin que el valor de uno se pierda. Dibuje el ambiente y el almacén en el momento en que el cuerpo está a mitad del intercambio, con la flecha de cada ligadura a su celda, y marque cuál celda queda mal si las dos escrituras van en el orden equivocado. Después mida el programa en los dos interpretadores y cuente cuántas celdas creó el envío.</p>
+  </div>
+
+</div>
+<script src="../comun/motor-decisiones.js"></script>
+
+<script src="ambiente-del-metodo.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

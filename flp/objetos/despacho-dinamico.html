@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Despacho dinámico: send y super</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<link rel="stylesheet" href="../comun/ejercicios.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Despacho dinámico: send y super</h1>
+  <p class="intro">Las dos llamadas usan el mismo buscador, <code>find-method-and-apply</code>, y le entregan una clase distinta por donde empezar: <code>send</code> le pasa la clase real del objeto y <code>super</code> le pasa la superclase de la clase donde está escrito el método que corre. Cinco bloques: de dónde arranca cada búsqueda, qué valor entrega la llamada, la cadena de <code>super</code>, un <code>send</code> a otro objeto y una tarifa con recargo nocturno. Todos los valores y los mensajes de error de esta página se midieron con <code>eval-program</code> en los dos interpretadores de la sesión, y coinciden en los dos.</p>
+
+  <div class="alerta">
+    El lenguaje es el de los dos interpretadores de objetos. Las clases van
+    antes de la expresión principal, con
+    <code>class &lt;id&gt; extends &lt;id&gt;</code>, luego
+    <code>field &lt;id&gt;</code> por cada campo y
+    <code>method &lt;id&gt; (&lt;ids&gt;) &lt;expresión&gt;</code> por cada
+    método. Las tres expresiones nuevas son <code>new c(args)</code>,
+    <code>send e m(args)</code> y <code>super m(args)</code>. Siguen estando
+    <code>let</code>, <code>letrec</code>, <code>proc</code>,
+    <code>if e then e else e</code>, <code>set id = e</code>,
+    <code>begin e; e end</code> y la aplicación <code>(f 3)</code>, que va sin
+    comas. Las primitivas van antes del paréntesis y con comas:
+    <code>+</code>, <code>-</code>, <code>*</code>, <code>add1</code>,
+    <code>sub1</code>, <code>zero?</code>, <code>list</code>,
+    <code>cons</code>, <code>nil</code>, <code>car</code>, <code>cdr</code> y
+    <code>null?</code>. Los booleanos son los números 1 y 0, y el ambiente
+    inicial está vacío: <code>self</code> y <code>%super</code> existen
+    únicamente dentro del cuerpo de un método, donde los liga
+    <code>apply-method</code>.
+  </div>
+
+  <div id="bloques"></div>
+
+  <div class="carta" id="carta-cierre" style="display:none">
+    <h2>Resueltos</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Llamada</th><th>Valor</th><th>Por dónde pasó</th></tr></thead>
+        <tbody>
+          <tr><td><code>send o doble()</code>, <code>o = new base(5)</code></td><td><code>10</code></td><td><code>doble</code> y <code>valor</code> de <code>base</code></td></tr>
+          <tr><td><code>send o doble()</code>, <code>o = new ajustada(5)</code></td><td><code>210</code></td><td><code>doble</code> de <code>base</code>, <code>valor</code> de <code>ajustada</code></td></tr>
+          <tr><td><code>send o saludo()</code>, <code>o = new c()</code></td><td><code>111</code></td><td><code>c</code>, luego <code>b</code>, luego <code>a</code></td></tr>
+          <tr><td><code>send o saludo()</code>, <code>o = new d()</code></td><td><code>111</code></td><td><code>d</code> no lo declara: sigue en <code>c</code></td></tr>
+          <tr><td><code>send y sumar-con(x)</code></td><td><code>43</code></td><td><code>sumar-con</code> de <code>base</code> con <code>self</code> de clase <code>ajustada</code></td></tr>
+          <tr><td><code>send o total()</code>, <code>o = new tarifa-nocturna(30)</code></td><td><code>50</code></td><td><code>total</code> de <code>tarifa</code>, <code>recargo</code> de la hija</td></tr>
+          <tr><td><code>send o total()</code> con <code>total</code> redefinido</td><td><code>35</code></td><td><code>super recargo()</code> se salta la redefinición</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">La misma expresión escrita en el cuerpo de un método entrega valores distintos según la clase con que se construyó el receptor, y eso es todo lo que significa despacho dinámico. <code>super</code> es lo contrario: se resuelve por el sitio donde está escrito el texto y no cambia con el objeto.</div>
+
+    <h2 class="ejercicio-abierto">Un ejercicio más</h2>
+    <p>Escriba una cadena de tres clases donde el mismo <code>send o m()</code> entregue tres valores distintos según la clase con que se construyó <code>o</code>, y donde solo la clase de abajo use <code>super m()</code>, una sola vez. Mida los tres valores en DrRacket con los dos interpretadores de la sesión y anote por cuáles cuerpos pasó cada llamada. Después cambie ese <code>super m()</code> por <code>send self m()</code>, vuelva a medir y explique lo que ocurre.</p>
+  </div>
+
+</div>
+<script src="../comun/motor-decisiones.js"></script>
+
+<script src="despacho-dinamico.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>
