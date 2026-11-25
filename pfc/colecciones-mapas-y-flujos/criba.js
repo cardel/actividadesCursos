@@ -42,7 +42,7 @@
       pregunta: "¿Qué dos piezas devuelve cada llamada a criba?",
       cierre: "Una cabeza ya calculada, s.head, y una cola sin evaluar: la llamada a criba sobre s.tail con un filtro más encima. El filtro no recorre nada al escribirse.",
       opciones: [
-        { txt: "el flujo filtrado completo, con la cabeza al frente", fallo: "Filtrar un flujo no lo recorre: el filtro queda encima de la cola y se aplica cuando alguien pide un elemento. De la llamada sale un valor concreto, s.head, y una cola que nadie ha calculado.", larga: true },
+        { txt: "el flujo ya filtrado de principio a fin, con la cabeza al frente de los elementos que pasaron el filtro", fallo: "Filtrar un flujo no lo recorre: el filtro queda encima de la cola y se aplica cuando alguien pide un elemento. De la llamada sale un valor concreto, s.head, y una cola que nadie ha calculado.", larga: true },
         { txt: "dos colas, la filtrada y la original", fallo: "La original no se devuelve aparte: la cola que sale es s.tail con el filtro encima. Lo que la acompaña es la cabeza, que sí es un valor concreto.", larga: true }
       ,
         { txt: "una cabeza calculada y una cola sin evaluar, que es la llamada siguiente sobre el flujo filtrado", correcta: true, larga: true }]
@@ -92,7 +92,7 @@
         { txt: "7, 11, 13, 17, 19, …, porque el filtro de 5 descarta el 10, el 15 y el 20", fallo: "Esos tres ya no estaban en la cola: el 10 y el 20 salieron con el filtro de 2 y el 15 con el de 3. El primero que el filtro de 5 llega a descartar es el 25.", larga: true },
         { txt: "11, 13, 17, 19, 23, …, porque el 7 también sale", fallo: "7 % 5 da 2, distinto de cero, así que el 7 pasa el filtro y es la cabeza del paso siguiente. El filtro solo descarta múltiplos de 5.", larga: true }
       ,
-        { txt: "7, 11, 13, 17, 19, …, y el filtro de 5 no descarta ninguno de esos: el primer múltiplo de 5 que queda es el 25", correcta: true, larga: true }]
+        { txt: "7, 11, 13, 17, 19, …: el primer múltiplo de 5 que queda es el 25", correcta: true, larga: true }]
     },
     {
       paso: "4",
@@ -131,7 +131,7 @@
         { txt: "el flujo infinito completo, una vez por cada filtro", fallo: "Un flujo sin final no se recorre completo. El índice 20 obliga a producir elementos hasta ese punto y el cálculo se detiene cuando lo encuentra: 73.", larga: true },
         { txt: "nada, porque el índice 20 se pasa del final del flujo", fallo: "El flujo no tiene final: enterosDesde(2) produce el siguiente número cada vez que se le pide. primos(20) devolvió 73.", larga: true }
       ,
-        { txt: "solo los números que hubo que mirar hasta dar con el elemento del índice 20", correcta: true, larga: true }]
+        { txt: "solo lo que hubo que mirar hasta el índice 20", correcta: true, larga: true }]
     }
   ];
 

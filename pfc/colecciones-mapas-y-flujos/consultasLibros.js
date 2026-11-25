@@ -79,7 +79,7 @@
       cierre: "Tres de los cuatro títulos llevan Program adentro: " + SALE_PROGRAM + ". El generador dice qué se recorre, el if dice qué pasa y el yield dice qué se guarda de cada libro que pasó.",
       opciones: [
         { txt: SALE_PROGRAM, correcta: true, larga: true },
-        { txt: "List(" + PIS + ")", fallo: "contains busca la palabra en cualquier posición del título, no solo al comienzo. " + SICP + " la lleva al final y " + LCPS + " en la mitad, así que los tres pasan el filtro.", larga: true },
+        { txt: "List(" + PIS + ", " + LCPS + ")", fallo: "Program también está dentro de Programs, que es como termina el título de " + SICP + ". contains compara la cadena en cualquier posición, sin mirar dónde empieza ni dónde acaba la palabra.", larga: true },
         { txt: "los tres libros completos, cada uno con su lista de autores", fallo: "El yield dice qué entra al resultado, y aquí dice l.titulo: entran los títulos. Para quedarse con los libros completos el yield sería l.", larga: true }
       ]
     },
@@ -115,7 +115,7 @@
       opciones: [
         { txt: SALE_ODERSKY, correcta: true, larga: true },
         { txt: SALE_REPETIDOS, fallo: "Ese sería el resultado con yield a, que guarda el autor que cumplió la condición. El yield de esta consulta dice l.titulo.", larga: true },
-        { txt: "List(" + PIS + ")", fallo: "La condición se evalúa sobre cada autor de cada libro, y el único autor de " + WHKS + " es Odersky, Martin, de modo que ese título también entra.", larga: true }
+        { txt: "List(" + PIS + ", " + PIS + ", " + PIS + ", " + WHKS + ")", fallo: "Eso saldría sin el if: el segundo generador recorre los tres autores de " + PIS + " y el yield guardaría su título una vez por cada uno. El filtro deja pasar solo al autor que empieza por Odersky,.", larga: true }
       ]
     },
     {

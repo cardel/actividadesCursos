@@ -131,8 +131,8 @@
       cierre: "Corta la ejecución con " + EXCEPCION + ". Aplicar el mapa a una llave se escribe igual que aplicar una función, y como función está definida solo para las llaves que tiene.",
       opciones: [
         { txt: "lanza " + EXCEPCION, correcta: true, larga: true },
-        { txt: "devuelve None", fallo: "None es lo que devuelve capital.get(\"US\"). Aplicar el mapa a una llave que no está no devuelve nada: lanza " + EXCEPCION + ".", larga: true },
-        { txt: "devuelve una cadena vacía", fallo: "No hay valor para las llaves ausentes salvo que se pida con withDefaultValue. Sin eso, la línea lanza " + EXCEPCION + ".", larga: true }
+        { txt: "devuelve None, lo mismo que daría capital.get(\"US\")", fallo: "None es lo que devuelve capital.get(\"US\"). Aplicar el mapa a una llave que no está no devuelve nada: lanza " + EXCEPCION + ".", larga: true },
+        { txt: "devuelve la cadena vacía, porque el valor del mapa es un String", fallo: "No hay valor para las llaves ausentes salvo que se pida con withDefaultValue. Sin eso, la línea lanza " + EXCEPCION + ".", larga: true }
       ]
     },
     {
@@ -143,7 +143,7 @@
         { txt: "que el valor salga sin envolver", fallo: "Es al revés: capital(\"COLOMBIA\") da Bogota y capital.get(\"COLOMBIA\") da Some(Bogota). Lo que se gana con get es que la ausencia tenga su propio valor, None.", larga: true }
       ,
         { txt: "que la llave ausente también sea un valor con el que se puede seguir", correcta: true, larga: true },
-        { txt: "que la búsqueda de la llave sea más rápida", fallo: "Las dos buscan la llave igual. La diferencia está en qué entregan cuando no la encuentran: get devuelve None y aplicar el mapa lanza " + EXCEPCION + ".", larga: true }]
+        { txt: "que la búsqueda de la llave no tenga que recorrer todas las entradas", fallo: "Las dos buscan la llave igual. La diferencia está en qué entregan cuando no la encuentran: get devuelve None y aplicar el mapa lanza " + EXCEPCION + ".", larga: true }]
     },
     {
       expr: "capital.withDefaultValue(\"Desconocida\")(\"US\") da Desconocida",
@@ -151,7 +151,7 @@
       cierre: "Entregó otro mapa, con las mismas entradas y un valor para cualquier llave que no esté. Las entradas de capital siguen siendo dos: capital.size da 2.",
       opciones: [
         { txt: "agregó la entrada US -> Desconocida", fallo: "No se agregó ninguna entrada, y capital.size sigue dando 2. El valor por omisión responde por cualquier llave ausente, no por una en particular.", larga: true },
-        { txt: "cambió capital para que dejara de lanzar la excepción", fallo: "capital no cambió. withDefaultValue devuelve otro mapa con ese valor por omisión, y capital(\"US\") sigue lanzando " + EXCEPCION + ".", larga: true }
+        { txt: "cambió capital para que dejara de lanzar la excepción al aplicarle una llave ausente", fallo: "capital no cambió. withDefaultValue devuelve otro mapa con ese valor por omisión, y capital(\"US\") sigue lanzando " + EXCEPCION + ".", larga: true }
       ,
         { txt: "le dio un valor para las llaves que no están, sin agregar ninguna entrada", correcta: true, larga: true }]
     }

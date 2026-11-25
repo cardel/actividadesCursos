@@ -111,9 +111,9 @@
       pregunta: "¿Qué recibe la función que va dentro de map?",
       cierre: "Un elemento por vez, y en un mapa cada elemento es la pareja de una entrada. El case (k, v) desarma esa pareja y le pone nombre a sus dos partes.",
       opciones: [
-        { txt: "un solo elemento, que es la pareja de llave y valor", correcta: true, larga: true },
         { txt: "dos elementos, la llave y el valor", fallo: "map entrega un elemento por vez. Lo que llega es una sola cosa, la pareja, y escribir case (k, v) es lo que permite nombrar sus dos partes; una función de dos parámetros no es lo que map va a llamar.", larga: true },
-        { txt: "el mapa completo, para que la función decida qué hacer con él", fallo: "map recorre y aplica la función a cada elemento, de modo que el resultado tiene tantas entradas como el mapa de partida. La función nunca ve el mapa entero.", larga: true }
+        { txt: "el mapa completo, para que la función decida qué hacer con él", fallo: "map recorre y aplica la función a cada elemento, de modo que el resultado tiene tantas entradas como el mapa de partida. La función nunca ve el mapa entero.", larga: true },
+        { txt: "un solo elemento, que es la pareja de llave y valor", correcta: true, larga: true }
       ]
     },
     {
@@ -121,8 +121,8 @@
       pregunta: "¿Por qué el resultado es un mapa y no una lista de parejas?",
       cierre: "Porque la función devuelve una pareja por cada entrada, y con parejas hay con qué armar entradas. La escritura es la misma de cualquier map; la forma de lo que devuelve la función es lo que decide en qué colección cae el resultado.",
       opciones: [
-        { txt: "porque la función devuelve una pareja por cada entrada", correcta: true, larga: true },
         { txt: "porque map sobre un mapa siempre devuelve un mapa", fallo: "Lo que decide es la forma de lo que devuelve la función. Si entregara una sola cosa por entrada, en lugar de una pareja, no habría con qué formar entradas y el resultado no podría ser un mapa.", larga: true },
+        { txt: "porque la función devuelve una pareja por cada entrada", correcta: true, larga: true },
         { txt: "porque las llaves y los valores son del mismo tipo, y se pueden intercambiar", fallo: "Que los dos sean textos permite invertir las parejas, pero no es lo que hace del resultado un mapa. Eso lo decide que la función entregue parejas.", larga: true }
       ]
     },
@@ -146,9 +146,9 @@
       pregunta: "La función que recibe groupBy toma la primera letra de cada palabra. ¿Qué forma tiene el resultado?",
       cierre: "Un mapa, con cada inicial como llave y como valor las palabras que empiezan con ella. La función dice cómo se calcula la llave de cada elemento, y los elementos que comparten llave quedan juntos.",
       opciones: [
-        { txt: "un mapa de cada inicial a la lista de palabras que empiezan con ella", correcta: true, larga: true },
         { txt: "una lista con las cinco palabras ordenadas por su inicial", fallo: "groupBy no ordena, reparte. Lo que entrega es un mapa: la inicial es la llave y las palabras que la comparten quedan juntas en el valor.", larga: true },
-        { txt: "un mapa de cada inicial a cuántas palabras empiezan con ella", fallo: "La cuenta es el paso siguiente, y sale de aplicar length a cada grupo. groupBy entrega las palabras agrupadas, no cuántas son.", larga: true }
+        { txt: "un mapa de cada inicial a cuántas palabras empiezan con ella", fallo: "La cuenta es el paso siguiente, y sale de aplicar length a cada grupo. groupBy entrega las palabras agrupadas, no cuántas son.", larga: true },
+        { txt: "un mapa de cada inicial a la lista de palabras que empiezan con ella", correcta: true, larga: true }
       ]
     },
     {
