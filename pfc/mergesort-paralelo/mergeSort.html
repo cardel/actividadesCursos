@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MergeSort paralelo: reparto con cota de profundidad</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .codigo { max-height: none; }
+  code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    background: var(--codigo-fondo); border-radius: 4px; padding: 0 0.2rem;
+  }
+  .recorte {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.9rem; background: var(--codigo-fondo);
+    border-left: 4px solid var(--verde); border-radius: 4px;
+    padding: 0.45rem 0.7rem; margin: 0.6rem 0; white-space: pre-wrap;
+  }
+  .item { border-top: 1px dotted var(--borde); padding: 0.7rem 0 0.1rem; }
+  .item:first-child { border-top: none; padding-top: 0.2rem; }
+  .expr {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.93rem; font-weight: 700; color: var(--azul);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .pregunta { font-size: 0.86rem; color: var(--gris); margin-top: 0.15rem; }
+  .opciones button { font-size: 0.88rem; min-width: 4rem; }
+  .opciones button.larga {
+    font-size: 0.85rem; text-align: left;
+    white-space: normal; flex: 1 1 18rem; min-width: 0;
+  }
+  button.errada { border-color: var(--rojo); color: var(--rojo); background: var(--rojo-suave); }
+  button.acertada { border-color: var(--verde); color: var(--verde); background: var(--verde-suave); }
+  .item .veredicto { font-size: 0.88rem; margin-top: 0.35rem; }
+  .bloqueado { opacity: 0.45; pointer-events: none; }
+  #presets button { font-size: 0.83rem; }
+  .cuentas { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.85rem; }
+  .cuentas span {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 0.15rem 0.6rem;
+  }
+  .cuentas b { color: var(--azul); }
+  .lectura { margin: 0.6rem 0 0.2rem; }
+  .lectura b { color: var(--azul); }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>MergeSort paralelo: reparto con cota de profundidad</h1>
+  <p class="intro">Las dos llamadas recursivas de <code>mergeSort</code> son
+  independientes: una opera sobre la mitad izquierda y la otra sobre la derecha,
+  sin mirar lo que hizo la vecina. Se prestan a <code>parallel(a, b)</code>. La
+  mezcla no, porque <code>merge</code> necesita las dos mitades ordenadas antes
+  de comparar su primera pareja de cabezas, y queda secuencial en esta sesión.
+  <code>mergeSortPar</code> reparte mientras <code>prof</code> siga por debajo
+  de <code>profMax</code>, y cuando la alcanza entrega la lista a
+  <code>mergeSortSec</code>. Con ocho enteros, mover la cota cambia la forma del
+  árbol de llamadas y deja intacto el número de comparaciones.</p>
+
+  <div class="carta">
+    <h2>1. El reparto con la cota en cero</h2>
+    <p style="margin-top:0">La corrida arranca en
+    <code>mergeSortPar(0)(0)(xs)</code>, con la lista
+    <code>[5, 3, 8, 1, 9, 2, 7, 4]</code>. La segunda línea de la función
+    decide antes de partir nada:</p>
+    <div class="recorte">else if (prof &gt;= profMax) mergeSortSec(xs)</div>
+    <div><b>¿Cuántas llamadas a <code>parallel</code> hace esa corrida?</b></div>
+    <div class="opciones" id="opciones-par0"></div>
+    <div id="veredicto-par0" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. El árbol de llamadas, paso a paso</h2>
+    <div class="presets" id="presets"></div>
+    <div class="panel-doble" style="margin-top:0.8rem">
+      <div class="codigo" id="panel-codigo"></div>
+      <div class="estado">
+        <div class="chips" id="chips"></div>
+        <div class="progreso">paso <b id="ver-paso">0</b> de <b id="ver-total">0</b></div>
+        <div class="botones">
+          <button id="btn-paso">Paso</button>
+          <button id="btn-auto">Auto</button>
+          <button id="btn-fin">Al final</button>
+          <button id="btn-reiniciar">Reiniciar</button>
+        </div>
+        <div class="cuentas">
+          <span>llamadas a parallel: <b id="cuenta-par">0</b></span>
+          <span>cortes por la cota: <b id="cuenta-cota">0</b></span>
+          <span>entradas a mergeSortSec: <b id="cuenta-sec">0</b></span>
+          <span>comparaciones de merge: <b id="cuenta-cmp">0</b></span>
+        </div>
+      </div>
+    </div>
+    <p class="nota" id="pie-traza"></p>
+    <p class="nota">El chip <code>prof</code> lleva la profundidad de la llamada
+    que está corriendo y el chip <code>segmento</code>, la lista que recibió.
+    La barra de la izquierda distingue los tres bloques: azul en
+    <code>merge</code>, ámbar en <code>mergeSortSec</code> y verde en
+    <code>mergeSortPar</code>.</p>
+  </div>
+
+  <div class="carta">
+    <h2>3. Dónde para el reparto</h2>
+    <p style="margin-top:0">Ponga el preset en <code>profMax = 2</code> y
+    recorra la traza hasta el final. El contador de
+    <code>val (izqOrd, derOrd) = parallel(</code> cuenta el reparto, y el de
+    <code>else if (prof &gt;= profMax) mergeSortSec(xs)</code> cuenta las veces
+    que la cota lo detuvo.</p>
+    <div><b>¿Cuántas llamadas a <code>parallel</code> hace la corrida con
+    <code>profMax = 2</code>?</b></div>
+    <div class="opciones" id="opciones-par2"></div>
+    <div id="veredicto-par2" class="veredicto"></div>
+    <div style="margin-top:0.9rem"><b>Con <code>profMax = 2</code> y ocho
+    elementos, ¿cuántos elementos tiene cada lista que llega a
+    <code>mergeSortSec</code>?</b></div>
+    <div class="opciones" id="opciones-tam"></div>
+    <div id="veredicto-tam" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. La mezcla de la raíz</h2>
+    <p style="margin-top:0">Las dos mitades vuelven ordenadas como
+    <code>[1, 3, 5, 8]</code> y <code>[2, 4, 7, 9]</code>, y
+    <code>merge</code> las junta. Cada fila es un paso de <code>aux</code>: las
+    dos listas que quedan por recorrer, la comparación de cabezas y el elemento
+    que sale.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead>
+          <tr><th>#</th><th>as</th><th>bs</th><th>comparación</th><th>sale</th></tr>
+        </thead>
+        <tbody id="cuerpo-mezcla"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:0.9rem"><b>¿Cuántas comparaciones hace esa mezcla de
+    dos listas de cuatro elementos?</b></div>
+    <div class="opciones" id="opciones-mezcla"></div>
+    <div id="veredicto-mezcla" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Las cuatro cotas, lado a lado</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>profMax</th><th>llamadas a parallel</th><th>cortes por la cota</th>
+            <th>tamaño que cae a mergeSortSec</th><th>mezclas</th>
+            <th>comparaciones</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-resumen"></tbody>
+      </table>
+    </div>
+    <p class="nota">Cada nivel de cota duplica el reparto y le suma uno: 0, 1, 3
+    y 7 llamadas a <code>parallel</code>. Con <code>profMax = 3</code> el
+    reparto llega a las ocho listas de un elemento y la cota nunca interviene.
+    La última columna no se mueve.</p>
+  </div>
+
+  <div class="carta">
+    <h2>6. El análisis del algoritmo</h2>
+    <div id="analisis"></div>
+    <div class="progreso" id="marcador-analisis"></div>
+  </div>
+
+  <div class="carta bloqueado" id="carta-cierre">
+    <h2>7. Para resolver por su cuenta</h2>
+    <p style="margin-top:0">Cambie la cota de profundidad por una cota de
+    tamaño: en vez de comparar <code>prof</code> con <code>profMax</code>, la
+    función reparte mientras la lista tenga más de <code>umbral</code>
+    elementos, y en otro caso la entrega a <code>mergeSortSec</code>. Escriba
+    esa versión. Calcule cuántas llamadas a <code>parallel</code> hace con
+    <code>umbral = 2</code> sobre una lista de dieciséis elementos. Diga después
+    en qué se separan las dos cotas cuando las mitades quedan de tamaños
+    distintos.</p>
+  </div>
+</div>
+<script src="../../comun/motor.js"></script>
+<script src="mergeSort.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reducePar: el árbol del reparto y la asociatividad</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .codigo { max-height: none; }
+  .item { border-top: 1px dotted var(--borde); padding: 0.7rem 0 0.1rem; }
+  .item:first-child { border-top: none; padding-top: 0.2rem; }
+  .expr {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.93rem; font-weight: 700; color: var(--azul);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .datos { font-size: 0.86rem; font-family: ui-monospace, monospace; color: var(--tinta); }
+  .pregunta { font-size: 0.86rem; color: var(--gris); margin-top: 0.15rem; }
+  .opciones button { font-size: 0.88rem; min-width: 4rem; }
+  .opciones button.larga {
+    font-size: 0.85rem; text-align: left;
+    white-space: normal; flex: 1 1 18rem; min-width: 0;
+  }
+  button.errada { border-color: var(--rojo); color: var(--rojo); background: var(--rojo-suave); }
+  button.acertada { border-color: var(--verde); color: var(--verde); background: var(--verde-suave); }
+  .item .veredicto { font-size: 0.88rem; margin-top: 0.35rem; }
+  .bloqueado { opacity: 0.45; pointer-events: none; }
+  #presets button { font-size: 0.83rem; }
+  .cuentas { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.85rem; }
+  .cuentas span {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 0.15rem 0.6rem;
+  }
+  .cuentas b { color: var(--azul); }
+  .formula {
+    font-size: 1rem; text-align: center; margin: 0.5rem 0;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--azul);
+  }
+  .lectura { margin: 0.6rem 0 0.2rem; font-size: 0.9rem; }
+  .lectura b { color: var(--azul); }
+  .pareja { margin-top: 0.9rem; }
+  #tabla-ops td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>reducePar: el árbol del reparto y la asociatividad</h1>
+  <p class="intro"><code>reducePar</code> mide el segmento que recibe. Cuando
+  su tamaño queda por debajo de <code>umbralReduce</code> lo recorre en
+  secuencia; si no, lo parte por la mitad, lanza las dos mitades con
+  <code>parallel</code> y combina los dos resultados con <code>f</code>. El
+  árbol de combinaciones que sale de ahí es el reparto. Reorganizar el cálculo de esa forma
+  solo es legítimo cuando <code>f</code> es asociativa: entonces el resultado
+  de <code>reduce</code> no depende del orden de combinación. Sin esa
+  propiedad el valor que sale depende de <code>umbralReduce</code>.</p>
+
+  <div class="carta">
+    <h2>1. Cuántas veces se reparte</h2>
+    <p style="margin-top:0">La condición que decide en cada llamada es
+    <code>j - i &lt; umbralReduce</code>: si se cumple, el segmento se reduce
+    en secuencia y la recursión termina ahí. El arreglo trae los ocho valores
+    <code>3, 1, 4, 1, 5, 9, 2, 6</code>, el umbral está en 8 y la primera
+    llamada recibe el segmento completo, <code>[0, 8)</code>.</p>
+    <div><b>¿Cuántas veces se evalúa la línea de <code>parallel</code>?</b></div>
+    <div class="opciones" id="opciones-parallel"></div>
+    <div id="veredicto-parallel" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. El árbol de la recursión, paso a paso</h2>
+    <p style="margin-top:0">Los botones mueven el umbral y la operación. El
+    arreglo es el mismo en los cuatro.</p>
+    <div class="presets" id="presets"></div>
+    <div class="panel-doble" style="margin-top:0.8rem">
+      <div class="codigo" id="panel-codigo"></div>
+      <div class="estado">
+        <div class="chips" id="chips"></div>
+        <div class="progreso">paso <b id="ver-paso">0</b> de <b id="ver-total">0</b></div>
+        <div class="botones">
+          <button id="btn-paso">Paso</button>
+          <button id="btn-auto">Auto</button>
+          <button id="btn-fin">Al final</button>
+          <button id="btn-reiniciar">Reiniciar</button>
+        </div>
+        <div class="cuentas">
+          <span>aplicaciones de f: <b id="cuenta-f">0</b></span>
+          <span>llamadas a parallel: <b id="cuenta-par">0</b></span>
+        </div>
+      </div>
+    </div>
+    <p class="nota" id="pie-traza"></p>
+    <p class="lectura" id="comparacion"></p>
+    <p class="nota">La clase fija <code>val umbralReduce = 1024</code>, de modo
+    que un arreglo de ocho valores cabría entero en una hoja. Aquí el umbral se
+    mueve para ver qué árbol sale de cada valor, y el contador de cada línea
+    dice cuántas veces se evaluó.</p>
+  </div>
+
+  <div class="carta">
+    <h2>3. Cuánto trabajo cuesta el reparto</h2>
+    <p style="margin-top:0">Con el umbral en 2 ningún segmento de dos
+    elementos alcanza a quedar por debajo, así que la recursión baja hasta las
+    hojas de un elemento y <code>reduceSegmentoSec</code> devuelve
+    <code>xs(i)</code> sin aplicar nada.</p>
+    <div><b>¿Cuántas aplicaciones de <code>f</code> hay en total, sumando las
+    de las hojas y las de los nodos?</b></div>
+    <div class="opciones" id="opciones-aplicaciones"></div>
+    <div id="veredicto-aplicaciones" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. La asociatividad como precondición</h2>
+    <p style="margin-top:0">Una operación <code>f : A × A → A</code> es
+    asociativa cuando, para todos <code>a</code>, <code>b</code> y
+    <code>c</code>:</p>
+    <div class="formula">f(f(a, b), c) = f(a, f(b, c))</div>
+    <p style="margin-top:0">De ahí sale la igualdad que el reparto necesita,
+    entre la agrupación del paralelo y la del secuencial:</p>
+    <div class="formula">f(f(a, b), f(c, d)) = f(f(f(a, b), c), d)</div>
+    <p>La asociatividad es la licencia formal para reorganizar el cálculo. La
+    media aritmética de dos valores, <code>f(a, b) = (a + b) / 2</code>, es
+    conmutativa y no la cumple. Compruébelo con <code>a = 1</code>,
+    <code>b = 2</code> y <code>c = 3</code>.</p>
+    <div><b>¿Cuánto vale <code>f(f(1, 2), 3)</code>?</b></div>
+    <div class="opciones" id="opciones-izquierda"></div>
+    <div id="veredicto-izquierda" class="veredicto"></div>
+    <div class="pareja"><b>¿Cuánto vale <code>f(1, f(2, 3))</code>?</b></div>
+    <div class="opciones" id="opciones-derecha"></div>
+    <div id="veredicto-derecha" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Las mismas hojas, los dos órdenes</h2>
+    <p style="margin-top:0">Ahora el arreglo es <code>1, 2, 3, 4</code>, el
+    umbral 2 y la operación otra vez la media de dos valores. El reparto
+    combina <code>f(f(1, 2), f(3, 4))</code>; la cadena del reduce secuencial
+    aplica <code>f</code> de izquierda a derecha, un valor por vez.</p>
+    <div><b>¿Qué devuelve el reparto en paralelo?</b></div>
+    <div class="opciones" id="opciones-reparto"></div>
+    <div id="veredicto-reparto" class="veredicto"></div>
+    <div class="pareja"><b>¿Qué devuelve la cadena del reduce secuencial?</b></div>
+    <div class="opciones" id="opciones-cadena"></div>
+    <div id="veredicto-cadena" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Qué operaciones admiten el reparto</h2>
+    <p style="margin-top:0">Cada operación viene con una terna de prueba.
+    Decida si cumple <code>f(f(a, b), c) = f(a, f(b, c))</code>; al responder,
+    la página evalúa las dos agrupaciones sobre esa terna y muestra los dos
+    valores.</p>
+    <div id="clasificacion"></div>
+    <div class="progreso" id="marcador-clasificacion"></div>
+    <p class="nota">La conmutatividad es otra propiedad y no entra en la
+    precondición de <code>reducePar</code>.</p>
+    <div class="envoltura-tabla" id="tabla-ops">
+      <table>
+        <thead><tr><th>operaciones de la clase</th><th>asociativa</th><th>conmutativa</th></tr></thead>
+        <tbody>
+          <tr><td>suma de enteros, producto de enteros, máximo, mínimo, unión e intersección de conjuntos, xor</td><td>sí</td><td>sí</td></tr>
+          <tr><td>concatenación de listas, concatenación de cadenas, composición de funciones</td><td>sí</td><td>no</td></tr>
+          <tr><td>media aritmética de dos valores</td><td>no</td><td>sí</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>7. La suma de reales, que redondea en cada paso</h2>
+    <p style="margin-top:0">La prueba de la clase suma 1024 copias de
+    <code>0,1</code> por los dos caminos y compara los resultados con
+    <code>math.abs(rPar - rSec) &lt; 1e-6</code>. La página corre esa misma
+    cuenta.</p>
+    <div class="envoltura-tabla" id="tabla-reales"></div>
+    <p class="lectura" id="lectura-reales"></p>
+  </div>
+
+  <div class="carta">
+    <h2>8. Qué queda garantizado y qué no</h2>
+    <div id="items"></div>
+    <div class="progreso" id="marcador-items"></div>
+  </div>
+
+  <div class="carta bloqueado" id="carta-cierre">
+    <h2>9. Para resolver por su cuenta</h2>
+    <p style="margin-top:0">Calcule el promedio de un arreglo de reales en
+    paralelo. En lugar de reducir con la media, reduzca con pares
+    <code>(suma, cuenta)</code>: cada hoja aporta su par y la operación los
+    combina. Escriba esa operación, compruebe con la definición que es
+    asociativa y diga cómo sale el promedio del par de la raíz. Explique
+    después por qué el promedio se puede repartir aunque la media de dos
+    valores no sea asociativa.</p>
+  </div>
+</div>
+<script src="../../comun/motor.js"></script>
+<script src="reducePar.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

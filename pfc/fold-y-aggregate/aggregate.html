@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fold no se paraleliza, aggregate sí</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .codigo { max-height: none; }
+  .item { border-top: 1px dotted var(--borde); padding: 0.7rem 0 0.1rem; }
+  .item:first-child { border-top: none; padding-top: 0.2rem; }
+  .expr {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.9rem; font-weight: 700; color: var(--azul);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .datos { font-size: 0.86rem; color: var(--tinta); margin-top: 0.15rem; }
+  .pregunta { font-size: 0.86rem; color: var(--gris); margin-top: 0.25rem; }
+  .opciones button { font-size: 0.88rem; min-width: 4rem; }
+  .opciones button.larga {
+    font-size: 0.85rem; text-align: left;
+    white-space: normal; flex: 1 1 18rem; min-width: 0;
+  }
+  button.errada { border-color: var(--rojo); color: var(--rojo); background: var(--rojo-suave); }
+  button.acertada { border-color: var(--verde); color: var(--verde); background: var(--verde-suave); }
+  .item .veredicto { font-size: 0.88rem; margin-top: 0.35rem; }
+  .bloqueado { opacity: 0.45; pointer-events: none; }
+  #presets button { font-size: 0.83rem; }
+  .cuentas { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.85rem; }
+  .cuentas span {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 0.15rem 0.6rem;
+  }
+  .cuentas b { color: var(--azul); }
+  .fuente {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.85rem; white-space: pre; overflow-x: auto;
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0.6rem 0;
+  }
+  .formula {
+    font-size: 0.95rem; margin: 0.4rem 0; overflow-x: auto;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--azul);
+  }
+  .lectura { margin: 0.7rem 0 0.2rem; }
+  .lectura b { color: var(--azul); }
+  .pregunta-suelta { margin-top: 0.9rem; }
+  #ver-ops { font-size: 0.84rem; color: var(--gris); margin-top: 0.5rem; }
+  #ver-ops b { color: var(--azul); }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>fold no se paraleliza, aggregate sí</h1>
+  <p class="intro">Un <code>foldLeft</code> recorre la lista de izquierda a
+  derecha arrastrando un acumulador. Su función tiene tipo
+  <code>(B, A) =&gt; B</code>: sabe combinar un acumulador con un elemento, y nada
+  más. Parta la entrada en dos y quedan dos acumuladores sin operación que los
+  junte. <code>aggregate</code> agrega esa operación, y con ella aparecen tres
+  condiciones que hay que cumplir para que el resultado no dependa de cómo se
+  partió la entrada. El conteo de palabras es donde esas condiciones se ganan el
+  sueldo. El combinador que se escribió en la sesión no cumple una de las tres,
+  y la página dice en qué cortes del texto se nota.</p>
+
+  <div class="carta">
+    <h2>1. La firma que no sabe juntar dos acumuladores</h2>
+    <div class="fuente">def foldLeft[A, B](xs: List[A])(z: B)(f: (B, A) =&gt; B): B</div>
+    <div class="formula">foldLeft([a1, a2, ..., an])(z)(f) = f(... f(f(z, a1), a2) ..., an)</div>
+    <p style="margin-top:0.6rem"><code>f</code> toma un acumulador de tipo
+    <code>B</code> y un elemento de tipo <code>A</code>, y produce un nuevo
+    <code>B</code>. Los dos tipos son en general distintos, y de esa asimetría
+    sale el problema.</p>
+    <div id="items-fold"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. aggregate pide dos operaciones</h2>
+    <div class="fuente">def aggregate[A, B](xs: Array[A])(z: B)
+                   (seqop: (B, A) =&gt; B)
+                   (combop: (B, B) =&gt; B): B</div>
+    <ul style="margin:0.4rem 0 0.6rem">
+      <li><code>z</code>: elemento neutro.</li>
+      <li><code>seqop</code>: combina acumulador con un elemento, con la
+      forma de <code>foldLeft</code>.</li>
+      <li><code>combop</code>: combina dos acumuladores, con la forma de
+      <code>reduce</code>.</li>
+    </ul>
+    <p style="margin:0">Cada subrango se reduce localmente con
+    <code>seqop</code> y <code>z</code>; los resultados parciales se combinan
+    con <code>combop</code>.</p>
+    <div class="alerta">
+      Para que <code>aggregate</code> coincida con la versión secuencial:
+      <ol style="margin:0.3rem 0 0">
+        <li><code>combop</code> es asociativa.</li>
+        <li><code>z</code> es neutro de <code>combop</code>:
+        <code>combop(z, b) = combop(b, z) = b</code>.</li>
+        <li>Compatibilidad:
+        <code>seqop(combop(b1, b2), a) = combop(b1, seqop(b2, a))</code>.</li>
+      </ol>
+      Cuando se cumplen las tres, <code>(B, combop, z)</code> es un monoide y
+      <code>aggregate</code> produce el mismo resultado que la versión
+      secuencial, sin importar cómo se particione la entrada.
+    </div>
+    <div id="items-agg"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Antes de verlo correr</h2>
+    <p style="margin-top:0"><code>aggregatePar(xs, i, j)</code> acumula el rango
+    en secuencia cuando <code>j - i &lt; umbralAgg</code>, y en caso contrario
+    lo parte por la mitad, lanza las dos mitades con <code>parallel</code> y
+    junta lo que devuelven con <code>combop</code>. Tome el arreglo
+    <code>1..8</code>, el rango completo <code>[0, 8)</code> y el umbral en
+    8.</p>
+    <div><b>¿Cuántas veces se aplica <code>combop</code>?</b></div>
+    <div class="opciones" id="opciones-combop-u8"></div>
+    <div id="veredicto-combop-u8" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Cada llamada, paso a paso</h2>
+    <div class="presets" id="presets"></div>
+    <div id="ver-ops"></div>
+    <div class="panel-doble" style="margin-top:0.8rem">
+      <div class="codigo" id="panel-codigo"></div>
+      <div class="estado">
+        <div class="chips" id="chips"></div>
+        <div class="progreso">paso <b id="ver-paso">0</b> de <b id="ver-total">0</b></div>
+        <div class="botones">
+          <button id="btn-paso">Paso</button>
+          <button id="btn-auto">Auto</button>
+          <button id="btn-fin">Al final</button>
+          <button id="btn-reiniciar">Reiniciar</button>
+        </div>
+        <div class="cuentas">
+          <span>seqop: <b id="cuenta-seqop">0</b></span>
+          <span>combop: <b id="cuenta-combop">0</b></span>
+          <span>parallel: <b id="cuenta-parallel">0</b></span>
+        </div>
+      </div>
+    </div>
+    <p class="nota" id="pie-traza"></p>
+    <p class="nota">El contador de cada línea dice cuántas veces se evaluó. La
+    línea 3 es la que aplica <code>seqop</code> dentro de un tramo y la línea 8
+    la que junta dos tramos con <code>combop</code>.</p>
+  </div>
+
+  <div class="carta">
+    <h2>5. Lo que dejó la traza</h2>
+    <p style="margin-top:0">Las preguntas que siguen son todas sobre
+    <code>1..8</code> con umbral 2.</p>
+    <div><b>¿Cuántas aplicaciones de <code>seqop</code>?</b></div>
+    <div class="opciones" id="opciones-seqop-u2"></div>
+    <div id="veredicto-seqop-u2" class="veredicto"></div>
+    <div class="pregunta-suelta"><b>¿Cuántas aplicaciones de
+    <code>combop</code>?</b></div>
+    <div class="opciones" id="opciones-combop-u2"></div>
+    <div id="veredicto-combop-u2" class="veredicto"></div>
+    <div class="pregunta-suelta"><b>¿Qué valor devuelve esa corrida?</b></div>
+    <div class="opciones" id="opciones-resultado-u2"></div>
+    <div id="veredicto-resultado-u2" class="veredicto"></div>
+    <div class="pregunta-suelta"><b>Cambiando <code>seqop</code> por
+    <code>(b, a) =&gt; if (a % 2 == 0) b + 1 else b</code>, ¿qué devuelve sobre
+    <code>1..8</code>?</b></div>
+    <div class="opciones" id="opciones-pares"></div>
+    <div id="veredicto-pares" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Contar palabras, con la frase de la sesión</h2>
+    <p style="margin-top:0">Para cada bloque del texto se guarda el número de
+    caracteres, el número de palabras y si el último carácter del bloque era
+    espacio.</p>
+    <div class="fuente">case class Conteo(numCaracteres: Int, numPalabras: Int,
+                  ultimoEsEspacio: Boolean)
+
+def combinar(a: Conteo, b: Conteo): Conteo = {
+  val nuevasPalabras =
+    if (!a.ultimoEsEspacio &amp;&amp; b.numPalabras &gt; 0) a.numPalabras + b.numPalabras - 1
+    else a.numPalabras + b.numPalabras
+  ...
+}</div>
+    <p style="margin:0">La regla dice que si el bloque izquierdo termina en
+    no-espacio y el derecho empieza con no-espacio, las dos partes contaron la
+    misma palabra dos veces y el combinador descuenta una. El código mira el
+    final del bloque izquierdo. Del derecho sabe cuántas palabras trae, no con
+    qué carácter empieza.</p>
+    <div class="pregunta-suelta"><b>¿Cuántas palabras tiene la frase
+    <code>el lenguaje funcional Scala combina datos y tareas</code> según el
+    recorrido secuencial?</b></div>
+    <div class="opciones" id="opciones-palabras"></div>
+    <div id="veredicto-palabras" class="veredicto"></div>
+    <p class="lectura" id="lectura-cortes"></p>
+    <div class="envoltura-tabla" id="tabla-cortes"></div>
+    <div class="pregunta-suelta"><b>¿Cuántas palabras devuelve uno de esos
+    cortes?</b></div>
+    <div class="opciones" id="opciones-corte"></div>
+    <div id="veredicto-corte" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>7. Qué precondición falla, y por qué nadie lo notó</h2>
+    <p class="lectura" id="lectura-precondiciones"></p>
+    <p class="lectura" id="lectura-assert"></p>
+    <div id="items-palabras"></div>
+    <div class="progreso" id="marcador-items"></div>
+  </div>
+
+  <div class="carta bloqueado" id="carta-cierre">
+    <h2>8. Para resolver por su cuenta</h2>
+    <p style="margin-top:0">Agregue al <code>Conteo</code> el dato que falta y
+    escriba el combinador correcto. Compruébelo en los cortes donde el de la
+    sesión falla. Después diga si el combinador nuevo cumple las tres
+    precondiciones, y por qué.</p>
+  </div>
+</div>
+<script src="../../comun/motor.js"></script>
+<script src="aggregate.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

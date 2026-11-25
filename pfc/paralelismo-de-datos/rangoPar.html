@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paralelismo de datos: un for paralelo escrito con parallel</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .codigo { max-height: none; }
+  .item { border-top: 1px dotted var(--borde); padding: 0.7rem 0 0.1rem; }
+  .item:first-child { border-top: none; padding-top: 0.2rem; }
+  .expr {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.93rem; font-weight: 700; color: var(--azul);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .datos { font-size: 0.86rem; font-family: ui-monospace, monospace; color: var(--tinta); }
+  .pregunta { font-size: 0.86rem; color: var(--gris); margin-top: 0.15rem; }
+  .opciones button { font-size: 0.88rem; min-width: 4rem; }
+  .opciones button.larga {
+    font-size: 0.85rem; text-align: left;
+    white-space: normal; flex: 1 1 18rem; min-width: 0;
+  }
+  button.errada { border-color: var(--rojo); color: var(--rojo); background: var(--rojo-suave); }
+  button.acertada { border-color: var(--verde); color: var(--verde); background: var(--verde-suave); }
+  .item .veredicto { font-size: 0.88rem; margin-top: 0.35rem; }
+  .bloqueado { opacity: 0.45; pointer-events: none; }
+  #presets button { font-size: 0.83rem; }
+  .cuentas { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.85rem; }
+  .cuentas span {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 0.15rem 0.6rem;
+  }
+  .cuentas b { color: var(--azul); }
+  .orden { border-top: 1px dotted var(--borde); padding: 0.55rem 0 0.2rem; }
+  .orden:first-child { border-top: none; }
+  .rotulo-orden { font-size: 0.88rem; font-weight: 700; }
+  .lectura { margin: 0.6rem 0 0.2rem; }
+  .lectura b { color: var(--azul); }
+  .pasos-codigo {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 8px; padding: 0.5rem 0.8rem; overflow-x: auto;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.86rem; white-space: pre;
+  }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Paralelismo de datos: un for paralelo escrito con parallel</h1>
+  <p class="intro">Repartir tareas es poner a correr al tiempo dos cómputos
+  distintos, que es lo que hace <code>parallel(a, b)</code>. En el reparto de
+  datos una misma operación se aplica en paralelo a diferentes pedazos de los
+  datos, y quien programa solo da la operación.
+  <code>rangoPar(i, j)(accion)</code> aplica la acción a cada índice del rango
+  <code>[i, j)</code>: parte por la mitad mientras el tramo pase del umbral y,
+  cuando cabe, lo recorre en secuencia. Es un <code>for</code> paralelo escrito
+  con <code>parallel</code>, sin las colecciones paralelas. Con él,
+  <code>llenarPar</code> deja el mismo arreglo con cualquier orden de las
+  ramas. <code>llenarIncrementalPar</code> no: <code>xs(i) = xs(i - 1) + 1</code>
+  lee una posición que otra iteración todavía no escribió.</p>
+
+  <div class="carta">
+    <h2>1. Repartir tareas y repartir datos</h2>
+    <p style="margin-top:0">La cocina que prepara entrada, plato fuerte y
+    postre al mismo tiempo reparte tareas, porque las operaciones son
+    distintas. Ocho cocineros pelando papas son el otro caso, con una sola
+    operación repartida entre las papas. En tareas quien programa escribe
+    <code>parallel(a, b)</code> y orquesta; en datos la colección divide y
+    reparte.</p>
+    <p>El esquema general del reparto de datos tiene tres pasos:</p>
+    <ol>
+      <li>dividir los datos en subconjuntos disjuntos,</li>
+      <li>aplicar la misma tarea a cada subconjunto en paralelo,</li>
+      <li>combinar los resultados parciales.</li>
+    </ol>
+    <p>Las dos versiones del recorrido que se comparan en clase se diferencian
+    en una palabra:</p>
+    <div class="pasos-codigo">def llenar(xs: Array[Int], v: Int): Unit =
+  for (i &lt;- 0 until xs.length) xs(i) = v
+
+def llenarPar(xs: Array[Int], v: Int): Unit =
+  for (i &lt;- (0 until xs.length).par) xs(i) = v</div>
+    <p class="nota"><code>rangoPar</code> hace con <code>parallel</code> lo que
+    <code>.par</code> hace con la colección: divide el rango en pedazos
+    disjuntos y aplica la acción a cada uno. Lo que no cambia es la semántica
+    funcional, siempre que la acción sea pura.</p>
+  </div>
+
+  <div class="carta">
+    <h2>2. El for paralelo, paso a paso</h2>
+    <p style="margin-top:0">Esta cuenta se resuelve leyendo el código, antes de
+    avanzar la traza. Con un arreglo de 8 posiciones y <code>umbralFor = 8</code>,
+    <b>¿cuántas llamadas a <code>parallel</code> hace
+    <code>llenarPar</code>?</b></p>
+    <div class="opciones" id="opciones-par8"></div>
+    <div id="veredicto-par8" class="veredicto"></div>
+    <div class="presets" id="presets" style="margin-top:0.9rem"></div>
+    <div class="panel-doble" style="margin-top:0.8rem">
+      <div class="codigo" id="panel-codigo"></div>
+      <div class="estado">
+        <div class="chips" id="chips"></div>
+        <div class="progreso">paso <b id="ver-paso">0</b> de <b id="ver-total">0</b></div>
+        <div class="botones">
+          <button id="btn-paso">Paso</button>
+          <button id="btn-auto">Auto</button>
+          <button id="btn-fin">Al final</button>
+          <button id="btn-reiniciar">Reiniciar</button>
+        </div>
+        <div class="cuentas">
+          <span>llamadas a parallel: <b id="cuenta-par">0</b></span>
+          <span>tramos base: <b id="cuenta-tramos">0</b></span>
+          <span>acciones aplicadas: <b id="cuenta-acciones">0</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="arreglo fila-arreglo" id="arreglo-vivo"></div>
+    <p class="nota" id="pie-traza"></p>
+    <p class="nota">La traza recorre las ramas de izquierda a derecha. En este
+    reparto el orden no cambia el arreglo final, y en la carta 4 se ve qué pasa
+    cuando sí lo cambia.</p>
+  </div>
+
+  <div class="carta">
+    <h2>3. Las cuentas del reparto</h2>
+    <p style="margin-top:0">Las tres primeras cuentas son con
+    <code>n = 8</code> y umbral 2. Conviene avanzar la traza con ese preset
+    para comprobarlas en los contadores.</p>
+    <div><b>¿Cuántos tramos base recorre el reparto?</b></div>
+    <div class="opciones" id="opciones-tramos"></div>
+    <div id="veredicto-tramos" class="veredicto"></div>
+    <div style="margin-top:0.9rem"><b>¿Cuántos índices recorre cada tramo base?</b></div>
+    <div class="opciones" id="opciones-indices"></div>
+    <div id="veredicto-indices" class="veredicto"></div>
+    <div style="margin-top:0.9rem"><b>¿Cuántas llamadas a <code>parallel</code> hace el reparto?</b></div>
+    <div class="opciones" id="opciones-par2"></div>
+    <div id="veredicto-par2" class="veredicto"></div>
+    <div style="margin-top:1.1rem"><b>Con <code>n = 10</code> y umbral 4,
+    ¿cuántos índices recorre el tramo base más pequeño?</b></div>
+    <div class="opciones" id="opciones-menor"></div>
+    <div id="veredicto-menor" class="veredicto"></div>
+    <div style="margin-top:1.1rem"><b>Volviendo a <code>n = 8</code> con umbral
+    2, ¿cuántas veces escribe <code>llenarPar</code> la posición 5?</b></div>
+    <div class="opciones" id="opciones-pos"></div>
+    <div id="veredicto-pos" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. El mismo código con cuatro órdenes</h2>
+    <p style="margin-top:0">La segunda función de la clase cambia la acción y
+    deja todo lo demás igual:</p>
+    <div class="pasos-codigo">def llenarIncrementalPar(xs: Array[Int], inicial: Int): Unit = {
+  xs(0) = inicial
+  rangoPar(1, xs.length)(i =&gt; xs(i) = xs(i - 1) + 1)
+}</div>
+    <p>Con <code>inicial = 3</code>, diez posiciones y umbral 2, el reparto
+    deja cinco tramos base. Cada fila corre el mismo reparto atendiendo esos
+    tramos en otro orden, y el recuadro con borde marca la posición 5.</p>
+    <div id="ordenes"></div>
+    <p class="lectura" id="lectura-ordenes"></p>
+    <p class="nota">La iteración <code>i</code> lee <code>xs(i - 1)</code>
+    antes de que la iteración <code>i - 1</code> lo haya escrito, de modo que
+    hay una dependencia de datos entre iteraciones y el <code>for</code>
+    paralelo no la respeta. El <code>main</code> de la clase no pone un
+    <code>assert</code> después de esta llamada.</p>
+  </div>
+
+  <div class="carta">
+    <h2>5. Qué queda del reparto</h2>
+    <div id="items"></div>
+    <div class="progreso" id="marcador-items"></div>
+  </div>
+
+  <div class="carta bloqueado" id="carta-cierre">
+    <h2>6. Para resolver por su cuenta</h2>
+    <p style="margin-top:0">Escriba un recorrido paralelo que cuente cuántos
+    elementos de un arreglo cumplen una condición, sin un contador compartido.
+    Diga qué devuelve cada rama y cómo se combinan los dos resultados.
+    Después replantee <code>xs(i) = xs(i - 1) + 1</code> como un cálculo que sí
+    se pueda repartir, escriba la función con <code>rangoPar</code> y diga qué
+    queda en <code>xs(5)</code> con cualquier orden de las ramas.</p>
+  </div>
+</div>
+<script src="../../comun/motor.js"></script>
+<script src="rangoPar.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

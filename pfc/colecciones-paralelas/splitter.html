@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splitter: el contrato detrás de .par</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .codigo { max-height: none; }
+  .item { border-top: 1px dotted var(--borde); padding: 0.7rem 0 0.1rem; }
+  .item:first-child { border-top: none; padding-top: 0.2rem; }
+  .expr {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.93rem; font-weight: 700; color: var(--azul);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .pregunta { font-size: 0.86rem; color: var(--gris); margin-top: 0.15rem; }
+  .opciones button { font-size: 0.88rem; min-width: 4rem; }
+  .opciones button.larga {
+    font-size: 0.85rem; text-align: left;
+    white-space: normal; flex: 1 1 18rem; min-width: 0;
+  }
+  button.errada { border-color: var(--rojo); color: var(--rojo); background: var(--rojo-suave); }
+  button.acertada { border-color: var(--verde); color: var(--verde); background: var(--verde-suave); }
+  .item .veredicto { font-size: 0.88rem; margin-top: 0.35rem; }
+  .bloqueado { opacity: 0.45; pointer-events: none; }
+  #presets button { font-size: 0.83rem; }
+  .cuentas { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.85rem; }
+  .cuentas span {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 0.15rem 0.6rem;
+  }
+  .cuentas b { color: var(--azul); }
+  .reparto { margin: 0.5rem 0 0.2rem; font-size: 0.9rem; }
+  .reparto code { font-size: 0.86rem; }
+  .regla {
+    border-left: 3px solid var(--azul); padding: 0.1rem 0 0.1rem 0.7rem;
+    margin: 0.7rem 0 0.2rem; font-size: 0.9rem;
+  }
+  .pedido { margin-top: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Splitter: el contrato detrás de <code>.par</code></h1>
+  <p class="intro">Un <code>Vector</code> y un <code>ParVector</code> exponen la
+  misma interfaz. La conversión entre los dos la hace <code>.par</code>, sin
+  copiar cuando es posible, y lo que no cambia al convertir es qué operaciones
+  se pueden repartir: <code>reduce</code> se reparte, <code>foldLeft</code> no.
+  Debajo de las dos cosas está el mismo contrato. Un <code>Splitter</code> se
+  comporta como un iterador, con la diferencia de que sabe cuántos elementos le
+  quedan y puede partirse en dos de forma eficiente. Sobre esas cuatro
+  operaciones, <code>reduceConSplitter</code> queda escrito como el divide y
+  vencerás de siempre, y ningún índice aparece en el código.</p>
+
+  <div class="carta">
+    <h2>1. Cuándo se parte y cuándo se recorre</h2>
+    <p style="margin-top:0">La condición que decide es
+    <code>s.remaining &lt; umbral</code>, con la comparación estricta. Conviene
+    mirarla de cerca antes de responder, porque el arreglo trae ocho elementos
+    y el umbral también vale 8.</p>
+    <div><b>¿Cuántas llamadas a <code>split</code> hace esa corrida?</b></div>
+    <div class="opciones" id="opciones-alto"></div>
+    <div id="veredicto-alto" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. <code>reduceConSplitter</code> paso a paso</h2>
+    <div class="presets" id="presets"></div>
+    <div class="panel-doble" style="margin-top:0.8rem">
+      <div class="codigo" id="panel-codigo"></div>
+      <div class="estado">
+        <div class="chips" id="chips"></div>
+        <div class="progreso">paso <b id="ver-paso">0</b> de <b id="ver-total">0</b></div>
+        <div class="botones">
+          <button id="btn-paso">Paso</button>
+          <button id="btn-auto">Auto</button>
+          <button id="btn-fin">Al final</button>
+          <button id="btn-reiniciar">Reiniciar</button>
+        </div>
+        <div class="cuentas">
+          <span><code>split</code>: <b id="cuenta-split">0</b></span>
+          <span><code>next</code>: <b id="cuenta-next">0</b></span>
+          <span>operación: <b id="cuenta-ops">0</b></span>
+          <span><code>parallel</code>: <b id="cuenta-par">0</b></span>
+        </div>
+      </div>
+    </div>
+    <p class="nota" id="pie-traza"></p>
+    <p class="nota"><code>split</code> divide <code>[i, j)</code> en
+    <code>[i, m)</code> y <code>[m, j)</code>. Cada mitad es un nuevo
+    <code>Splitter</code> sobre el mismo arreglo, sin copiar, y el contador de
+    cada línea dice cuántas veces se evaluó.</p>
+    <p class="nota">El código de la clase compara <code>s.remaining</code>
+    contra 1024. Aquí el umbral es un preset, de modo que la corrida cabe en
+    unos pocos pasos y se puede recorrer a pie. Es la misma estructura del
+    reduce paralelo sobre índices, abstraída sobre la fuente de datos: sirve
+    para arreglos, vectores, mapas, conjuntos, cualquier cosa que provea un
+    <code>Splitter</code>.</p>
+  </div>
+
+  <div class="carta">
+    <h2>3. La corrida con el umbral en 2</h2>
+    <p style="margin-top:0">Escoja arriba el preset de ocho elementos con el
+    umbral en 2 y llévelo hasta el final.</p>
+    <div><b>¿Cuántas llamadas a <code>split</code> quedan contadas?</b></div>
+    <div class="opciones" id="opciones-bajo"></div>
+    <div id="veredicto-bajo" class="veredicto"></div>
+    <div class="pedido"><b>¿Y cuántas veces se llama <code>next</code> en toda
+    la corrida?</b></div>
+    <div class="opciones" id="opciones-next"></div>
+    <div id="veredicto-next" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Doce elementos y el umbral en 4</h2>
+    <p style="margin-top:0">Cambie al tercer preset. El corte de cada partición
+    sale de <code>m = desde + (hasta - desde) / 2</code>.</p>
+    <div><b>Después del primer <code>split</code>, ¿cuántos elementos le quedan
+    al splitter de la derecha?</b></div>
+    <div class="opciones" id="opciones-derecha"></div>
+    <div id="veredicto-derecha" class="veredicto"></div>
+    <div class="pedido"><b>¿Cuántas aplicaciones de la operación ocurren dentro
+    de los recorridos en secuencia?</b></div>
+    <div class="opciones" id="opciones-base"></div>
+    <div id="veredicto-base" class="veredicto"></div>
+    <div class="pedido"><b>¿Y cuántas al combinar lo que devuelven las dos
+    ramas?</b></div>
+    <div class="opciones" id="opciones-comb"></div>
+    <div id="veredicto-comb" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Operaciones que respetan el contrato paralelo</h2>
+    <p class="reparto" style="margin-top:0">Se reparten <code>map</code>,
+    <code>filter</code>, <code>reduce</code>, <code>aggregate</code>,
+    <code>exists</code>, <code>forall</code>, <code>count</code>,
+    <code>sum</code>, <code>min</code> y <code>max</code>. Fuera quedan, en
+    general, <code>foldLeft</code>, <code>foldRight</code>,
+    <code>scanLeft</code> sin reescritura y <code>toList</code>, donde el orden
+    importa.</p>
+    <p class="regla">Si la operación tiene una firma asimétrica o presupone
+    orden, lo más probable es que no se paralelice. Si tiene una firma simétrica
+    con operación asociativa, sí.</p>
+    <div id="contrato"></div>
+    <div class="progreso" id="marcador-contrato"></div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Las piezas de la abstracción</h2>
+    <p style="margin-top:0">Un <code>Builder</code> acumula elementos uno a uno
+    y al final produce la colección; lo usan <code>filter</code> y
+    <code>map</code> cuando el tamaño de salida no es conocido. Un
+    <code>Combiner</code> hace lo mismo y además puede combinarse con otro:
+    <code>c1.combine(c2)</code> produce un <code>Combiner</code> con los
+    elementos de ambos. Esa combinación tiene que costar
+    <code>O(log n)</code> o menos.</p>
+    <div id="piezas"></div>
+    <div class="progreso" id="marcador-piezas"></div>
+  </div>
+
+  <div class="carta bloqueado" id="carta-cierre">
+    <h2>7. Para resolver por su cuenta</h2>
+    <p style="margin-top:0">Escriba, sobre la abstracción del
+    <code>Splitter</code>, la operación que devuelve el mínimo y el máximo de un
+    arreglo en una sola pasada. Diga qué tiene que cumplir la función que junta
+    dos resultados parciales, y cuántas llamadas a <code>split</code> hace su
+    corrida con dieciséis elementos y el umbral en 4.</p>
+  </div>
+</div>
+<script src="../../comun/motor.js"></script>
+<script src="splitter.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

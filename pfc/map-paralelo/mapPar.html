@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map paralelo: el reparto sobre un arreglo y sobre un árbol</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .codigo { max-height: none; }
+  .item { border-top: 1px dotted var(--borde); padding: 0.7rem 0 0.1rem; }
+  .item:first-child { border-top: none; padding-top: 0.2rem; }
+  .expr {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.93rem; font-weight: 700; color: var(--azul);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .pregunta { font-size: 0.86rem; color: var(--gris); margin-top: 0.15rem; }
+  .opciones button { font-size: 0.88rem; min-width: 4rem; }
+  .opciones button.larga {
+    font-size: 0.85rem; text-align: left;
+    white-space: normal; flex: 1 1 18rem; min-width: 0;
+  }
+  button.errada { border-color: var(--rojo); color: var(--rojo); background: var(--rojo-suave); }
+  button.acertada { border-color: var(--verde); color: var(--verde); background: var(--verde-suave); }
+  .item .veredicto { font-size: 0.88rem; margin-top: 0.35rem; }
+  .bloqueado { opacity: 0.45; pointer-events: none; }
+  #presets button { font-size: 0.83rem; }
+  .cuentas { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.85rem; }
+  .cuentas span {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 0.15rem 0.6rem;
+  }
+  .cuentas b { color: var(--azul); }
+  .formula {
+    font-size: 0.95rem; text-align: center; margin: 0.5rem 0;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--azul);
+    overflow-wrap: anywhere;
+  }
+  .llamada {
+    font-size: 0.82rem; font-family: ui-monospace, monospace;
+    color: var(--gris); margin: 0.4rem 0 0; overflow-wrap: anywhere;
+  }
+  .lectura { margin: 0.6rem 0 0.2rem; }
+  .lectura b { color: var(--azul); }
+  .pregunta-num { margin-top: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Map paralelo: el reparto sobre un arreglo y sobre un árbol</h1>
+  <p class="intro">La operación <code>f</code> se aplica a cada elemento de
+  forma independiente: ningún elemento depende del resultado de otro. Por eso
+  el reparto no le pide nada a <code>f</code>, ni asociatividad ni
+  conmutatividad, y al volver de las dos ramas no queda paso de combinación. Lo
+  que hay que decidir es el umbral. Partir el rango por la mitad sirve hasta un
+  tamaño, y debajo de él cada segmento se escribe en secuencia. Cuando los datos
+  ya llegan en forma de árbol, el <code>match</code> sobre <code>Hoja</code> y
+  <code>Nodo</code> ocupa el lugar de la comparación
+  <code>j - i &lt; umbralMap</code>, y la altura del árbol hace de
+  profundidad.</p>
+
+  <div class="carta">
+    <h2>1. El primer reparto</h2>
+    <p style="margin-top:0">La recursión se detiene cuando el segmento mide
+    menos que el umbral, y la comparación es estricta:</p>
+    <div class="formula">if (j - i &lt; umbralMap) mapSegmentoSec(xs, ys, i, j, f)</div>
+    <div><b>Con ocho posiciones y <code>umbralMap = 8</code>, ¿cuántas veces se
+    llama a <code>parallel</code>?</b></div>
+    <div class="opciones" id="opciones-primer-reparto"></div>
+    <div id="veredicto-primer-reparto" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. El reparto paso a paso</h2>
+    <div class="presets" id="presets"></div>
+    <p class="llamada" id="ver-llamada"></p>
+    <div class="panel-doble" style="margin-top:0.6rem">
+      <div class="codigo" id="panel-codigo"></div>
+      <div class="estado">
+        <div class="chips" id="chips"></div>
+        <div class="progreso">paso <b id="ver-paso">0</b> de <b id="ver-total">0</b></div>
+        <div class="botones">
+          <button id="btn-paso">Paso</button>
+          <button id="btn-auto">Auto</button>
+          <button id="btn-fin">Al final</button>
+          <button id="btn-reiniciar">Reiniciar</button>
+        </div>
+        <div class="cuentas">
+          <span>llamadas a parallel: <b id="cuenta-parallel">0</b></span>
+          <span><span id="rot-base">segmentos base</span>: <b id="cuenta-base">0</b></span>
+          <span><span id="rot-escritas">posiciones escritas</span>: <b id="cuenta-escritas">0</b></span>
+          <span><span id="rot-fondo">niveles de parallel anidados</span>: <b id="cuenta-fondo">0</b></span>
+        </div>
+      </div>
+    </div>
+    <p class="nota" id="pie-traza"></p>
+    <p class="nota">El contador de cada línea dice cuántas veces se evaluó, así
+    que al terminar el recorrido la línea del <code>if</code> lleva la cuenta de
+    los segmentos base y la de <code>parallel(</code> la de los repartos. Las
+    posiciones escritas se cuentan sobre <code>ys(k) = f(xs(k))</code>, una por
+    vuelta de <code>aux</code>.</p>
+    <p class="nota">Los dos últimos presets llevan las mismas cuatro hojas:
+    <code>Nodo(Nodo(Hoja(1), Hoja(2)), Nodo(Hoja(3), Hoja(4)))</code> y
+    <code>Nodo(Hoja(1), Nodo(Hoja(2), Nodo(Hoja(3), Hoja(4))))</code>.</p>
+  </div>
+
+  <div class="carta">
+    <h2>3. Lo que el reparto deja sobre el arreglo</h2>
+    <p style="margin-top:0">Con <code>n = 8</code> y <code>umbralMap = 2</code>
+    la recursión baja hasta los segmentos de una posición. El primer preset de
+    la traza es ese reparto.</p>
+    <div><b>¿Cuántos segmentos base llaman a <code>mapSegmentoSec</code>?</b></div>
+    <div class="opciones" id="opciones-base"></div>
+    <div id="veredicto-base" class="veredicto"></div>
+    <div class="pregunta-num"><b>¿Cuántas llamadas a <code>parallel</code> hace
+    el mismo reparto?</b></div>
+    <div class="opciones" id="opciones-parallel"></div>
+    <div id="veredicto-parallel" class="veredicto"></div>
+    <div class="pregunta-num"><b>¿Cuántos niveles de <code>parallel</code> quedan
+    uno dentro de otro, sin contar lo que el segmento base hace en
+    secuencia?</b></div>
+    <div class="opciones" id="opciones-niveles"></div>
+    <div id="veredicto-niveles" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Los mismos datos en forma de árbol</h2>
+    <p style="margin-top:0"><code>mapArbolPar</code> reparte en cada
+    <code>Nodo</code> y aplica <code>f</code> en cada <code>Hoja</code>. Sin
+    umbral que la detenga, la recursión llega hasta las hojas, y lo que decide
+    la profundidad es la forma del árbol.</p>
+    <p class="lectura" id="lectura-arboles"></p>
+    <div><b>¿Cuál es la altura del árbol balanceado, contando los
+    <code>Nodo</code> del camino más largo desde la raíz?</b></div>
+    <div class="opciones" id="opciones-altura-bal"></div>
+    <div id="veredicto-altura-bal" class="veredicto"></div>
+    <div class="pregunta-num"><b>¿Y la del desbalanceado, con esas mismas cuatro
+    hojas?</b></div>
+    <div class="opciones" id="opciones-altura-des"></div>
+    <div id="veredicto-altura-des" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Decidir sobre el reparto</h2>
+    <div id="items"></div>
+    <div class="progreso" id="marcador-items"></div>
+  </div>
+
+  <div class="carta bloqueado" id="carta-cierre">
+    <h2>6. Para resolver por su cuenta</h2>
+    <p style="margin-top:0">Escriba la versión que recibe dos arreglos de
+    entrada del mismo tamaño y escribe en un tercero la combinación posición a
+    posición, con una función de dos argumentos y el mismo reparto por mitades.
+    Calcule cuántas llamadas a <code>parallel</code> hace con
+    <code>n = 32</code> y <code>umbralMap = 8</code>. Después diga qué habría
+    que comprobar antes de repartir si los dos arreglos de entrada tuvieran
+    tamaños distintos.</p>
+  </div>
+</div>
+<script src="../../comun/motor.js"></script>
+<script src="mapPar.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

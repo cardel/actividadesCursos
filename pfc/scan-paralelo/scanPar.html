@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan paralelo: el scanLeft en dos pasadas sobre un árbol</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<style>
+  .codigo { max-height: none; }
+  .item { border-top: 1px dotted var(--borde); padding: 0.7rem 0 0.1rem; }
+  .item:first-child { border-top: none; padding-top: 0.2rem; }
+  .expr {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.9rem; font-weight: 700; color: var(--azul);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .pregunta { font-size: 0.86rem; color: var(--gris); margin-top: 0.15rem; }
+  .opciones button { font-size: 0.88rem; min-width: 4rem; }
+  .opciones button.larga {
+    font-size: 0.85rem; text-align: left;
+    white-space: normal; flex: 1 1 18rem; min-width: 0;
+  }
+  button.errada { border-color: var(--rojo); color: var(--rojo); background: var(--rojo-suave); }
+  button.acertada { border-color: var(--verde); color: var(--verde); background: var(--verde-suave); }
+  .item .veredicto { font-size: 0.88rem; margin-top: 0.35rem; }
+  .bloqueado { opacity: 0.45; pointer-events: none; }
+  #presets button { font-size: 0.83rem; }
+  .cuentas { display: flex; gap: 0.6rem; flex-wrap: wrap; font-size: 0.85rem; }
+  .cuentas span {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 0.15rem 0.6rem;
+  }
+  .cuentas b { color: var(--azul); }
+  .arbol { margin: 0.6rem 0 0.2rem; }
+  .arbol svg { display: block; }
+  .hojas {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-weight: 700; color: var(--azul);
+  }
+  .adt {
+    background: var(--codigo-fondo); border: 1px solid var(--borde);
+    border-radius: 8px; padding: 0.5rem 0.7rem; margin: 0.5rem 0 0.7rem;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.84rem; white-space: pre; overflow-x: auto;
+  }
+  .regla { margin: 0.3rem 0 0.7rem; padding-left: 1.1rem; }
+  .regla li { font-size: 0.92rem; }
+  .doble { margin-top: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Scan paralelo: el scanLeft en dos pasadas sobre un árbol</h1>
+  <p class="intro"><code>scanLeft([a1, …, an], a0)(f)</code> produce los prefijos
+  parciales <code>[a0, f(a0, a1), f(f(a0, a1), a2), …]</code>: cada posición
+  recibe la combinación de todo lo que viene a su izquierda, empezando por
+  <code>a0</code>. Con suma y <code>a0 = 0</code> sobre <code>[1, 2, 3, 4]</code>
+  eso da <code>[0, 1, 3, 6, 10]</code>. Cada salida depende de todas las
+  anteriores, y por ahí parece que no quedara nada que repartir entre núcleos.
+  La salida son dos pasadas sobre el árbol que reutilizan resultados
+  intermedios. El <b>upsweep</b> sube un <code>reduce</code> parcial por cada
+  subárbol. El <b>downsweep</b> baja después el prefijo desde la raíz, leyendo
+  esas anotaciones. El árbol tiene una hoja por elemento, así que de aquí salen
+  cuatro resultados y no cinco: el <code>a0</code> que la definición pone de
+  primero no tiene hoja donde quedarse.</p>
+
+  <div class="carta">
+    <h2>1. Lo que sube: el reduce de cada subárbol</h2>
+    <p style="margin-top:0">El upsweep anota cada subárbol con el reduce de sus
+    hojas. Una hoja se anota con su propio valor. Un nodo interno espera las
+    anotaciones de sus dos hijos y las combina con <code>f</code>, así que la
+    información viaja de abajo hacia arriba hasta la raíz.</p>
+    <div class="adt">case class HojaRed[+A](valor: A, reducido: A) extends ArbolRed[A]
+case class NodoRed[+A](izq: ArbolRed[A], der: ArbolRed[A],
+                       reducido: A) extends ArbolRed[A]</div>
+    <p class="nota" style="margin-top:0">El árbol de la clase es
+    <code>Nodo(Nodo(Hoja(1), Hoja(2)), Nodo(Hoja(3), Hoja(4)))</code>.
+    <code>f</code> debe ser asociativa, igual que en <code>reducePar</code>.</p>
+    <div style="margin-top:0.8rem"><b>Con suma y las hojas 1, 2, 3 y 4, ¿qué
+    queda anotado en la raíz?</b></div>
+    <div class="opciones" id="opciones-raiz"></div>
+    <div id="veredicto-raiz" class="veredicto"></div>
+    <div class="doble"><b>¿Y qué queda anotado en el subárbol derecho?</b></div>
+    <div class="opciones" id="opciones-der"></div>
+    <div id="veredicto-der" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Las dos pasadas, paso a paso</h2>
+    <div class="presets" id="presets"></div>
+    <div class="panel-doble" style="margin-top:0.8rem">
+      <div class="codigo" id="panel-codigo"></div>
+      <div class="estado">
+        <div class="chips" id="chips"></div>
+        <div class="progreso">paso <b id="ver-paso">0</b> de <b id="ver-total">0</b></div>
+        <div class="botones">
+          <button id="btn-paso">Paso</button>
+          <button id="btn-auto">Auto</button>
+          <button id="btn-fin">Al final</button>
+          <button id="btn-reiniciar">Reiniciar</button>
+        </div>
+        <div class="cuentas">
+          <span>f al subir: <b id="cuenta-fup">0</b></span>
+          <span>f al bajar: <b id="cuenta-fdown">0</b></span>
+          <span>f en total: <b id="cuenta-f">0</b></span>
+          <span>parallel: <b id="cuenta-par">0</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="arbol" id="arbol"></div>
+    <p class="nota" style="margin-top:0">hojas: <span class="hojas" id="hojas-traza">[·, ·, ·, ·]</span></p>
+    <p class="nota" id="pie-traza"></p>
+    <p class="nota">El recorrido va en dos tramos. Primero cada subárbol recibe
+    su <code>reducido</code>, y el contador de la línea del <code>NodoRed</code>
+    cuenta las aplicaciones de <code>f</code> que eso costó. Cuando los prefijos
+    empiezan a bajar desde la raíz se llenan las otras dos casillas de cada
+    caja, la del prefijo y la del valor que queda en la hoja. Los
+    <code>reducido</code> no se borran: el downsweep los lee.</p>
+  </div>
+
+  <div class="carta">
+    <h2>3. Lo que baja: el prefijo desde la raíz</h2>
+    <p style="margin-top:0">La raíz recibe <code>a0</code>. En cada nodo el
+    prefijo se reparte entre los dos hijos de forma distinta.</p>
+    <ul class="regla">
+      <li>El hijo izquierdo recibe el mismo prefijo del padre.</li>
+      <li>El hijo derecho recibe <code>f(prefijo, reducidoDe(izq))</code>.</li>
+    </ul>
+    <p style="margin-top:0">Cada subárbol calcula su prefijo con información
+    local: solo necesita el prefijo que le llega y los <code>reducido</code> ya
+    anotados por el upsweep. Entre las dos ramas hermanas no hay dependencia
+    secuencial, y de ahí que puedan bajar al tiempo.</p>
+    <div style="margin-top:0.8rem"><b>Con suma y <code>a0 = 0</code>, ¿qué
+    prefijo le llega a la hoja 3?</b></div>
+    <div class="opciones" id="opciones-pref3"></div>
+    <div id="veredicto-pref3" class="veredicto"></div>
+    <div class="doble"><b>¿Y qué valor queda en esa misma hoja?</b></div>
+    <div class="opciones" id="opciones-hoja3"></div>
+    <div id="veredicto-hoja3" class="veredicto"></div>
+    <div class="doble"><b>¿Qué valor queda en la hoja 4?</b></div>
+    <div class="opciones" id="opciones-fin4"></div>
+    <div id="veredicto-fin4" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. El <code>a0</code> y lo que cuestan las dos pasadas</h2>
+    <p style="margin-top:0">Cambie el preset a <code>suma, a0 = 100</code> y
+    recorra la traza otra vez para ver por dónde entra ese valor.</p>
+    <div style="margin-top:0.6rem"><b>Con suma y <code>a0 = 100</code>, ¿en qué
+    valor queda la primera hoja?</b></div>
+    <div class="opciones" id="opciones-con100"></div>
+    <div id="veredicto-con100" class="veredicto"></div>
+    <p class="nota doble">Cada pasada es <code>O(log n)</code> en profundidad y
+    <code>O(n)</code> en trabajo, de modo que el total es <code>W = O(n)</code>
+    y <code>D = O(log n)</code>. El trabajo se paga dos veces, una por pasada,
+    y la profundidad se queda logarítmica en las dos.</p>
+    <div><b>¿Cuántas aplicaciones de <code>f</code> hacen las dos pasadas juntas
+    sobre cuatro hojas?</b></div>
+    <div class="opciones" id="opciones-efes"></div>
+    <div id="veredicto-efes" class="veredicto"></div>
+    <div class="progreso" id="marcador-numericas"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Decidir sobre las dos pasadas</h2>
+    <div id="items"></div>
+    <div class="progreso" id="marcador-items"></div>
+  </div>
+
+  <div class="carta bloqueado" id="carta-cierre">
+    <h2>6. Para resolver por su cuenta</h2>
+    <p style="margin-top:0">Haga a mano el scan con el máximo sobre las hojas
+    3, 1, 4, 1 y <code>a0 = 0</code>, en un árbol de la misma forma que el de
+    arriba: escriba qué anota el upsweep en cada subárbol y los cuatro valores
+    que quedan en las hojas. Después diga qué cambia si el árbol llega
+    desbalanceado, con una hoja de un lado y tres del otro, y cuántas
+    aplicaciones de la operación hacen las dos pasadas sobre ocho hojas.</p>
+  </div>
+</div>
+<script src="../../comun/motor.js"></script>
+<script src="scanPar.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>
