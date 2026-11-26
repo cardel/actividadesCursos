@@ -156,7 +156,7 @@
   }
 
   /* La cadena del reduce secuencial, que es la forma del deck:
-     f(... f(f(a1; a2); a3) ..., an). */
+     f(... f(f(a1, a2), a3) ..., an). */
   function encadenar(xs, op) {
     var f = OPS[op].aplicar;
     var acc = xs[0];
@@ -278,13 +278,13 @@
     return [
       { valor: coma(CONTRA.derecha), clave: "la-otra-agrupacion",
         razon: "1,75 sale de la agrupación de la derecha, " +
-          "<code>f(1; f(2; 3))</code>. Que las dos cuentas no coincidan es lo " +
+          "<code>f(1, f(2, 3))</code>. Que las dos cuentas no coincidan es lo " +
           "que dice que la media de dos valores no es asociativa." },
       { valor: coma(CONTRA.dentroDer), clave: "parentesis-de-dentro",
-        razon: "<code>f(2; 3)</code> vale 2,5 y es el paréntesis de dentro de " +
-          "la otra agrupación. Aquí la primera media es <code>f(1; 2)</code>." },
+        razon: "<code>f(2, 3)</code> vale 2,5 y es el paréntesis de dentro de " +
+          "la otra agrupación. Aquí la primera media es <code>f(1, 2)</code>." },
       { valor: coma(CONTRA.izquierda), clave: "correcta",
-        razon: "<code>f(1; 2)</code> da 1,5, y promediar 1,5 con el 3 da 2,25. " +
+        razon: "<code>f(1, 2)</code> da 1,5, y promediar 1,5 con el 3 da 2,25. " +
           "El 1 y el 2 pasan por dos medias, de modo que cada uno pesa un " +
           "cuarto del resultado, y el 3 pesa la mitad." },
       { valor: coma((1 + 2 + 3) / 3), clave: "promedio",
@@ -297,18 +297,18 @@
   function opcionesDerecha() {
     return [
       { valor: coma(CONTRA.dentroIzq), clave: "parentesis-de-dentro",
-        razon: "<code>f(1; 2)</code> da 1,5 y es la primera media de la otra " +
-          "agrupación. En esta el paréntesis de dentro es <code>f(2; 3)</code>." },
+        razon: "<code>f(1, 2)</code> da 1,5 y es la primera media de la otra " +
+          "agrupación. En esta el paréntesis de dentro es <code>f(2, 3)</code>." },
       { valor: coma((1 + 2 + 3) / 3), clave: "promedio",
         razon: "El promedio de los tres valores es 2, y ninguna de las dos " +
           "agrupaciones lo alcanza. Las dos reparten pesos desiguales." },
       { valor: coma(CONTRA.izquierda), clave: "la-otra-agrupacion",
         razon: "2,25 sale de la agrupación de la izquierda, " +
-          "<code>f(f(1; 2); 3)</code>. Entre las dos hay " +
+          "<code>f(f(1, 2), 3)</code>. Entre las dos hay " +
           coma(CONTRA.brecha) + " de diferencia, y ninguna licencia formal " +
           "permite descartarla." },
       { valor: coma(CONTRA.derecha), clave: "correcta",
-        razon: "<code>f(2; 3)</code> da 2,5, y promediar el 1 con ese 2,5 da " +
+        razon: "<code>f(2, 3)</code> da 2,5, y promediar el 1 con ese 2,5 da " +
           "1,75. Aquí el 1 pesa la mitad del resultado y el 2 y el 3 un cuarto " +
           "cada uno." }
     ];
@@ -319,16 +319,16 @@
   function opcionesReparto() {
     return [
       { valor: coma(CUATRO.cadena), clave: "el-encadenado",
-        razon: "3,125 es el valor de la cadena <code>f(f(f(1; 2); 3); 4)</code>. " +
+        razon: "3,125 es el valor de la cadena <code>f(f(f(1, 2), 3), 4)</code>. " +
           "El reparto no arrastra un acumulado de izquierda a derecha: combina " +
           "las dos mitades entre sí." },
       { valor: coma(CUATRO.porLaDerecha), clave: "cadena-por-la-derecha",
-        razon: "La cadena agrupada por la derecha, <code>f(1, f(2, f(3; 4)))</code>, " +
+        razon: "La cadena agrupada por la derecha, <code>f(1, f(2, f(3, 4)))</code>, " +
           "da 1,875. El reparto parte el segmento por la mitad, así que su " +
           "árbol queda equilibrado y no en escalera." },
       { valor: coma(CUATRO.reparto), clave: "correcta",
-        razon: "El reparto combina <code>f(1; 2)</code>, que da 1,5, con " +
-          "<code>f(3; 4)</code>, que da 3,5, y la media de los dos da 2,5. Con " +
+        razon: "El reparto combina <code>f(1, 2)</code>, que da 1,5, con " +
+          "<code>f(3, 4)</code>, que da 3,5, y la media de los dos da 2,5. Con " +
           "cuatro hojas el árbol queda equilibrado y el resultado coincide con " +
           "el promedio de los cuatro valores." },
       { valor: coma(CUATRO.mitadIzq), clave: "solo-la-izquierda",
@@ -346,11 +346,11 @@
           ", y esa separación es lo que desaparece cuando <code>f</code> es " +
           "asociativa." },
       { valor: coma(CUATRO.hastaTres), clave: "le-falta-una-hoja",
-        razon: "Con 2,25 la cuenta se detiene en el 3, <code>f(f(1; 2); 3)</code>. " +
+        razon: "Con 2,25 la cuenta se detiene en el 3, <code>f(f(1, 2), 3)</code>. " +
           "Queda la cuarta hoja por entrar, y entra promediándose con todo lo " +
           "acumulado." },
       { valor: coma(CUATRO.mitadDer), clave: "ultimas-dos",
-        razon: "<code>f(3; 4)</code> da 3,5, una de las combinaciones del " +
+        razon: "<code>f(3, 4)</code> da 3,5, una de las combinaciones del " +
           "reparto. La cadena llega al 4 arrastrando ya lo que lleva de 1, 2 y 3." },
       { valor: coma(CUATRO.cadena), clave: "correcta",
         razon: "La cadena aplica <code>f</code> de izquierda a derecha: 1,5, " +
@@ -448,7 +448,7 @@
     return {
       terna: t.map(ver).join(", "),
       izquierda: ver(izq), derecha: ver(der), iguales: iguales,
-      cierre: "f(f(a; b); c) = " + ver(izq) + " y f(a; f(b; c)) = " + ver(der) +
+      cierre: "f(f(a, b), c) = " + ver(izq) + " y f(a, f(b, c)) = " + ver(der) +
         ". " + (iguales
           ? "Las dos agrupaciones coinciden. "
           : "Las dos agrupaciones difieren. ") + o.nota
@@ -482,7 +482,7 @@
             "cumple: con ella el reparto sobre los ocho datos devuelve " +
             coma(MEDIDAS["media-2"].reparto) + " donde la cadena devuelve " +
             coma(MEDIDAS["media-2"].cadena) + "." },
-        { txt: "que f se pueda aplicar a sus dos argumentos en cualquier orden, de modo que f(a; b) y f(b; a) den el mismo valor",
+        { txt: "que f se pueda aplicar a sus dos argumentos en cualquier orden, de modo que f(a, b) y f(b, a) den el mismo valor",
           fallo: "La conmutatividad es otra propiedad. La " +
             "concatenación de listas es asociativa y no conmutativa: " +
             "<code>List(1) ++ List(2)</code> no es " +
@@ -585,8 +585,8 @@
           m.pasos + ", reparto " + coma(m.reparto) + ", cadena " +
           coma(m.cadena);
       }),
-      contraejemplo: "f(f(1; 2); 3) = " + coma(CONTRA.izquierda) +
-        ", f(1; f(2; 3)) = " + coma(CONTRA.derecha) +
+      contraejemplo: "f(f(1, 2), 3) = " + coma(CONTRA.izquierda) +
+        ", f(1, f(2, 3)) = " + coma(CONTRA.derecha) +
         ", brecha " + coma(CONTRA.brecha),
       hojas1234: "reparto " + coma(CUATRO.reparto) + ", cadena " +
         coma(CUATRO.cadena) + ", por la derecha " + coma(CUATRO.porLaDerecha) +

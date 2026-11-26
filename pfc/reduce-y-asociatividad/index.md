@@ -1,10 +1,10 @@
 # Ejercicios · PFC · reduce paralelo y operaciones asociativas
 
 `reduce(xs)(f)` combina los elementos de `xs` con una operación binaria `f`. La
-forma secuencial encadena las combinaciones, `f(... f(f(a1; a2); a3) ..., an)`,
+forma secuencial encadena las combinaciones, `f(... f(f(a1, a2), a3) ..., an)`,
 y repartir el cálculo entre núcleos obliga a agrupar de otra manera:
-`f(f(a; b); f(c; d))`. Lo que autoriza el cambio es la asociatividad. Si
-`f(f(a; b); c) = f(a; f(b; c))` para todos los valores, el resultado de
+`f(f(a, b), f(c, d))`. Lo que autoriza el cambio es la asociatividad. Si
+`f(f(a, b), c) = f(a, f(b, c))` para todos los valores, el resultado de
 `reduce` no depende del orden de combinación, y el árbol del reparto devuelve
 lo que devolvería la cadena. Sin esa propiedad el valor que sale depende de
 `umbralReduce`, y el deck llama a eso una implementación no determinista en
