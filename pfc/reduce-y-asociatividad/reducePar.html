@@ -114,18 +114,18 @@
     <p style="margin-top:0">Una operación <code>f : A × A → A</code> es
     asociativa cuando, para todos <code>a</code>, <code>b</code> y
     <code>c</code>:</p>
-    <div class="formula">f(f(a, b), c) = f(a, f(b, c))</div>
+    <div class="formula">f(f(a; b); c) = f(a; f(b; c))</div>
     <p style="margin-top:0">De ahí sale la igualdad que el reparto necesita,
     entre la agrupación del paralelo y la del secuencial:</p>
-    <div class="formula">f(f(a, b), f(c, d)) = f(f(f(a, b), c), d)</div>
+    <div class="formula">f(f(a; b); f(c; d)) = f(f(f(a; b); c); d)</div>
     <p>La asociatividad es la licencia formal para reorganizar el cálculo. La
-    media aritmética de dos valores, <code>f(a, b) = (a + b) / 2</code>, es
+    media aritmética de dos valores, <code>f(a; b) = (a + b) / 2</code>, es
     conmutativa y no la cumple. Compruébelo con <code>a = 1</code>,
     <code>b = 2</code> y <code>c = 3</code>.</p>
-    <div><b>¿Cuánto vale <code>f(f(1, 2), 3)</code>?</b></div>
+    <div><b>¿Cuánto vale <code>f(f(1; 2); 3)</code>?</b></div>
     <div class="opciones" id="opciones-izquierda"></div>
     <div id="veredicto-izquierda" class="veredicto"></div>
-    <div class="pareja"><b>¿Cuánto vale <code>f(1, f(2, 3))</code>?</b></div>
+    <div class="pareja"><b>¿Cuánto vale <code>f(1; f(2; 3))</code>?</b></div>
     <div class="opciones" id="opciones-derecha"></div>
     <div id="veredicto-derecha" class="veredicto"></div>
   </div>
@@ -134,7 +134,7 @@
     <h2>5. Las mismas hojas, los dos órdenes</h2>
     <p style="margin-top:0">Ahora el arreglo es <code>1, 2, 3, 4</code>, el
     umbral 2 y la operación otra vez la media de dos valores. El reparto
-    combina <code>f(f(1, 2), f(3, 4))</code>; la cadena del reduce secuencial
+    combina <code>f(f(1; 2); f(3; 4))</code>; la cadena del reduce secuencial
     aplica <code>f</code> de izquierda a derecha, un valor por vez.</p>
     <div><b>¿Qué devuelve el reparto en paralelo?</b></div>
     <div class="opciones" id="opciones-reparto"></div>
@@ -147,7 +147,7 @@
   <div class="carta">
     <h2>6. Qué operaciones admiten el reparto</h2>
     <p style="margin-top:0">Cada operación viene con una terna de prueba.
-    Decida si cumple <code>f(f(a, b), c) = f(a, f(b, c))</code>; al responder,
+    Decida si cumple <code>f(f(a; b); c) = f(a; f(b; c))</code>; al responder,
     la página evalúa las dos agrupaciones sobre esa terna y muestra los dos
     valores.</p>
     <div id="clasificacion"></div>
