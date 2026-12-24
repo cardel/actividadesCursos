@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Declarar una clase</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+<link rel="stylesheet" href="../comun/ejercicios.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Declarar una clase</h1>
+  <p class="intro">Cada <code>class</code> del programa agrega una entrada al ambiente de clases, con el nombre del padre, la lista completa de campos y el ambiente completo de métodos (EOPL §9.4). Ese trabajo se hace una vez, antes de evaluar la expresión principal, y es lo que <code>new</code> y <code>send</code> consultan después. Cuatro bloques: la lista de campos, el ambiente de métodos, la búsqueda de un método y el orden de las declaraciones.</p>
+
+  <div class="carta">
+    <h2>Las tres clases de esta página</h2>
+    <div class="codigo gramatica">class planta extends object
+  field agua
+  field luz
+  method initialize (a, l) begin set agua = a; set luz = l end
+  method regar (n) begin set agua = +(agua, n); agua end
+  method estado () list(agua, luz)
+class cactus extends planta
+  field espinas
+  field agua
+  method initialize (a, l, e)
+    begin super initialize(a, l); set espinas = e; set agua = 1 end
+  method estado () list(agua, espinas)
+  method heredado () super estado()
+class mini extends cactus
+  field maceta
+  field agua
+  method initialize (a, l, e, m)
+    begin super initialize(a, l, e); set maceta = m; set agua = 0 end</div>
+    <p>Las tres declaran un campo <code>agua</code>, y <code>estado</code> está
+    en dos de ellas.</p>
+  </div>
+
+  <div id="bloques"></div>
+
+  <div class="carta" id="carta-cierre" style="display:none">
+    <h2>Resueltos</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Clase</th><th>Padre</th><th>Campos</th><th>Métodos, en orden</th></tr></thead>
+        <tbody>
+          <tr><td><code>object</code></td><td><code>#f</code></td><td><code>()</code></td><td>ninguno</td></tr>
+          <tr><td><code>planta</code></td><td><code>object</code></td><td><code>(agua luz)</code></td><td><code>initialize regar estado</code></td></tr>
+          <tr><td><code>cactus</code></td><td><code>planta</code></td><td><code>(agua%1 luz espinas agua)</code></td><td><code>initialize estado heredado</code> y los de <code>planta</code></td></tr>
+          <tr><td><code>mini</code></td><td><code>cactus</code></td><td><code>(agua%1 luz espinas agua%2 maceta agua)</code></td><td><code>initialize</code> y los de <code>cactus</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">En los campos lo heredado va primero, porque un método del padre cuenta con encontrar los suyos en las primeras posiciones. En los métodos lo propio va primero, porque la búsqueda se queda con el primero que coincide.</div>
+
+    <h2 class="ejercicio-abierto">Un ejercicio más</h2>
+    <p>Declare una cuarta clase que extienda <code>mini</code>, vuelva a declarar <code>luz</code> y redefina <code>regar</code> de modo que use el del padre con <code>super</code>. Escriba su lista de campos y su ambiente de métodos antes de correr nada, y compárelos con lo que imprime <code>mostrar</code>. Después escriba un programa de dos clases donde invertir los argumentos del <code>append</code> de <code>merge-method-envs</code> cambie el valor, y diga cuál sería el valor nuevo.</p>
+  </div>
+
+</div>
+<script src="../comun/motor-decisiones.js"></script>
+
+<script src="declarar-una-clase.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

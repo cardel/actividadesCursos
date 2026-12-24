@@ -11,10 +11,10 @@
 <div class="contenedor">
   <a class="volver" href="#">← Volver a los ejercicios</a>
   <h1>Despacho dinámico: send y super</h1>
-  <p class="intro">Las dos llamadas usan el mismo buscador, <code>find-method-and-apply</code>, y le entregan una clase distinta por donde empezar: <code>send</code> le pasa la clase real del objeto y <code>super</code> le pasa la superclase de la clase donde está escrito el método que corre. Cinco bloques: de dónde arranca cada búsqueda, qué valor entrega la llamada, la cadena de <code>super</code>, un <code>send</code> a otro objeto y una tarifa con recargo nocturno. Todos los valores y los mensajes de error de esta página se midieron con <code>eval-program</code> en los dos interpretadores de la sesión, y coinciden en los dos.</p>
+  <p class="intro"><code>send</code> y <code>super</code> llaman a un método por su nombre y lo buscan en clases distintas. Cinco bloques: un método del padre que le pide un dato a <code>self</code>, la cadena de <code>super</code>, un <code>send</code> al objeto que llega como parámetro, una tarifa con recargo nocturno y las dos cláusulas del intérprete que lo explican (EOPL §9.4). Cada programa se puede correr con <code>run</code>, que lo recibe como una cadena.</p>
 
   <div class="alerta">
-    El lenguaje es el de los dos interpretadores de objetos. Las clases van
+    Las clases van
     antes de la expresión principal, con
     <code>class &lt;id&gt; extends &lt;id&gt;</code>, luego
     <code>field &lt;id&gt;</code> por cada campo y
@@ -28,7 +28,7 @@
     <code>+</code>, <code>-</code>, <code>*</code>, <code>add1</code>,
     <code>sub1</code>, <code>zero?</code>, <code>list</code>,
     <code>cons</code>, <code>nil</code>, <code>car</code>, <code>cdr</code> y
-    <code>null?</code>. Los booleanos son los números 1 y 0, y el ambiente
+    <code>null?</code>. Los booleanos se imprimen <code>#t</code> y <code>#f</code>, y el ambiente
     inicial está vacío: <code>self</code> y <code>%super</code> existen
     únicamente dentro del cuerpo de un método, donde los liga
     <code>apply-method</code>.
@@ -45,17 +45,17 @@
           <tr><td><code>send o doble()</code>, <code>o = new base(5)</code></td><td><code>10</code></td><td><code>doble</code> y <code>valor</code> de <code>base</code></td></tr>
           <tr><td><code>send o doble()</code>, <code>o = new ajustada(5)</code></td><td><code>210</code></td><td><code>doble</code> de <code>base</code>, <code>valor</code> de <code>ajustada</code></td></tr>
           <tr><td><code>send o saludo()</code>, <code>o = new c()</code></td><td><code>111</code></td><td><code>c</code>, luego <code>b</code>, luego <code>a</code></td></tr>
-          <tr><td><code>send o saludo()</code>, <code>o = new d()</code></td><td><code>111</code></td><td><code>d</code> no lo declara: sigue en <code>c</code></td></tr>
+          <tr><td><code>send o saludo()</code>, <code>o = new d()</code></td><td><code>111</code></td><td><code>d</code> no lo declara: tiene el de <code>c</code></td></tr>
           <tr><td><code>send y sumar-con(x)</code></td><td><code>43</code></td><td><code>sumar-con</code> de <code>base</code> con <code>self</code> de clase <code>ajustada</code></td></tr>
           <tr><td><code>send o total()</code>, <code>o = new tarifa-nocturna(30)</code></td><td><code>50</code></td><td><code>total</code> de <code>tarifa</code>, <code>recargo</code> de la hija</td></tr>
-          <tr><td><code>send o total()</code> con <code>total</code> redefinido</td><td><code>35</code></td><td><code>super recargo()</code> se salta la redefinición</td></tr>
+          <tr><td><code>send o total()</code> con <code>total</code> redefinido</td><td><code>35</code></td><td><code>super recargo()</code> busca en <code>tarifa</code></td></tr>
         </tbody>
       </table>
     </div>
-    <div class="nota">La misma expresión escrita en el cuerpo de un método entrega valores distintos según la clase con que se construyó el receptor, y eso es todo lo que significa despacho dinámico. <code>super</code> es lo contrario: se resuelve por el sitio donde está escrito el texto y no cambia con el objeto.</div>
+    <div class="nota">La misma expresión escrita en el cuerpo de un método entrega valores distintos según la clase con que se construyó el receptor: eso es el despacho dinámico. La clase donde busca <code>super</code> depende de dónde está escrita la llamada y no cambia con el objeto.</div>
 
     <h2 class="ejercicio-abierto">Un ejercicio más</h2>
-    <p>Escriba una cadena de tres clases donde el mismo <code>send o m()</code> entregue tres valores distintos según la clase con que se construyó <code>o</code>, y donde solo la clase de abajo use <code>super m()</code>, una sola vez. Mida los tres valores en DrRacket con los dos interpretadores de la sesión y anote por cuáles cuerpos pasó cada llamada. Después cambie ese <code>super m()</code> por <code>send self m()</code>, vuelva a medir y explique lo que ocurre.</p>
+    <p>Escriba una cadena de tres clases donde el mismo <code>send o m()</code> entregue tres valores distintos según la clase con que se construyó <code>o</code>, y donde solo la clase de abajo use <code>super m()</code>, una sola vez. Mida los tres valores en DrRacket y anote por cuáles cuerpos pasó cada llamada. Después cambie ese <code>super m()</code> por <code>send self m()</code>, vuelva a medir y explique lo que ocurre.</p>
   </div>
 
 </div>

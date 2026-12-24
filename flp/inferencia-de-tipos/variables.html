@@ -11,14 +11,14 @@
 <div class="contenedor">
   <a class="volver" href="#">← Volver a los ejercicios</a>
   <h1>Variables de tipo</h1>
-  <p class="intro">Cada <code>?</code> se convierte en una incógnita: una variable de tipo con su número y un contenedor que se llena a lo sumo una vez. Tres bloques: qué es el TAD, cuándo dos partes del programa llevan la misma variable y qué pasa cuando dos usos le piden tipos distintos. Los tipos de esta página se midieron con <code>type-of-program</code>.</p>
+  <p class="intro">Cada <code>?</code> se convierte en una incógnita: una variable de tipo con un número propio. Lo que se va sabiendo de ella queda aparte, en una sustitución. Tres bloques: qué es el TAD, cuándo dos partes del programa llevan la misma variable y qué pasa cuando dos usos le piden tipos distintos. Cada tipo se puede comprobar con <code>infer</code>, que recibe el programa como una cadena.</p>
 
   <div class="alerta">
     El interpretador imprime cada variable con su número serial,
     <code>tvar10</code> o <code>tvar34</code>, y ese número depende del orden
-    en que se pidieron las variables: el contador no se reinicia entre
-    programas, así que el mismo programa medido dos veces imprime números
-    distintos. En esta página las variables libres se escriben
+    en que se pidieron las variables: empieza en 1 al abrir el interpretador y
+    no se reinicia entre programas, así que el mismo programa inferido dos
+    veces imprime números distintos. En esta página las variables libres se escriben
     <code>t1</code>, <code>t2</code> y <code>t3</code>, y lo que se pregunta es
     cuáles posiciones comparten variable, no qué número le tocó a cada una.
   </div>
@@ -31,7 +31,7 @@
       <table>
         <thead><tr><th>Programa</th><th>Tipo</th></tr></thead>
         <tbody>
-          <tr><td><code>proc (? x) x</code></td><td><code>(t1 -&gt; t1)</code></td></tr>
+          <tr><td><code>proc (? x) true</code></td><td><code>(t1 -&gt; bool)</code></td></tr>
           <tr><td><code>proc (? x, ? y) x</code></td><td><code>(t1 * t2 -&gt; t1)</code>: nadie menciona a <code>y</code></td></tr>
           <tr><td><code>proc (? f, ? x) (f x)</code></td><td><code>((t1 -&gt; t2) * t1 -&gt; t2)</code></td></tr>
           <tr><td><code>proc (? f, ? x) (f (f x))</code></td><td><code>((t1 -&gt; t1) * t1 -&gt; t1)</code></td></tr>
@@ -43,7 +43,7 @@
     <div class="nota">La ecuación de la aplicación es la que iguala dos posiciones: el parámetro del operador con el argumento que recibe. Aplicar un procedimiento a su propio resultado iguala su entrada con su salida.</div>
 
     <h2 class="ejercicio-abierto">Un ejercicio más</h2>
-    <p>Escriba un programa cuyo tipo sea <code>((t1 * t2 -&gt; t1) * t2 -&gt; (t1 -&gt; t1))</code> y otro cuyo tipo lleve exactamente tres variables libres distintas. Mida los dos con <code>type-of-program</code> y escriba, para cada uno, qué ecuación obliga a cada repetición de una variable. Después busque un programa de tres parámetros que el chequeo de ocurrencia rechace, y diga qué variable aparece dentro de su propio tipo.</p>
+    <p>Escriba un programa cuyo tipo sea <code>((t1 * t2 -&gt; t1) * t2 -&gt; (t1 -&gt; t1))</code> y otro cuyo tipo lleve exactamente tres variables libres distintas. Mida los dos con <code>infer</code> y escriba, para cada uno, qué ecuación obliga a cada repetición de una variable. Después busque un programa de tres parámetros que el chequeo de ocurrencia rechace, y diga qué variable aparece dentro de su propio tipo.</p>
   </div>
 
 </div>

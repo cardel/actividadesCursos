@@ -1,9 +1,8 @@
 /* Variables de tipo: qué son, cuándo dos partes de un programa llevan la misma
-   y cuándo pueden llevar distintas. Los tipos de esta página se midieron con
-   type-of-program sobre interpretadores/Interpretes/Corte 2/4 InferenciaTipos.
-   Los números seriales que imprime el interpretador cambian entre corridas, de
-   modo que aquí las variables se escriben t1, t2 y t3 respetando qué posiciones
-   comparten variable en la salida medida. */
+   y cuándo pueden llevar distintas. Los tipos son los de
+   type-of-program en Interpretes/Corte 2/4 InferenciaTipos. El número serial
+   depende de cuántas variables se hayan pedido antes, de modo que aquí se
+   escriben t1, t2 y t3 respetando qué posiciones comparten variable. */
 var BLOQUES = (function () {
   "use strict";
 
@@ -13,12 +12,12 @@ var BLOQUES = (function () {
     "(define-datatype type type?\n" +
     "  (atomic-type (name symbol?))\n" +
     "  (proc-type   (arg-types (list-of type?)) (result-type type?))\n" +
-    "  (tvar-type   (serial-number integer?) (container vector?)))\n\n" +
+    "  (tvar-type   (serial-number integer?)))\n\n" +
     "(define fresh-tvar\n" +
     "  (let ((serial-number 0))\n" +
     "    (lambda ()\n" +
-    "      (set! serial-number (+ 1 serial-number))\n" +
-    "      (tvar-type serial-number (vector '())))))";
+    "      (set! serial-number (+ serial-number 1))\n" +
+    "      (tvar-type serial-number))))";
 
   var APLICACION =
     "tipo del operador  =  (tipo del arg1 * … * tipo del argN  ->  tipo de la aplicación)";
@@ -29,10 +28,9 @@ var BLOQUES = (function () {
       titulo: "1. El TAD variable de tipo",
       definicion: TAD,
       explicacion:
-        "Una variable de tipo lleva un número serial que la identifica y un " +
-        "contenedor que empieza vacío. <code>fresh-tvar</code> entrega una " +
-        "nueva cada vez que el interpretador encuentra un hueco. Responda sobre " +
-        "el TAD.",
+        "Una variable de tipo lleva solo el número que la identifica. " +
+        "<code>fresh-tvar</code> entrega una nueva por cada hueco y por cada " +
+        "aplicación. Responda sobre el TAD.",
       items: [
         { valor: "Una variable de tipo representa",
           opciones: ["un valor del programa que todavía no se calculó",
@@ -40,24 +38,24 @@ var BLOQUES = (function () {
                      "un identificador del programa que quedó sin ligadura"],
           correcta: 1,
           razon: "Vive en el chequeador, no en la evaluación: el interpretador no corre el programa para deducir tipos. Es una incógnita del sistema de ecuaciones, del mismo rango que int, bool o un tipo de procedimiento." },
-        { valor: "El contenedor de una variable de tipo se llena",
-          opciones: ["a lo sumo una vez, y de ahí en adelante no cambia",
-                     "cada vez que la unificación pasa por ella",
-                     "al final, cuando el sistema ya está resuelto"],
+        { valor: "Cuando se deduce que una variable de tipo es <code>int</code>, eso queda en",
+          opciones: ["la sustitución, que acompaña al tipo en cada respuesta",
+                     "la variable misma, que cambia su número por el tipo",
+                     "el ambiente de tipos, en la ligadura de ese parámetro"],
           correcta: 0,
-          razon: "De ahí el nombre de variable de asignación única. Esa restricción es la que rechaza los programas con dos usos incompatibles: no hay forma de que una variable valga int en un sitio y bool en otro." },
+          razon: "tvar-type no tiene dónde guardar un tipo. type-of-expression recibe una sustitución y responde con an-answer, que trae el tipo de la expresión y la sustitución con lo que se dedujo. El ambiente de tipos sigue diciendo que x tiene tipo t1, y apply-subst-to-type es quien traduce t1 a int." },
         { valor: "Lo que garantiza <code>fresh-tvar</code> es que",
-          opciones: ["el contenedor arranque con <code>int</code>, que es el tipo más común",
-                     "la variable esté llena antes de que alguien la lea",
+          opciones: ["la variable arranque como <code>int</code>, que es el tipo más común",
+                     "la sustitución ya tenga una pareja para esa variable",
                      "ninguna variable repita número"],
           correcta: 2,
-          razon: "El set! sobre serial-number, dentro del let que envuelve al lambda, es la fuente de la unicidad. El contenedor arranca vacío, y leerlo vacío es legítimo: significa que todavía no se sabe nada de ese tipo." },
+          razon: "El set! sobre serial-number, dentro del let que envuelve al lambda, es la fuente de la unicidad. La sustitución no cambia al crear la variable: mientras no haya una pareja para ella, no se sabe nada de ese tipo." },
         { valor: "El número que imprime el interpretador, como el 10 de <code>tvar10</code>,",
           opciones: ["identifica el parámetro: el 10 es el décimo hueco del programa",
                      "depende del orden de las llamadas a <code>fresh-tvar</code>",
-                     "cuenta cuántas ecuaciones hubo que resolver para llenarla"],
+                     "cuenta cuántas ecuaciones hubo que resolver para deducirla"],
           correcta: 1,
-          razon: "El contador es uno solo y no se reinicia entre programas, así que el mismo programa medido dos veces en la misma sesión imprime números distintos. Lo que importa es cuáles posiciones comparten variable, no qué número le tocó a cada una." },
+          razon: "El contador es uno solo y no se reinicia entre programas, así que el mismo programa inferido dos veces en la misma sesión imprime números distintos. Lo que importa es cuáles posiciones comparten variable, no qué número le tocó a cada una." },
         { valor: "Dos <code>?</code> escritos en el mismo <code>proc</code> arrancan como",
           opciones: ["dos variables distintas, y la unificación decide",
                      "la misma variable, por estar en el mismo <code>proc</code>",
@@ -65,7 +63,7 @@ var BLOQUES = (function () {
           correcta: 0,
           razon: "expand-optional-type-expression llama a fresh-tvar una vez por hueco, sin mirar los demás. Que acaben siendo el mismo tipo o tipos distintos lo deciden las ecuaciones que salen del cuerpo." }
       ],
-      cierre: "Una variable de tipo es una incógnita con número propio y un contenedor que se llena una sola vez."
+      cierre: "Una variable de tipo es una incógnita con número propio, y lo que se sabe de ella está en la sustitución."
     },
     {
       id: "misma-o-distinta",
@@ -78,12 +76,12 @@ var BLOQUES = (function () {
         "programa, con <code>t1</code>, <code>t2</code> y <code>t3</code> por " +
         "las variables que queden libres.",
       items: [
-        { valor: "El tipo de " + programa("proc (? x) x") + " es",
-          opciones: ["<code>(int -&gt; int)</code>, porque <code>int</code> es el tipo por defecto de un hueco",
-                     "<code>(t1 -&gt; t2)</code>, con el parámetro y el resultado sueltos",
-                     "<code>(t1 -&gt; t1)</code>"],
+        { valor: "El tipo de " + programa("proc (? x) true") + " es",
+          opciones: ["<code>(int -&gt; bool)</code>, porque <code>int</code> es el tipo por defecto de un hueco",
+                     "<code>(bool -&gt; bool)</code>, porque el resultado fija el parámetro",
+                     "<code>(t1 -&gt; bool)</code>"],
           correcta: 2,
-          razon: "El cuerpo entrega el parámetro, de modo que el tipo del resultado y el del parámetro son el mismo, y ninguna ecuación dice cuál. Esta es la identidad: tipa para cualquier t1." },
+          razon: "El cuerpo es true, así que el resultado es bool. Al parámetro no lo menciona nadie y no hay ecuación que lo restrinja: su variable queda libre, y el procedimiento tipa para cualquier t1." },
         { valor: "El tipo de " + programa("proc (? x, ? y) x") + " es",
           opciones: ["<code>(t1 * t2 -&gt; t1)</code>",
                      "<code>(t1 * t1 -&gt; t1)</code>, porque los dos huecos quedan sin resolver",
@@ -140,30 +138,30 @@ var BLOQUES = (function () {
       titulo: "3. Una variable, un tipo",
       definicion: null,
       explicacion:
-        "El contenedor se llena una sola vez, de modo que dos usos del mismo " +
-        "procedimiento no pueden pedirle tipos distintos. Responda sobre tres " +
-        "programas que se diferencian en eso.",
+        "Todos los usos de un nombre comparten las mismas variables de tipo, de " +
+        "modo que dos usos no pueden pedirle tipos distintos. Responda sobre " +
+        "tres programas que se diferencian en eso.",
       items: [
-        { valor: "El tipo de " + programa("let f = proc (? x) x in f") + " es",
-          opciones: ["<code>int</code>, el tipo que el interpretador escoge al no haber usos",
-                     "ninguno: sin un uso que lo fije, el hueco queda sin resolver",
-                     "<code>(t1 -&gt; t1)</code>"],
+        { valor: "El tipo de " + programa("let k = proc (? x) proc (? y) x in k") + " es",
+          opciones: ["<code>(int -&gt; (int -&gt; int))</code>, el que se escoge al no haber usos",
+                     "ninguno: sin un uso que los fije, los huecos quedan sin resolver",
+                     "<code>(t1 -&gt; (t2 -&gt; t1))</code>"],
           correcta: 2,
-          razon: "El programa tipa y su tipo se lleva la variable adentro: nada obliga a que x sea de un tipo concreto, así que la incógnita queda en el resultado. El interpretador la imprime con su número serial, que cambia de una corrida a otra." },
-        { valor: "El tipo de " + programa("let f = proc (? x) x in let y = (f 5) in f") + " es",
-          opciones: ["<code>(t1 -&gt; t1)</code>, porque la llamada de en medio no cambia a <code>f</code>",
-                     "<code>(int -&gt; int)</code>",
-                     "<code>int</code>, el tipo de la llamada <code>(f 5)</code>"],
+          razon: "El programa tipa y su tipo se lleva las variables adentro: nada obliga a que x o y sean de un tipo concreto. El resultado del proc de adentro es x, y por eso t1 aparece dos veces." },
+        { valor: "El tipo de " + programa("let k = proc (? x) proc (? y) x in let a = ((k 5) true) in k") + " es",
+          opciones: ["<code>(t1 -&gt; (t2 -&gt; t1))</code>, porque la llamada de en medio no cambia a <code>k</code>",
+                     "<code>(int -&gt; (bool -&gt; int))</code>",
+                     "<code>int</code>, el tipo de la llamada <code>((k 5) true)</code>"],
           correcta: 1,
-          razon: "La llamada agrega la ecuación que llena la variable con int, y una vez llena ya no cambia. El tipo del programa es el de su cuerpo, que es f y no la llamada." },
-        { valor: "Con " + programa("let f = proc (? x) x in let y = (f 5) in let z = (f true) in f") + ", el interpretador",
-          opciones: ["falla: la variable ya quedó en <code>int</code> y la segunda llamada pide <code>bool</code>",
-                     "deduce <code>(int -&gt; int)</code> y descarta la llamada con <code>true</code>",
-                     "deduce dos tipos para <code>f</code>, uno por cada llamada"],
+          razon: "La primera aplicación liga t1 a int y la segunda liga t2 a bool. Esas parejas se quedan en la sustitución, que se aplica al tipo del cuerpo. El cuerpo es k y no la llamada." },
+        { valor: "Con " + programa("let k = proc (? x) proc (? y) x in let a = ((k 5) true) in let b = ((k 7) 8) in k") + ", el interpretador",
+          opciones: ["falla: <code>y</code> ya es <code>bool</code> y la segunda llamada pide <code>int</code>",
+                     "deduce <code>(int -&gt; (bool -&gt; int))</code> y descarta la llamada con <code>8</code>",
+                     "deduce dos tipos para <code>k</code>, uno por cada llamada"],
           correcta: 0,
-          razon: "Aborta con Type mismatch: int doesn't match bool. La identidad serviría para los dos usos, y el sistema no lo admite: cada ligadura de let tiene un tipo y uno solo. Es lo que se llama no tener let-polimorfismo." }
+          razon: "Aborta con Type mismatch: bool doesn't match int. Al correr, k serviría para los dos usos, pero cada ligadura de let tiene un solo tipo: el lenguaje no tiene let-polimorfismo." }
       ],
-      cierre: "Un procedimiento con hueco no se adapta a cada uso: el primero que lo restringe lo deja fijo."
+      cierre: "El primer uso que restringe una variable de tipo la deja fija para los demás."
     }
   ];
 })();

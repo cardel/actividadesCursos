@@ -1,8 +1,7 @@
-/* Unificación de INFERRED (EOPL §7.4.2, Figura 7.9). Cada par de esta página
-   se midió llamando a check-equal-type! sobre los tipos construidos con
-   fresh-tvar, proc-type, int-type y bool-type en
-   interpretadores/Interpretes/Corte 2/4 InferenciaTipos, y leyendo el
-   contenedor de cada variable después de la llamada. */
+/* Sustituciones y unificación en INFERRED (EOPL §7.4.1 y §7.4.2). Los
+   resultados son los de apply-subst-to-type, extend-subst y unifier en
+   Interpretes/Corte 2/4 InferenciaTipos. Donde el ítem no dice otra cosa,
+   unifier parte de la sustitución vacía. */
 var BLOQUES = (function () {
   "use strict";
 
@@ -13,167 +12,229 @@ var BLOQUES = (function () {
   function prog(s) { return '<code class="programa">' + esc(s) + "</code>"; }
   function par(a, b) { return cod(a) + " con " + cod(b); }
 
+  var SUBST =
+    "subst   t1 = (bool -> t2)\n" +
+    "        t3 = int";
+
   var CASOS =
-    "(check-equal-type! t1 t2 exp)\n" +
-    "  prune-type en los dos lados, y después:\n" +
-    "  1. el mismo valor en Scheme     -> éxito\n" +
-    "  2. t1 es variable               -> check-tvar-equal-type!\n" +
-    "  3. t2 es variable               -> el simétrico del anterior\n" +
-    "  4. los dos atómicos             -> los nombres deben coincidir\n" +
-    "  5. los dos de procedimiento     -> aridad y componente a componente\n" +
-    "  6. cualquier otro par           -> Type mismatch";
+    "(define unifier\n" +
+    "  (lambda (t1 t2 subst exp)\n" +
+    "    (let ((ty1 (apply-subst-to-type t1 subst))\n" +
+    "          (ty2 (apply-subst-to-type t2 subst)))\n" +
+    "      (cond\n" +
+    "        ((equal? ty1 ty2) subst)\n" +
+    "        ((tvar-type? ty1) (unify-tvar ty1 ty2 subst exp))\n" +
+    "        ((tvar-type? ty2) (unify-tvar ty2 ty1 subst exp))\n" +
+    "        ((and (proc-type? ty1) (proc-type? ty2))\n" +
+    "         (unify-proc-types ty1 ty2 subst exp))\n" +
+    "        (else (report-unification-failure ty1 ty2 exp))))))";
 
   var PROCS =
-    "((and (proc-type? t1) (proc-type? t2))\n" +
-    " (if (not (= (length arg-types1) (length arg-types2)))\n" +
-    "   (raise-wrong-number-of-arguments t1 t2 exp)\n" +
-    "   (begin\n" +
-    "     (for-each\n" +
-    "       (lambda (a1 a2) (check-equal-type! a1 a2 exp))\n" +
-    "       arg-types1 arg-types2)\n" +
-    "     (check-equal-type! result-type1 result-type2 exp))))";
+    "(define unify-proc-types\n" +
+    "  (lambda (ty1 ty2 subst exp)\n" +
+    "    (let ((args1 (proc-type->arg-types ty1))\n" +
+    "          (args2 (proc-type->arg-types ty2)))\n" +
+    "      (if (= (length args1) (length args2))\n" +
+    "          (unifier (proc-type->result-type ty1)\n" +
+    "                   (proc-type->result-type ty2)\n" +
+    "                   (unify-types args1 args2 subst exp)\n" +
+    "                   exp)\n" +
+    "          (report-wrong-number-of-arguments ty1 ty2 exp)))))";
 
   var TVAR =
-    "(define check-tvar-equal-type!\n" +
-    "  (lambda (tvar ty exp)\n" +
-    "    (if (tvar-non-empty? tvar)\n" +
-    "      (check-equal-type! (tvar->contents tvar) ty exp)\n" +
-    "      (begin\n" +
-    "        (check-no-occurrence! tvar ty exp)\n" +
-    "        (tvar-set-contents! tvar ty)))))";
+    "(define unify-tvar\n" +
+    "  (lambda (tvar ty subst exp)\n" +
+    "    (if (no-occurrence? tvar ty)\n" +
+    "        (extend-subst subst tvar ty)\n" +
+    "        (report-no-occurrence-violation tvar ty exp))))";
 
   return [
     {
+      id: "sustitucion",
+      titulo: "1. Aplicar y extender una sustitución",
+      definicion: esc(SUBST),
+      explicacion:
+        "La sustitución de arriba tiene dos parejas. " +
+        cod("apply-subst-to-type") + " reemplaza en un tipo cada variable " +
+        "ligada, y " + cod("extend-subst") + " agrega una pareja.",
+      items: [
+        { valor: cod("(apply-subst-to-type t3 subst)") + " entrega",
+          opciones: [cod("t3") + ", porque un tipo no cambia al consultarlo",
+                     cod("int"),
+                     "la pareja " + cod("t3 = int")],
+          correcta: 1,
+          razon: "t3 está ligada, así que la función entrega el lado derecho de su pareja. Recibe un tipo y devuelve un tipo: la pareja completa solo se usa por dentro, para hallar el reemplazo." },
+        { valor: "Aplicada a " + cod("(t1 * t3 -> t2)") + ", entrega",
+          opciones: [cod("((bool -> t2) * int -> t2)"),
+                     cod("((bool -> t2) * int -> int)") + ", con el resultado resuelto",
+                     cod("(t1 * int -> t2)") + ", porque t1 trae una variable adentro"],
+          correcta: 0,
+          razon: "El recorrido entra en los argumentos y en el resultado, y reemplaza t1 y t3 donde aparecen. t2 no está ligada y se queda como está, en el resultado y también dentro del tipo que reemplazó a t1." },
+        { valor: "En " + cod("(extend-subst subst t2 (int -> t4))") + ", la pareja de " + cod("t1") + " queda en",
+          opciones: [cod("t1 = (bool -> t2)") + ", como estaba",
+                     cod("t1 = (int -> t4)") + ", el tipo que se agrega",
+                     cod("t1 = (bool -> (int -> t4))")],
+          correcta: 2,
+          razon: "Además de agregar t2 = (int -> t4), extend-subst recorre las parejas que ya estaban y reemplaza t2 en sus lados derechos. La de t1 mencionaba a t2 y cambia; la de t3 no la mencionaba y queda en int." },
+        { valor: "Después de esa llamada, el valor de " + cod("subst") + " tiene",
+          opciones: ["las mismas dos parejas de antes",
+                     "tres parejas, con la de t2 al comienzo",
+                     "dos parejas, con la de t1 ya reemplazada"],
+          correcta: 0,
+          razon: "extend-subst arma una lista nueva y la devuelve; la que recibió no se modifica. Quien quiera la versión de tres parejas tiene que usar el valor devuelto, y por eso el inferidor pasa la sustitución de una llamada a la siguiente." },
+        { valor: "Que ninguna variable ligada aparezca a la derecha de una pareja sirve para que",
+          opciones: ["dos variables no puedan quedar ligadas al mismo tipo",
+                     "una sola pasada baste para aplicar la sustitución",
+                     "todas las variables del programa terminen ligadas"],
+          correcta: 1,
+          razon: "Al reemplazar una variable, el tipo que entra ya no trae ninguna otra que haya que reemplazar. Dos variables sí pueden tener el mismo tipo a la derecha, y una que ninguna ecuación restringe se queda sin pareja." }
+      ],
+      cierre: "Aplicar una sustitución traduce un tipo a lo que se sabe hasta el momento. Extenderla agrega una pareja y pone al día las que la mencionaban."
+    },
+    {
       id: "unificacion-basicos",
-      titulo: "1. Dos tipos atómicos, y una variable contra un tipo",
+      titulo: "2. Dos tipos atómicos, y una variable contra un tipo",
       definicion: esc(CASOS),
       explicacion:
         "Los casos se prueban en ese orden, y el primero que aplica decide. " +
-        "Empiece por los pares donde no hay nada que recorrer.",
+        "Cada par parte de la sustitución vacía. Empiece por los que no " +
+        "tienen nada que recorrer.",
       items: [
-        { valor: par("int", "int"),
-          opciones: ["éxito, y queda anotado que int se unificó con int",
-                     "éxito, sin asignar nada",
+        { valor: par("bool", "bool"),
+          opciones: ["éxito, y se agrega la pareja bool = bool",
+                     "éxito, y la sustitución queda vacía",
                      "falla: la unificación exige que al menos un lado sea variable"],
           correcta: 1,
-          razon: "El primer caso compara los dos tipos con eqv?, e int-type es una sola constante del módulo de tipos, así que los dos lados son el mismo valor en Scheme y la función devuelve éxito ahí mismo. La unificación solo escribe en contenedores de variables, y aquí no hay ninguna: no queda nada anotado en ninguna parte." },
-        { valor: par("t1", "int"),
-          opciones: ["éxito, y t1 queda con int",
-                     "éxito, y int queda con t1",
-                     "falla: t1 está vacía y no hay con qué comparar"],
+          razon: "La primera línea del cond compara los dos tipos con equal? y, si son iguales, devuelve la sustitución que recibió. Las parejas solo se agregan para variables, y aquí no hay ninguna." },
+        { valor: par("t1", "bool"),
+          opciones: ["éxito, y se agrega t1 = bool",
+                     "éxito, y se agrega bool = t1",
+                     "falla: de t1 no se sabe nada y no hay con qué comparar"],
           correcta: 0,
-          razon: "El segundo caso ve que el lado izquierdo es una variable y pasa a check-tvar-equal-type!, que al encontrarla vacía supera el chequeo de ocurrencia y escribe int en su contenedor. La asignación va siempre en ese sentido: la variable guarda el tipo. Un tipo atómico no tiene contenedor donde guardar nada." },
-        { valor: par("bool", "t1"),
+          razon: "El lado izquierdo es una variable, así que decide el segundo caso: unify-tvar comprueba que t1 no aparezca en bool y extiende la sustitución. La variable va siempre a la izquierda de la pareja y el tipo a la derecha." },
+        { valor: par("int", "t1"),
           opciones: ["falla: la variable tiene que estar del lado izquierdo",
-                     "éxito, y los dos lados quedan como estaban",
-                     "éxito, y t1 queda con bool"],
+                     "éxito, y la sustitución queda vacía",
+                     "éxito, y se agrega t1 = int"],
           correcta: 2,
-          razon: "El tercer caso es el simétrico del segundo: cuando el que es variable resulta ser el lado derecho, check-equal-type! invierte los argumentos y llama a check-tvar-equal-type! con la variable primero. El orden en que se escriba el par no cambia el resultado." },
-        { valor: par("int", "bool"),
+          razon: "El tercer caso es el simétrico del segundo: cuando la variable es el lado derecho, unify-tvar recibe los dos tipos al revés, con ella primero. El orden en que se escriba el par no cambia la pareja que se agrega." },
+        { valor: par("bool", "int"),
           opciones: ["éxito: los dos son tipos atómicos del lenguaje",
                      "falla con Type mismatch",
                      "falla con Can't unify, por el chequeo de ocurrencia"],
           correcta: 1,
-          razon: "Los dos son atómicos, así que entra el cuarto caso, que compara los nombres. int contra bool no coinciden y raise-type-error aborta. Medido: Type mismatch: int doesn't match bool. El chequeo de ocurrencia no interviene: solo corre cuando hay una variable vacía que se va a llenar." },
+          razon: "No son iguales, ninguno es variable y no son los dos de procedimiento, así que se llega al else. El mensaje es Type mismatch: bool doesn't match int. El chequeo de ocurrencia solo corre cuando se va a ligar una variable." },
+        { valor: par("t1", "t1"),
+          opciones: ["falla por ocurrencia: t1 aparece en el otro lado",
+                     "éxito, y se agrega t1 = t1",
+                     "éxito, y la sustitución queda vacía"],
+          correcta: 2,
+          razon: "La igualdad se prueba antes que cualquier otro caso, y una variable es igual a sí misma. No se llega a unify-tvar, que es donde vive el chequeo de ocurrencia." },
         { valor: par("int", "(int -> int)"),
           opciones: ["éxito: el int de la izquierda casa con el int del argumento",
                      "falla con Different numbers of arguments",
                      "falla con Type mismatch"],
           correcta: 2,
-          razon: "Un atómico contra un tipo de procedimiento no cae en ninguno de los casos anteriores: no son el mismo valor, ninguno es variable, no son los dos atómicos y no son los dos de procedimiento. Cae en el último y aborta. Medido: Type mismatch: int doesn't match (int -> int). La aridad solo se cuenta cuando los dos lados son de procedimiento." }
+          razon: "Un atómico contra un tipo de procedimiento llega al else. El mensaje es Type mismatch: int doesn't match (int -> int). La cantidad de argumentos solo se cuenta cuando los dos lados son de procedimiento." }
       ],
-      cierre: "Con dos tipos sin variables, la unificación solo comprueba. La asignación aparece cuando uno de los lados es una variable vacía, y siempre escribe en su contenedor."
+      cierre: "Con dos tipos iguales la sustitución no cambia. Se agrega una pareja cuando uno de los lados es una variable, y siempre con la variable a la izquierda."
     },
     {
       id: "unificacion-procs",
-      titulo: "2. Dos tipos de procedimiento, componente a componente",
+      titulo: "3. Dos tipos de procedimiento, componente a componente",
       definicion: esc(PROCS),
       explicacion:
-        "Primero se cuenta la aridad y después se unifica por posición: el " +
-        "argumento k de un lado con el argumento k del otro, y al final los " +
-        "resultados.",
+        "Primero se cuentan los argumentos. Después " + cod("unify-types") +
+        " unifica el argumento k de un lado con el argumento k del otro, y al " +
+        "final van los resultados. Cada comparación parte de la sustitución " +
+        "que dejó la anterior.",
       items: [
-        { valor: par("(int -> t1)", "(int -> bool)"),
-          opciones: ["éxito, y t1 queda con bool",
-                     "éxito, y t1 queda con int, el argumento que los dos comparten",
+        { valor: par("(bool -> t1)", "(bool -> int)"),
+          opciones: ["éxito, con t1 = int",
+                     "éxito, con t1 = bool, el argumento que los dos comparten",
                      "falla: un lado trae variable y el otro no"],
           correcta: 0,
-          razon: "Misma aridad, así que se unifica por partes. Los argumentos, int contra int, pasan sin escribir nada; los resultados, t1 contra bool, llenan t1 con bool. El argumento no interviene en el resultado: son dos comparaciones separadas sobre dos posiciones distintas." },
+          razon: "Los argumentos, bool contra bool, no agregan nada; los resultados, t1 contra int, agregan t1 = int. Son dos comparaciones separadas sobre dos posiciones distintas, y el argumento no interviene en la segunda." },
         { valor: par("(t1 * t2 -> int)", "(bool * bool -> t3)"),
-          opciones: [cod("t1 = bool") + ", " + cod("t2 = bool") + ", y t3 sigue vacía",
+          opciones: [cod("t1 = bool") + ", " + cod("t2 = bool") + ", y t3 sin ligar",
                      cod("t1 = bool") + ", " + cod("t2 = int") + ", " + cod("t3 = int"),
                      cod("t1 = bool") + ", " + cod("t2 = bool") + ", " + cod("t3 = int")],
           correcta: 2,
-          razon: "Dos argumentos a cada lado, así que for-each empareja t1 con bool y t2 con bool; después se unifican los resultados, int contra t3. Las tres variables quedan llenas en la misma pasada. El emparejamiento es por posición: el segundo argumento de un lado va con el segundo del otro, nunca con el resultado." },
+          razon: "Hay dos argumentos a cada lado: t1 va con bool y t2 con bool. Después se unifican los resultados, int contra t3. El emparejamiento es por posición, de modo que el segundo argumento de un lado va con el segundo del otro y nunca con el resultado." },
         { valor: par("(t1 * int -> t2)", "(bool * t3 -> t1)"),
-          opciones: [cod("t1 = bool") + ", " + cod("t3 = int") + ", y t2 vacía porque el otro resultado también es variable",
+          opciones: [cod("t1 = bool") + ", " + cod("t3 = int") + ", y t2 sin ligar porque el otro resultado también es variable",
                      cod("t1 = bool") + ", " + cod("t2 = bool") + ", " + cod("t3 = int"),
                      "falla: t1 aparece a los dos lados de la comparación"],
           correcta: 1,
-          razon: "Primer par de argumentos: t1 contra bool, y t1 queda con bool. Segundo par: int contra t3, y t3 queda con int. Resultados: t2 contra t1, y como t1 ya está llena, prune-type la reemplaza por bool antes de comparar, así que t2 termina con bool. Una variable llena deja de comportarse como variable, y por eso t2 recibe un tipo concreto que no estaba escrito en su lado. La misma variable puede aparecer a los dos lados mientras no quede dentro del tipo que se le asigna." },
-        { valor: par("(int -> int)", "(int * int -> t1)"),
-          opciones: ["falla con Different numbers of arguments, y t1 sigue vacía",
-                     "falla con Type mismatch, y t1 queda con int",
-                     "éxito, y t1 queda con int, porque los resultados sí casan"],
+          razon: "Los primeros argumentos agregan t1 = bool y los segundos, t3 = int. En los resultados, t2 contra t1, la sustitución se aplica antes de comparar: t1 ya es bool y se agrega t2 = bool. La misma variable puede aparecer a los dos lados mientras no quede dentro del tipo al que se liga." },
+        { valor: par("(bool -> bool)", "(bool * int -> t1)"),
+          opciones: ["falla con Different numbers of arguments",
+                     "falla con Type mismatch, al comparar el segundo argumento",
+                     "éxito, con t1 = bool, porque los resultados sí casan"],
           correcta: 0,
-          razon: "La aridad se cuenta antes de unificar cualquier componente: un argumento contra dos, y raise-wrong-number-of-arguments aborta sin tocar nada. Medido: Different numbers of arguments (int -> int) and (int * int -> tvar1), y al leer el contenedor de t1 después del aborto sigue vacío. Los resultados nunca se comparan." },
+          razon: "Un argumento contra dos. La cantidad se compara antes de unificar cualquier componente, y los resultados no llegan a compararse. El mensaje es Different numbers of arguments (bool -> bool) and (bool * int -> tvar1)." },
         { valor: par("(t1 -> int)", "(bool -> bool)"),
-          opciones: ["éxito, y t1 queda con bool",
-                     "falla, y t1 se queda vacía porque aborta antes de escribir",
-                     "falla, y t1 ya quedó con bool cuando aborta"],
+          opciones: ["éxito, con t1 = bool",
+                     "falla al comparar los argumentos, t1 contra bool",
+                     "falla al comparar los resultados, int contra bool"],
           correcta: 2,
-          razon: "Los argumentos se unifican primero: t1 contra bool, y t1 queda con bool. Después se comparan los resultados, int contra bool, y ahí aborta con Type mismatch: int doesn't match bool. Medido: tras el aborto el contenedor de t1 tiene bool. El unificador escribe a medida que avanza y no deshace lo que ya escribió." },
+          razon: "Los argumentos sí unifican, con t1 = bool. Los resultados no, y el mensaje es Type mismatch: int doesn't match bool. unifier devuelve una sustitución solo cuando los dos tipos completos se igualan, así que la pareja de t1 no le llega a nadie." },
         { valor: par("(t1 -> t1)", "(int -> bool)"),
-          opciones: ["éxito, y t1 queda con int en el argumento y con bool en el resultado",
-                     "falla: t1 queda con int al unificar los argumentos y después int no casa con bool",
+          opciones: ["éxito, con t1 = int en el argumento y t1 = bool en el resultado",
+                     "falla: con t1 = int, los resultados quedan int contra bool",
                      "falla por el chequeo de ocurrencia, porque t1 aparece dos veces"],
           correcta: 1,
-          razon: "Una variable es de asignación única: el mismo t1 no puede valer int en una posición y bool en otra. Los argumentos van primero y llenan t1 con int; al llegar a los resultados, prune-type convierte t1 en int y la comparación int contra bool aborta. Medido: Type mismatch: int doesn't match bool, con t1 en int. El chequeo de ocurrencia no entra: t1 no está dentro de ningún tipo que se le quiera asignar." }
+          razon: "Una sustitución tiene una sola pareja por variable. Los argumentos van primero y agregan t1 = int; al llegar a los resultados, aplicar la sustitución convierte t1 en int. El mensaje es Type mismatch: int doesn't match bool. El chequeo de ocurrencia no entra, porque t1 no está dentro de ningún tipo al que se la quiera ligar." }
       ],
-      cierre: "Dos tipos de procedimiento se unifican contando primero la aridad y después por posición. Las asignaciones se escriben sobre la marcha, así que una variable puede quedar llena aunque la unificación aborte después por otro componente."
+      cierre: "Dos tipos de procedimiento se unifican contando primero los argumentos y después por posición. Lo que una posición deduce ya vale en la siguiente."
     },
     {
       id: "unificacion-ocurrencia",
-      titulo: "3. El chequeo de ocurrencia",
+      titulo: "4. El chequeo de ocurrencia",
       definicion: esc(TVAR),
       explicacion:
-        "Antes de llenar una variable vacía corre " +
-        cod("check-no-occurrence!") + ", que recorre el tipo que se le va a " +
-        "asignar buscando esa misma variable. Los cuatro primeros pares se " +
-        "distinguen solo en dónde aparece cada variable.",
+        "Antes de ligar una variable, " + cod("no-occurrence?") + " recorre el " +
+        "tipo buscando esa misma variable. Los cuatro primeros pares se " +
+        "distinguen solo en dónde aparece cada una.",
       items: [
         { valor: par("t1", "(t2 -> t3)"),
-          opciones: ["falla por ocurrencia: el tipo que se le asigna tiene variables dentro",
-                     "éxito, y t1 queda vacía hasta que t2 y t3 se resuelvan",
-                     "éxito, y t1 queda con " + cod("(t2 -> t3)")],
+          opciones: ["falla por ocurrencia: el tipo de la derecha tiene variables dentro",
+                     "éxito, pero t1 no se liga hasta que t2 y t3 se resuelvan",
+                     "éxito, con " + cod("t1 = (t2 -> t3)")],
           correcta: 2,
-          razon: "El recorrido busca esa variable en particular, no cualquier variable. t1 no está dentro de (t2 -> t3), así que pasa y el contenedor de t1 se llena con el tipo completo. Medido: t1 queda con (t2 -> t3), y t2 y t3 siguen vacías. Un tipo con variables sin resolver se puede asignar: queda guardado tal cual, y lo de dentro se llena después si algo lo fija." },
+          razon: "El recorrido busca una variable en particular, y t1 no está dentro de (t2 -> t3). Un tipo con variables libres puede ir a la derecha de una pareja; si después se deduce qué es t2, extend-subst lo reemplaza ahí." },
         { valor: par("t1", "(t2 -> t2)"),
-          opciones: ["éxito, y t1 queda con " + cod("(t2 -> t2)"),
+          opciones: ["éxito, con " + cod("t1 = (t2 -> t2)"),
                      "falla por ocurrencia, porque t2 aparece dos veces en el tipo",
-                     "éxito, y t2 queda con t1, la variable que se estaba unificando"],
+                     "éxito, con " + cod("t2 = t1") + ", la variable que se estaba unificando"],
           correcta: 0,
-          razon: "Que una variable se repita dentro del tipo no es lo que el chequeo busca: busca la que está a punto de llenarse, y esa es t1. t2 repetida solo significa que el argumento y el resultado serán el mismo tipo, cualquiera que resulte. Medido: t1 queda con (t2 -> t2) y t2 sigue vacía." },
-        { valor: par("t1", "(t1 -> t2)"),
-          opciones: ["éxito, y t1 queda con " + cod("(t1 -> t2)") + ", que se lee a sí misma",
+          razon: "La variable que se va a ligar es t1, y esa no aparece en el tipo. t2 repetida solo significa que el argumento y el resultado serán del mismo tipo, cualquiera que resulte." },
+        { valor: par("t1", "(bool * t1 -> t2)"),
+          opciones: ["éxito, con " + cod("t1 = (bool * t1 -> t2)") + ", un tipo que se contiene",
                      "falla por ocurrencia",
                      "falla con Type mismatch: una variable no casa con un procedimiento"],
           correcta: 1,
-          razon: "El recorrido entra en (t1 -> t2), encuentra t1 y aborta antes de escribir. Si escribiera, t1 valdría (t1 -> t2), que contiene a t1, que contiene a (t1 -> t2): un tipo infinito, y type-to-external-form entraría en un ciclo al imprimirlo. Medido: Can't unify: tvar12 occurs in type (tvar12 -> tvar13), con los números de esa corrida." },
+          razon: "El recorrido entra en (bool * t1 -> t2), encuentra t1 y no se liga nada. Si se ligara, al reemplazar t1 por su tipo volvería a aparecer t1, sin fin. El mensaje es Can't unify: tvar1 occurs in type (bool * tvar1 -> tvar2)." },
         { valor: par("t1", "(int -> (t1 * int -> bool))"),
           opciones: ["éxito: t1 está en un tipo anidado y no en el nivel de arriba",
                      "falla con Different numbers of arguments",
                      "falla por ocurrencia"],
           correcta: 2,
-          razon: "El recorrido entra en los argumentos y en el resultado de cada tipo de procedimiento, tan hondo como haga falta, y aquí t1 está en los argumentos del tipo que es resultado del de arriba. Medido: Can't unify: tvar14 occurs in type (int -> (tvar14 * int -> bool)). Qué tan anidada esté la variable no cambia el veredicto." },
-        { valor: "El programa " + prog("proc (? x) (x x)") + " escribe una sola ecuación, que es",
-          opciones: [cod("t1 = (t1 -> t2)") + ", y falla por ocurrencia",
-                     cod("t1 = (t2 -> t2)") + ", y falla por ocurrencia",
-                     cod("t1 = (int -> t2)") + ", y falla con Type mismatch"],
+          razon: "El recorrido entra en los argumentos y en el resultado de cada tipo de procedimiento, tan hondo como haga falta. Aquí t1 está entre los argumentos del tipo que es resultado del de arriba. El mensaje es Can't unify: tvar1 occurs in type (int -> (tvar1 * int -> bool))." },
+        { valor: "Con " + cod("t2 = (t1 -> bool)") + " en la sustitución, " + par("t1", "(t2 -> int)"),
+          opciones: ["falla por ocurrencia",
+                     "éxito, con " + cod("t1 = (t2 -> int)"),
+                     "éxito, y la pareja de t2 se reemplaza por la de t1"],
           correcta: 0,
-          razon: "El operador es x, de tipo t1, y el operando también es x, de tipo t1, así que la regla de la aplicación escribe t1 = (t1 -> t2) con t2 fresca para el resultado. La misma variable queda a la izquierda y dentro del tipo de la derecha, y el chequeo aborta. Medido: Can't unify: tvar19 occurs in type (tvar19 -> tvar20). Aplicar un argumento a sí mismo no tiene tipo en este sistema, y no por falta de información: el tipo que haría falta sería infinito." }
+          razon: "t1 no se ve en (t2 -> int), pero unifier aplica la sustitución antes de buscarla, y el tipo que revisa es ((t1 -> bool) -> int). El mensaje es Can't unify: tvar1 occurs in type ((tvar1 -> bool) -> int)." },
+        { valor: "El programa " + prog("proc (? x) (x x 3)") + " escribe una sola ecuación, que es",
+          opciones: [cod("t1 = (t2 * int -> t3)") + ", y tipa",
+                     cod("t1 = (t1 * int -> t2)") + ", y falla por ocurrencia",
+                     cod("t1 = (int * int -> t2)") + ", y falla con Type mismatch"],
+          correcta: 1,
+          razon: "El operador es x, de tipo t1, y el primer operando también es x, así que la regla de la aplicación escribe t1 = (t1 * int -> t2), con t2 fresca para el resultado. La misma variable queda a la izquierda y dentro del tipo de la derecha. El mensaje es Can't unify: tvar1 occurs in type (tvar1 * int -> tvar2)." }
       ],
-      cierre: "El chequeo de ocurrencia corre justo antes de llenar una variable y busca esa variable dentro del tipo que se le va a asignar, a cualquier profundidad. Lo que impide es un tipo que se contenga a sí mismo."
+      cierre: "El chequeo de ocurrencia corre justo antes de ligar una variable y la busca dentro del tipo, a cualquier profundidad. Lo que impide es un tipo que se contenga a sí mismo."
     }
   ];
 })();

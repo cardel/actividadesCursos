@@ -1,8 +1,6 @@
 /* Clases y mensajes: la gramática nueva, qué entregan new y send, y el valor
-   de cinco programas cortos. Todo lo que aquí se afirma se corrió en los dos
-   interpretadores de la sesión, interpretadores/Interpretes/Corte 2/
-   5 ObjetosSimples y 6 ObjetosPlanos, que comparten gramática y entregan el
-   mismo valor en los dieciséis programas de esta página. */
+   de cinco programas cortos. Los valores y los mensajes de error son los
+   de Interpretes/Corte 2/6 ObjetosPlanos. */
 var BLOQUES = (function () {
   "use strict";
 
@@ -51,7 +49,7 @@ var BLOQUES = (function () {
                      "un objeto <code>bolsa</code> con su campo en cero",
                      "un procedimiento que entrega bolsas al aplicarlo"],
           correcta: 0,
-          razon: "Una declaración de clase solo entra al ambiente global de clases, que eval-program arma antes de evaluar la expresión principal. El primer objeto aparece cuando el programa evalúa new bolsa(), y es ahí donde se reservan las celdas de los campos." },
+          razon: "Una declaración de clase entra al ambiente de clases, que eval-program arma antes de evaluar la expresión principal. El primer objeto aparece cuando el programa evalúa new bolsa(), y es ahí donde se reservan las celdas de los campos." },
         { valor: "Las declaraciones de clase de un programa van",
           opciones: ["en cualquier punto, con tal de que ninguna se use antes",
                      "dentro de un <code>let</code>, como una ligadura más",
@@ -63,7 +61,7 @@ var BLOQUES = (function () {
                      "una celda en cero, el arranque de un entero",
                      "un nombre que se busca en el ambiente del envío"],
           correcta: 0,
-          razon: "La celda nace con la marca campo-sin-inicializar. Un método que la lea antes de que alguien la escriba entrega esa marca en vez de abortar: con un initialize que no toca el campo, send c leer() imprime campo-sin-inicializar." },
+          razon: "La celda nace con la marca (campo-sin-inicializar total). Un método que la lea antes de que alguien la escriba entrega esa marca en vez de abortar: con un initialize que no toca el campo, send c leer() entrega (campo-sin-inicializar total)." },
         { valor: "El cuerpo de un método es",
           opciones: ["varias expresiones, que se evalúan en orden",
                      "una sola expresión, y <code>begin</code> encadena varias",
@@ -72,16 +70,16 @@ var BLOQUES = (function () {
           razon: "La producción del método lleva el nombre, la lista de parámetros y una expresión. begin evalúa sus expresiones en orden y entrega la última, que es como un método hace dos cosas seguidas." },
         { valor: programa("extends object") + " significa que",
           opciones: ["la clase hereda los métodos básicos del lenguaje",
-                     "la cadena de herencia termina en esa clase",
+                     "la clase no hereda ningún campo ni ningún método",
                      "ninguna otra clase puede declararse como hija suya"],
           correcta: 1,
-          razon: "object no es una clase declarada: no tiene campos ni métodos, y la búsqueda de un método se detiene al llegar a ella. Un mensaje que ninguna clase de la cadena declara aborta con No method for name." },
+          razon: "object es la raíz de toda cadena. Está en el ambiente de clases desde el comienzo, sin padre, sin campos y sin métodos, así que una clase que la extiende solo tiene lo que ella declara." },
         { valor: "Frente a los demás métodos, " + programa("initialize") + " solo se distingue en que",
           opciones: ["el lenguaje lo declara solo cuando la clase no lo trae",
                      "no admite <code>send</code>: solo <code>new</code> lo llama",
                      "<code>new</code> lo busca por su nombre al crear el objeto"],
           correcta: 2,
-          razon: "Se declara, se hereda y se busca como cualquier otro. Una clase sin initialize en toda su cadena hace fallar a new con No method for name initialize, y una clase que no lo declara usa el de su padre: con initialize solo en base, new der(5) entrega 5." }
+          razon: "Se declara, se hereda y se busca como cualquier otro. Si una clase c no lo declara ni lo hereda, new c() aborta con La clase c no tiene el método initialize. Si lo hereda, new usa el del padre." }
       ],
       cierre: "Una clase declara campos y métodos. El objeto y sus celdas aparecen en new, y el cuerpo de un método es una sola expresión."
     },
@@ -110,25 +108,25 @@ var BLOQUES = (function () {
                      "1, porque el cuerpo arranca con un <code>set</code>",
                      "0, el valor que el campo tenía antes"],
           correcta: 0,
-          razon: "El begin evalúa el set y después total, y entrega el valor de su última expresión. Medido: 4. Con dos envíos seguidos, meter(4) y meter(10), el segundo entrega 14." },
+          razon: "El begin evalúa el set y después total, y entrega el valor de su última expresión. Con dos envíos seguidos, meter(4) y meter(10), el segundo entrega 14." },
         { valor: programa("send b total()") + " entrega",
           opciones: ["el valor del campo, que es la forma corta de leerlo",
                      "la celda del campo, que hay que leer con otro envío",
-                     "nada: aborta con <code>No method for name total</code>"],
+                     "nada: aborta porque la clase no tiene ese método"],
           correcta: 2,
-          razon: "Un campo no es un mensaje. Los nombres de los campos solo viven en el ambiente que arma apply-method, de modo que fuera del cuerpo de un método no hay forma de nombrarlos: total suelto en la expresión principal aborta con No binding for total." },
+          razon: "Un campo no es un mensaje, y el envío aborta con La clase bolsa no tiene el método total. Los nombres de los campos solo viven en el ambiente que arma apply-method: total suelto en la expresión principal aborta con No se encuentra la variable total." },
         { valor: programa("send new bolsa() leer()"),
           opciones: ["no parsea: el receptor tiene que ser un identificador",
                      "entrega 0: el receptor es una expresión cualquiera",
                      "crea dos objetos, uno por <code>new</code> y otro por el envío"],
           correcta: 1,
-          razon: "En la gramática el receptor de send es una expresión, así que un new puede ir ahí mismo. Medido: entrega 0, el total que dejó initialize." },
+          razon: "En la gramática el receptor de send es una expresión, así que un new puede ir ahí mismo. El 0 es el total que dejó initialize." },
         { valor: programa("send b meter()") + ", sin argumentos,",
-          opciones: ["aborta al buscar el parámetro que nadie ligó",
+          opciones: ["aborta antes de evaluar el cuerpo del método",
                      "evalúa el cuerpo con <code>v</code> sin inicializar",
                      "no parsea: el analizador cuenta los argumentos"],
           correcta: 0,
-          razon: "La gramática admite cualquier cantidad de argumentos y nadie los compara con la declaración. El marco del método queda con el nombre v y sin celda para él, de modo que la búsqueda muere con list-ref: index too large for list." }
+          razon: "La gramática admite cualquier cantidad de argumentos, y es apply-method quien los cuenta contra los parámetros antes de armar el ambiente. El mensaje es Número de argumentos incorrecto: se esperaban 1 y se recibieron 0." }
       ],
       cierre: "new entrega el objeto y send entrega el valor del cuerpo del método, que con un set es 1 y con un begin es su última expresión."
     },
@@ -149,21 +147,21 @@ var BLOQUES = (function () {
                      "1, el valor del último <code>set</code>",
                      "0, porque el <code>begin</code> no entrega nada"],
           correcta: 1,
-          razon: "El cuerpo es un begin cuya última expresión es un set, y un set entrega 1. El campo sí queda en 2, y verlo pide otro envío. Medido: 1." },
+          razon: "El cuerpo es un begin cuya última expresión es un set, y un set entrega 1. El campo sí queda en 2, y verlo pide otro envío." },
         { valor: programa("let c = new contador() in begin send c subir-dos(); send c leer() end"),
           opciones: ["2", "1", "3"],
           correcta: 0,
           razon: "Los dos add1 del begin escriben la misma celda, una después de la otra, así que el campo queda en 2. El 1 sale de contar un solo add1 y el 3 de contar también el 0 que puso initialize." },
         { valor: programa("let c = new contador() in begin send c subir(); send c vacio?() end"),
-          opciones: ["0", "1", "sin valor: <code>vacio?</code> no es un nombre válido"],
+          opciones: ["<code>#f</code>", "0, el falso del lenguaje", "sin valor: <code>vacio?</code> no es un nombre válido"],
           correcta: 0,
-          razon: "En este lenguaje 1 es verdadero y 0 es falso, y zero? entrega uno de los dos. Con el campo en 1, zero?(n) da 0. El signo de pregunta es parte del identificador y el analizador léxico lo admite." },
+          razon: "zero? entrega un booleano, y con el campo en 1 es #f. Los booleanos y los números son valores distintos, de modo que un if cuya prueba sea send c leer() aborta. El signo de pregunta es parte del identificador y el analizador léxico lo admite." },
         { valor: programa("let c = new contador() in begin send c subir-dos(); send c doble() end"),
           opciones: ["2, porque el campo no cambió",
                      "8, el doble de las dos subidas sumadas",
                      "4"],
           correcta: 2,
-          razon: "doble evalúa send self leer() dentro de su propio cuerpo: self está ligado al mismo objeto que recibió el mensaje, así que lee el campo en 2 y el producto da 4. Medido: 4." }
+          razon: "doble evalúa send self leer() dentro de su propio cuerpo: self está ligado al mismo objeto que recibió el mensaje, así que lee el campo en 2 y el producto da 4." }
       ],
       cierre: "Un envío entrega el valor del cuerpo, y self deja que un método se mande un mensaje a sí mismo."
     }

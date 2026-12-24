@@ -11,7 +11,7 @@
 <div class="contenedor">
   <a class="volver" href="#">← Volver a los ejercicios</a>
   <h1>Clases y mensajes</h1>
-  <p class="intro">El lenguaje suma cuatro formas a las que ya tenía: <code>class</code> declara, <code>new</code> crea, <code>send</code> envía un mensaje y <code>super</code> sube un eslabón en la cadena. Tres bloques: qué declara cada forma, qué entrega cada una de las dos que se evalúan, y el valor de cinco programas cortos. Cada valor y cada mensaje de error de esta página se midió corriendo los dos interpretadores de la sesión.</p>
+  <p class="intro">El lenguaje suma cuatro formas a las que ya tenía: <code>class</code> declara, <code>new</code> crea, <code>send</code> envía un mensaje y <code>super</code> llama al método del padre. Tres bloques: qué declara cada forma, qué entrega cada una de las dos que se evalúan, y el valor de cinco programas cortos. Cada programa se puede correr con <code>run</code>, que lo recibe como una cadena.</p>
 
   <div class="alerta">
     Un programa es una secuencia de declaraciones de clase seguida de una sola
@@ -25,8 +25,9 @@
     <code>set &lt;id&gt; = e</code> y <code>begin e; e end</code>, con las
     primitivas <code>+ - * add1 sub1 zero? list cons nil car cdr null?</code>
     escritas antes del paréntesis y con comas: <code>+(total, v)</code>.
-    El valor de verdad es 1 y el de falsedad es 0, como en el lenguaje con
-    asignación. El ambiente inicial está vacío.
+    <code>true</code> y <code>false</code> se imprimen <code>#t</code> y
+    <code>#f</code>, y la prueba de un <code>if</code> tiene que ser uno de los
+    dos. El ambiente inicial está vacío.
   </div>
 
   <div id="bloques"></div>
@@ -41,8 +42,8 @@
           <tr><td><code>send b vaciar()</code></td><td><code>1</code>: el cuerpo es un <code>set</code></td></tr>
           <tr><td><code>send b meter(4)</code></td><td><code>4</code>: la última expresión del <code>begin</code></td></tr>
           <tr><td><code>send new bolsa() leer()</code></td><td><code>0</code>: el receptor es una expresión</td></tr>
-          <tr><td><code>send b total()</code></td><td>aborta: <code>No method for name total</code></td></tr>
-          <tr><td><code>send b meter()</code></td><td>aborta al buscar <code>v</code>, que quedó sin celda</td></tr>
+          <tr><td><code>send b total()</code></td><td>aborta: <code>La clase bolsa no tiene el método total</code></td></tr>
+          <tr><td><code>send b meter()</code></td><td>aborta: se esperaba un argumento y no llegó ninguno</td></tr>
         </tbody>
       </table>
     </div>

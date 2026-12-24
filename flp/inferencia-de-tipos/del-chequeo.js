@@ -1,8 +1,7 @@
 /* Del chequeo a la inferencia: qué cambia cuando la anotación de tipo deja de
    ser obligatoria y se escribe ?. Los tipos, los veredictos y los mensajes de
-   error de esta página se midieron con type-of-program sobre
-   interpretadores/Interpretes/Corte 2/4 InferenciaTipos, y los del lenguaje
-   anotado sobre Corte 2/3 ChequeoTipos. */
+   error son los de type-of-program en Interpretes/Corte 2/4 InferenciaTipos, y
+   los del lenguaje anotado, los de Corte 2/3 ChequeoTipos. */
 var BLOQUES = (function () {
   "use strict";
 
@@ -19,11 +18,13 @@ var BLOQUES = (function () {
   var PAR =
     "anotado                                      con huecos\n" +
     "letrec                                       letrec\n" +
-    "  bool even (int x) =                          ? even (? x) =\n" +
-    "    if zero?(x) then true  else (odd sub1(x))      if zero?(x) then true  else (odd sub1(x))\n" +
-    "  bool odd  (int x) =                          ? odd  (? x) =\n" +
-    "    if zero?(x) then false else (even sub1(x))     if zero?(x) then false else (even sub1(x))\n" +
-    "in (odd 13)                                  in (odd 13)";
+    "  int suma (int n) =                           ? suma (? n) =\n" +
+    "    if zero?(n) then 0                           if zero?(n) then 0\n" +
+    "    else +(n, (resta sub1(n)))                   else +(n, (resta sub1(n)))\n" +
+    "  int resta (int n) =                          ? resta (? n) =\n" +
+    "    if zero?(n) then 0                           if zero?(n) then 0\n" +
+    "    else -((suma sub1(n)), n)                    else -((suma sub1(n)), n)\n" +
+    "in (suma 5)                                  in (suma 5)";
 
   return [
     {
@@ -41,7 +42,7 @@ var BLOQUES = (function () {
                      "<code>int</code> o <code>bool</code>, uno de los dos",
                      "nada, y el parámetro queda como <code>proc (x) …</code>"],
           correcta: 0,
-          razon: "Las dos producciones de optional-type-exp son el tipo concreto y el signo de pregunta, y no hay una tercera. Dejar el hueco en blanco no parsea: proc (x) add1(x) muere en el analizador con nonterminal <seplist56> can't begin with identifier x." },
+          razon: "Las dos producciones de optional-type-exp son el tipo concreto y el signo de pregunta, y no hay una tercera. Dejar el hueco en blanco no parsea: proc (x) *(x, 3) se detiene en el analizador con nonterminal <seplist56> can't begin with identifier x." },
         { valor: "Cada <code>?</code> del programa se convierte en",
           opciones: ["el tipo <code>int</code>, que es el más frecuente",
                      "una variable de tipo nueva, con su número",
@@ -54,20 +55,20 @@ var BLOQUES = (function () {
                      "en cualquier sitio donde la gramática pida una expresión"],
           correcta: 1,
           razon: "Son los dos sitios que la gramática cambió, y los únicos donde antes el programador tenía que escribir un tipo. El let nunca llevó anotación en ninguna de las dos versiones del lenguaje: su tipo sale de la expresión que se liga. Y el ? no es una expresión: es una de las dos formas de un optional-type-exp." },
-        { valor: "El tipo de " + programa("proc (int x) add1(x)") + " aquí es",
+        { valor: "El tipo de " + programa("proc (int x) *(x, 3)") + " aquí es",
           opciones: ["ninguno: con la anotación puesta el programa ya no parsea",
                      "<code>(int -&gt; int)</code>, el mismo que en el lenguaje anotado",
                      "<code>(? -&gt; int)</code>, porque el parámetro quedó sin deducir"],
           correcta: 1,
           razon: "La anotación pasó a ser opcional, no prohibida: a-type-exp sigue en la gramática. Los dos interpretadores dan (int -> int) para este programa, el del chequeo y el de la inferencia." },
-        { valor: "El tipo de " + programa("proc (? x) add1(x)") + " es",
+        { valor: "El tipo de " + programa("proc (? x) *(x, 3)") + " es",
           opciones: ["una variable de tipo libre, porque <code>x</code> no se anotó",
                      "<code>(tvar1 -&gt; int)</code>, con el parámetro sin resolver",
                      "<code>(int -&gt; int)</code>, el mismo de la versión anotada"],
           correcta: 2,
-          razon: "La variable fresca que entró por el hueco no se queda libre: add1 pide un int y la unificación la llena con int. Escribir la anotación o escribir el hueco da el mismo tipo, y en eso consiste la sesión." },
-        { valor: "Con " + programa("proc (bool x) add1(x)") + ", el interpretador",
-          opciones: ["falla, porque <code>add1</code> pide un <code>int</code>",
+          razon: "La variable fresca que entró por el hueco no se queda libre: el producto pide un int, y la unificación agrega a la sustitución que esa variable es int. Escribir la anotación o escribir el hueco da el mismo tipo." },
+        { valor: "Con " + programa("proc (bool x) *(x, 3)") + ", el interpretador",
+          opciones: ["falla, porque el producto pide un <code>int</code>",
                      "deduce <code>int</code> e ignora la anotación equivocada",
                      "avisa y sigue, porque anotar ya es opcional"],
           correcta: 0,
@@ -92,17 +93,17 @@ var BLOQUES = (function () {
         "mano.",
       items: [
         { valor: "La versión con huecos, en el interpretador que exige anotaciones,",
-          opciones: ["tipa a <code>bool</code>, porque el <code>?</code> se ignora",
+          opciones: ["tipa a <code>int</code>, porque el <code>?</code> se ignora",
                      "tipa, y deja los dos parámetros sin resolver",
                      "no llega a chequearse: su gramática pide un tipo ahí"],
           correcta: 2,
           razon: "Falla en el analizador, con nonterminal <type-exp57> can't begin with end-marker #f. El lenguaje anotado no tiene la categoría optional-type-exp: donde esta versión admite dos cosas, aquella admite una." },
         { valor: "La versión anotada, en el interpretador que deduce,",
-          opciones: ["tipa a <code>bool</code>, igual que antes",
+          opciones: ["tipa a <code>int</code>, igual que en el otro",
                      "no tipa: con huecos disponibles la anotación sobra",
                      "tipa, pero a una variable de tipo"],
           correcta: 0,
-          razon: "Los dos interpretadores devuelven bool para la versión anotada. La inferencia agrega una posibilidad y no quita ninguna: todo lo que se escribía antes se sigue escribiendo igual." },
+          razon: "Los dos interpretadores devuelven int para la versión anotada. La inferencia agrega una posibilidad y no quita ninguna: un programa con todos sus tipos escritos se lee igual en los dos lenguajes." },
         { valor: "La versión con huecos lleva",
           opciones: ["dos <code>?</code>, uno por declaración",
                      "cuatro <code>?</code>, dos por declaración",
@@ -127,12 +128,12 @@ var BLOQUES = (function () {
                      "falla: <code>zero?</code> fija <code>x</code> en <code>int</code> y la llamada pasa un <code>bool</code>"],
           correcta: 2,
           razon: "Aborta con Type mismatch: int doesn't match bool. El cuerpo del proc y la llamada aportan ecuaciones sobre la misma incógnita, y las dos tienen que valer a la vez. El hueco no elige la que convenga." },
-        { valor: "El tipo de " + programa("let f = proc (? x) x in let y = (f 5) in f") + " es",
-          opciones: ["<code>(tvar1 -&gt; tvar1)</code>, el de la identidad",
-                     "<code>int</code>, el tipo de la llamada que aparece en medio",
-                     "<code>(int -&gt; int)</code>: el uso fijó el hueco"],
+        { valor: "El tipo de " + programa("let ap = proc (? f) (f 0) in let y = (ap proc (? n) zero?(n)) in ap") + " es",
+          opciones: ["<code>((int -&gt; tvar1) -&gt; tvar1)</code>, con el resultado libre",
+                     "<code>bool</code>, el tipo de la llamada que aparece en medio",
+                     "<code>((int -&gt; bool) -&gt; bool)</code>: el uso fijó el hueco"],
           correcta: 2,
-          razon: "Sin la ligadura de y, el mismo programa da (tvar -> tvar). La llamada (f 5) agrega la ecuación que vuelve int a la incógnita del parámetro, y el tipo del programa lo refleja aunque el valor de y nunca se use." }
+          razon: "Sin la ligadura de y, el tipo de ap es ((int -> t1) -> t1). La llamada le pasa un procedimiento de tipo (int -> bool), y esa ecuación liga t1 a bool. El tipo del programa lo refleja aunque el valor de y nunca se use." }
       ],
       cierre: "Un programa se escribe sin tipos y queda tipado igual. Lo que cambió es quién escribe el tipo, no qué programas se aceptan."
     }

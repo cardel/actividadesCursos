@@ -11,59 +11,62 @@
 <div class="contenedor">
   <a class="volver" href="#">← Volver a los ejercicios</a>
   <h1>Qué guarda un objeto</h1>
-  <p class="intro">Los dos interpretadores de la sesión leen la misma gramática y entregan el mismo valor; lo que cambia es la forma del objeto. Tres bloques: el objeto como lista de partes, el objeto plano con una sola lista de celdas, y qué pasa cuando dos clases de la cadena declaran un campo con el mismo nombre. Los conteos y el orden de las celdas se leyeron del almacén que queda después de correr el mismo programa en los dos.</p>
+  <p class="intro">Un objeto guarda dos cosas: el nombre de su clase y una lista de referencias, una por campo. Los valores están en el almacén y los nombres de los campos, en la clase (EOPL §9.4). Tres bloques: qué celdas reserva <code>new</code>, qué campos ve cada método y qué pasa cuando dos clases de la cadena declaran un campo con el mismo nombre.</p>
 
   <div class="carta">
     <h2>La cadena de esta página</h2>
-    <div class="codigo gramatica">class figura extends object
-  field color
-  method initialize (c) set color = c
-  method leer-color () color
-class rect extends figura
-  field ancho
-  field alto
-  method initialize (c, a, b) begin super initialize(c); set ancho = a; set alto = b end
-  method area () *(ancho, alto)
-  method mirar-lado () lado
-class cuadrado extends rect
-  field lado
-  method initialize (c, l) begin super initialize(c, l, l); set lado = l end
-  method leer-lado () lado</div>
-    <p>Con <code>new cuadrado(7, 3)</code>, el almacén queda así en cada
-    interpretador. Las dos reservan cuatro celdas con los mismos valores, en
-    orden contrario.</p>
-    <div class="envoltura-tabla">
-      <table>
-        <thead><tr><th>Representación</th><th>Qué es el objeto</th><th>Celdas 0 a 3</th></tr></thead>
-        <tbody>
-          <tr><td>lista de partes</td><td>tres <code>a-part</code>: <code>cuadrado</code>, <code>rect</code>, <code>figura</code></td><td><code>lado 3</code>, <code>ancho 3</code>, <code>alto 3</code>, <code>color 7</code></td></tr>
-          <tr><td>plana</td><td>un <code>an-object</code> con la clase real y cuatro referencias</td><td><code>color 7</code>, <code>ancho 3</code>, <code>alto 3</code>, <code>lado 3</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="nota"><code>send q area()</code> entrega 9, <code>send q leer-color()</code> entrega 7 y <code>send q leer-lado()</code> entrega 3 en los dos. La forma del objeto no se ve desde el programa: se ve en el almacén.</div>
+    <div class="codigo gramatica">class cuenta extends object
+  field saldo
+  method initialize (s) set saldo = s
+  method leer-saldo () saldo
+class ahorro extends cuenta
+  field tasa
+  field meses
+  method initialize (s, t, m)
+    begin super initialize(s); set tasa = t; set meses = m end
+  method interes () *(saldo, tasa, meses)
+  method mirar-meta () meta
+class programada extends ahorro
+  field meta
+  method initialize (s, t, g)
+    begin super initialize(s, t, 12); set meta = g end
+  method falta () -(meta, saldo)</div>
   </div>
 
   <div id="bloques"></div>
 
   <div class="carta" id="carta-cierre" style="display:none">
     <h2>Resueltos</h2>
+    <p>Después de <code>new programada(50, 2, 90)</code>, el objeto es
+    <code>programada</code> con las referencias
+    <code>(a-ref 0)</code> a <code>(a-ref 3)</code>, y el almacén tiene en esas
+    celdas:</p>
     <div class="envoltura-tabla">
       <table>
-        <thead><tr><th>Pregunta sobre <code>new cuadrado(7, 3)</code></th><th>Respuesta</th></tr></thead>
+        <thead><tr><th>Celda</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead>
         <tbody>
-          <tr><td>partes, en la representación simple</td><td>3: una por clase declarada, sin contar <code>object</code></td></tr>
-          <tr><td>celdas de campos</td><td>4 en las dos: una por campo de la cadena</td></tr>
-          <tr><td>dónde viven <code>ancho</code> y <code>alto</code></td><td>en la parte de <code>rect</code>, o en el medio de la lista plana</td></tr>
-          <tr><td>un método de <code>rect</code> que nombre <code>lado</code></td><td>aborta: <code>No binding for lado</code></td></tr>
-          <tr><td>la hija declarada antes del padre</td><td>corre en la simple, aborta en la plana</td></tr>
+          <tr><td>Campo</td><td><code>saldo</code></td><td><code>tasa</code></td><td><code>meses</code></td><td><code>meta</code></td></tr>
+          <tr><td>Valor</td><td>50</td><td>2</td><td>12</td><td>90</td></tr>
+          <tr><td>Clase que lo declara</td><td><code>cuenta</code></td><td><code>ahorro</code></td><td><code>ahorro</code></td><td><code>programada</code></td></tr>
         </tbody>
       </table>
     </div>
-    <div class="nota">El objeto plano paga una pasada de elaboración antes de evaluar, y por eso detecta antes una cadena rota. La lista de partes no mira la cadena hasta que alguien crea un objeto.</div>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Pregunta sobre <code>new programada(50, 2, 90)</code></th><th>Respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>qué guarda el objeto</td><td>el nombre <code>programada</code> y cuatro referencias</td></tr>
+          <tr><td>orden de los campos</td><td><code>(saldo tasa meses meta)</code>: los heredados primero</td></tr>
+          <tr><td>campos que ve un método de <code>cuenta</code></td><td><code>(saldo)</code></td></tr>
+          <tr><td>un método de <code>ahorro</code> que nombre <code>meta</code></td><td>aborta: <code>No se encuentra la variable meta</code></td></tr>
+          <tr><td>una hija que vuelve a declarar un campo</td><td>el objeto tiene las dos celdas</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">La clase del objeto dice cuántas celdas hay. La clase que declara el método dice cuáles de ellas tienen nombre en su cuerpo.</div>
 
     <h2 class="ejercicio-abierto">Un ejercicio más</h2>
-    <p>Agregue a la cadena una clase <code>cubo</code> que extienda <code>cuadrado</code> con un campo <code>alto-cubo</code> y un método <code>volumen</code>. Antes de correrla, escriba cuántas partes y cuántas celdas tendrá <code>new cubo(7, 3)</code> y en qué orden quedarán las celdas en cada representación. Después mida el almacén en los dos interpretadores y compare con lo que escribió. Para terminar, declare en <code>cubo</code> un campo <code>color</code> y averigüe qué entrega <code>send c leer-color()</code> y por qué.</p>
+    <p>Agregue a la cadena una clase <code>infantil</code> que extienda <code>programada</code> con un campo <code>edad</code> y un método <code>resumen</code> que entregue la lista de los campos que ve. Antes de correrla, escriba cuántas celdas tendrá el objeto y en qué orden quedarán. Compruébelo evaluando el <code>new</code>, que imprime el objeto con sus referencias. Después declare en <code>infantil</code> un campo <code>saldo</code> y averigüe qué entregan <code>send i leer-saldo()</code> y <code>send i resumen()</code>, y por qué.</p>
   </div>
 
 </div>
