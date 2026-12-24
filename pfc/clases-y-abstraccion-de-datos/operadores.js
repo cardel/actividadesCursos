@@ -41,10 +41,10 @@
     { txt: "  def <(r: Racional): Boolean =", num: LN.menor, bloque: 2 },
     { txt: "    numer * r.denom < denom * r.numer", num: null, bloque: 2 },
     { txt: " ", num: null },
-    { txt: "  def max(r: Racional): Racional =", num: LN.max, bloque: 3 },
+    { txt: "  infix def max(r: Racional): Racional =", num: LN.max, bloque: 3 },
     { txt: "    if (this < r) r else this", num: null, bloque: 3 },
     { txt: " ", num: null },
-    { txt: '  override def toString: String = numer + "/" + denom', num: null },
+    { txt: '  override def toString: String = numer.toString + "/" + denom.toString', num: null },
     { txt: "}", num: null }
   ];
 
@@ -133,8 +133,8 @@
       menor(R1, R2) ? "true" : "false", true));
 
     p.push(paso(LN.max, 5,
-      "max se escribe entre los dos operandos igual que un símbolo: " +
-      "r1 max r2 es r1.max(r2). Lo primero que hace adentro es preguntar this < r.",
+      "max está declarado con infix y se escribe entre los dos operandos igual " +
+      "que un símbolo: r1 max r2 es r1.max(r2). Lo primero que hace adentro es preguntar this < r.",
       null, false));
     p.push(paso(LN.menor, 5,
       "La comparación de adentro: 1 * 3 = 3 contra 2 * 2 = 4, verdadero, " +

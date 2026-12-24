@@ -1,7 +1,7 @@
 /* traducir: derivar la cadena de funciones de alto orden a partir de la
    expresion for, una reescritura por vez. Las cuatro expresiones salen de la
    seccion de expresiones for y todo lo que se afirma salio de correrlas con
-   Scala 2.13.11: el Vector(2, 4, 6) de la primera y su comparacion con la
+   Scala 3.9.0: el Vector(2, 4, 6) de la primera y su comparacion con la
    cadena (true); el Vector(4, 16) que devuelven el for, la cadena con
    withFilter y la cadena con filter; las siete parejas primas y la cadena con
    flatMap, withFilter y map que devuelve el mismo vector; los trozos internos

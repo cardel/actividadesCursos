@@ -58,7 +58,7 @@
   recorren ese tramo sobre los enteros y sobre una sucesión definida en
   términos de sí misma, incluido el mensaje con que el compilador rechaza esa
   definición según dónde esté escrita. Cada salida y el mensaje salieron de
-  correr el código con la versión de Scala del curso.</p>
+  correr el código.</p>
 
   <div class="carta">
     <h2>1. Los enteros desde 0</h2>
@@ -127,8 +127,8 @@
     <code>#::</code> y no dependen de nada.</p>
     <p>Donde se escribe esa definición decide si compila. Dentro de un método
     el compilador rechaza el nombre usado en su propia definición:
-    <code>forward reference to value fibs defined on line N extends over
-    definition of value fibs</code>. Como miembro de un objeto o de una clase
+    <code>forward reference to fibs extends over the definition of fibs
+    (on line N)</code>. Como miembro de un objeto o de una clase
     la misma definición compila, y
     <code>fibs.take(10).toList</code> devuelve
     <code>List(0, 1, 1, 2, 3, 5, 8, 13, 21, 34)</code>. El mensaje habla del

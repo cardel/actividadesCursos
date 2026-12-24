@@ -1,7 +1,7 @@
 /* rangos: las nueve lineas que imprime 03_range_array_string.scala, mas lo que
    un Range muestra cuando se imprime sin pedirle los elementos. Todo valor que
-   la pagina da por correcto salio de correr el codigo con Scala 2.13.11, la
-   version del proyecto del curso, incluidos los tres que sorprenden: el texto
+   la pagina da por correcto salio de correr el codigo con Scala 3.9.0,
+   incluidos los tres que sorprenden: el texto
    Range 1 to 5, la palabra inexact de (6 to 1 by -2) y la lista vacia de
    (5 to 1).toList. */
 (function () {

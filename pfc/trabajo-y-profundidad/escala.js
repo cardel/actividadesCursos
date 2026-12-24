@@ -189,7 +189,7 @@
 
   var CODIGO_SEGMENT = [
     "def segmentRecPar(a: Array[Int], p: Double, s: Int, t: Int): Double =",
-    "  if (t - s < limite) sumSegment(a, p, s, t)",
+    "  if (t - s <= limite) sumSegment(a, p, s, t)",
     "  else {",
     "    val m = s + (t - s) / 2",
     "    val (sum1, sum2) = parallel(segmentRecPar(a, p, s, m),",

@@ -1,7 +1,7 @@
 /* forExpr: la seccion de expresiones For. Las cuatro expresiones salen de
    06_for_expressions.scala y las cadenas de funciones de alto orden son las
    que ese mismo archivo y el frame de equivalencia escriben al lado. Cada
-   valor correcto salio de correr el archivo con Scala 2.13.11, incluido el
+   valor correcto salio de correr el archivo con Scala 3.9.0, incluido el
    hecho de que la version con for y la version con flatMap de las parejas
    primas devuelven el mismo vector. La cadena E no le corresponde a ninguna
    expresion: usa map donde hacen falta dos generadores, y deja el resultado

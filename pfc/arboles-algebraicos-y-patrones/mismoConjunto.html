@@ -87,8 +87,8 @@
   <div class="carta bloqueado" id="carta-tres">
     <h2>3. <code>listaEnteros</code> se escribe por fuera de la clase y se prueba comparando con la lista esperada. ¿Qué le da la columna de la derecha que no le da la de la izquierda?</h2>
     <div class="opciones">
-      <button data-razon="ok">Construir conjuntos de prueba sin <code>new</code>, un <code>==</code> que responde por el contenido del árbol y un <code>toString</code> que muestra ese contenido cuando la comparación falla.</button>
-      <button data-razon="metodos" data-msg="insertar y pertenece están escritos a mano en las dos columnas, con el mismo cuerpo. case class escribe toString, equals, hashCode y el constructor sin new; las operaciones del conjunto siguen siendo trabajo del programador.">Que <code>case class</code> le agrega <code>insertar</code> y <code>pertenece</code> a cada forma del conjunto, y la función externa las llama.</button>
+      <button data-razon="ok">Un <code>==</code> que responde por el contenido del árbol y un <code>toString</code> que muestra ese contenido cuando la comparación falla.</button>
+      <button data-razon="metodos" data-msg="insertar y pertenece están escritos a mano en las dos columnas, con el mismo cuerpo. case class escribe toString, equals y hashCode; las operaciones del conjunto siguen siendo trabajo del programador.">Que <code>case class</code> le agrega <code>insertar</code> y <code>pertenece</code> a cada forma del conjunto, y la función externa las llama.</button>
       <button data-razon="sealed" data-msg="sealed cierra la jerarquía y de ahí sale el aviso de exhaustividad del compilador. Recorrer un conjunto desde fuera no lo impide una jerarquía abierta: lo que estorba es que el resultado no se pueda comparar ni leer.">Que <code>sealed</code> mantiene las dos formas en el mismo archivo, y sin eso una función escrita por fuera no podría recorrer el conjunto.</button>
       <button data-razon="nocompila" data-msg="Compila. La columna de la izquierda responde false al comparar dos árboles con el mismo contenido, y ese false es el problema: la prueba falla aunque la función haya construido lo correcto.">Que en la columna de la izquierda los conjuntos no se pueden comparar y <code>c == otroIgual</code> no llega a compilar.</button>
     </div>
@@ -104,18 +104,18 @@
     nadie escribió.</p>
     <p>Con <code>class</code>, el <code>toString</code> que responde es el
     heredado: imprime el nombre de la clase con los objetos que la encierran y
-    un número en hexadecimal que cambia de una corrida a la siguiente. Y
+    un número en hexadecimal que cambia de un programa a otro. Y
     <code>==</code> compara direcciones, así que dos árboles con los mismos
     siete nodos responden <code>false</code>. Para arreglarlo hay que escribir
     <code>toString</code>, <code>equals</code> y <code>hashCode</code> a mano,
     y mantenerlos al día cada vez que la clase cambie de campos.</p>
-    <p>Con <code>case class</code> esos tres llegan generados y
-    <code>NoVacio(5, Vacio(), Vacio())</code> se construye sin
-    <code>new</code>. Eso es lo que vuelve cómodo escribir el resto de las
+    <p>Con <code>case class</code> esos tres llegan generados:
+    <code>NoVacio(5, Vacio(), Vacio())</code> se compara y se imprime por su
+    contenido. Eso es lo que vuelve cómodo escribir el resto de las
     operaciones por fuera de la clase: una función como
     <code>listaEnteros</code> construye sus propios conjuntos de prueba,
     compara el resultado con <code>==</code> y, cuando algo no cuadra, lee en
-    la salida qué árbol tenía entre manos. La cuarta ventaja, la que viene a
+    la salida qué árbol tenía entre manos. Otra ventaja, la que viene a
     continuación, es que <code>case class</code> habilita descomponer el
     conjunto con <code>match</code>.</p>
   </div>

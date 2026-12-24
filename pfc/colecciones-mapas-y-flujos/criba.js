@@ -1,5 +1,5 @@
 /* criba: la criba de Eratostenes sobre un flujo que no termina.
-   Todo lo que se afirma salio de correr el codigo con Scala 2.13.11:
+   Todo lo que se afirma salio de correr el codigo con Scala 3.9.0:
    criba(enterosDesde(2)) con primos.take(10).toList igual a
    List(2, 3, 5, 7, 11, 13, 17, 19, 23, 29) y primos(20) igual a 73.
    La traza es la del mismo flujo, paso por paso, con la cabeza que devuelve
@@ -40,12 +40,12 @@
     {
       expr: "criba(s): ¿qué sale de una llamada?",
       pregunta: "¿Qué dos piezas devuelve cada llamada a criba?",
-      cierre: "Una cabeza ya calculada, s.head, y una cola sin evaluar: la llamada a criba sobre s.tail con un filtro más encima. El filtro no recorre nada al escribirse.",
+      cierre: "La cabeza, s.head, y la cola, que es la llamada a criba sobre s.tail con un filtro más encima. #:: no evalúa ninguna de las dos, y por eso primos se imprime LazyList(<not computed>) recién definido. El filtro no recorre nada al escribirse.",
       opciones: [
-        { txt: "el flujo ya filtrado de principio a fin, con la cabeza al frente de los elementos que pasaron el filtro", fallo: "Filtrar un flujo no lo recorre: el filtro queda encima de la cola y se aplica cuando alguien pide un elemento. De la llamada sale un valor concreto, s.head, y una cola que nadie ha calculado.", larga: true },
-        { txt: "dos colas, la filtrada y la original", fallo: "La original no se devuelve aparte: la cola que sale es s.tail con el filtro encima. Lo que la acompaña es la cabeza, que sí es un valor concreto.", larga: true }
+        { txt: "el flujo ya filtrado de principio a fin, con la cabeza al frente de los elementos que pasaron el filtro", fallo: "Filtrar un flujo no lo recorre: el filtro queda encima de la cola y se aplica cuando alguien pide un elemento. De la llamada salen s.head y una cola, y nadie ha calculado todavía ninguna de las dos.", larga: true },
+        { txt: "dos colas, la filtrada y la original", fallo: "La original no se devuelve aparte: la cola que sale es s.tail con el filtro encima. Lo que la acompaña es la cabeza, s.head.", larga: true }
       ,
-        { txt: "una cabeza calculada y una cola sin evaluar, que es la llamada siguiente sobre el flujo filtrado", correcta: true, larga: true }]
+        { txt: "una cabeza y una cola sin evaluar, y la cola es la llamada siguiente sobre el flujo filtrado", correcta: true, larga: true }]
     }
   ];
 

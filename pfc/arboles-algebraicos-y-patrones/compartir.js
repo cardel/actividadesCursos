@@ -54,7 +54,7 @@
         eventos.push({
           donde: "NoVacio", elem: nodo.elem,
           texto: "en el nodo " + nodo.elem + ", " + x + " < " + nodo.elem +
-            ": construye new NoVacio(" + nodo.elem + ", izq insertar " + x + ", der) y deja der como estaba"
+            ": construye new NoVacio(" + nodo.elem + ", izq.insertar(" + x + "), der) y deja der como estaba"
         });
         return noVacio(nodo.elem, i, nodo.der);
       }
@@ -63,7 +63,7 @@
         eventos.push({
           donde: "NoVacio", elem: nodo.elem,
           texto: "en el nodo " + nodo.elem + ", " + x + " > " + nodo.elem +
-            ": construye new NoVacio(" + nodo.elem + ", izq, der insertar " + x + ") y deja izq como estaba"
+            ": construye new NoVacio(" + nodo.elem + ", izq, der.insertar(" + x + ")) y deja izq como estaba"
         });
         return noVacio(nodo.elem, nodo.izq, d);
       }
@@ -154,8 +154,8 @@
           "mismos objetos que ya tenía c." },
       { valor: 0, clave: "ninguno",
         razon: "Si no se compartiera nada, cada inserción costaría copiar el árbol entero. " +
-          "El subárbol que no cambia se pasa por donde está: new NoVacio(elem, izq insertar " +
-          "x, der) entrega der sin tocarlo." },
+          "El subárbol que no cambia se pasa por donde está: new NoVacio(elem, " +
+          "izq.insertar(x), der) entrega der sin tocarlo." },
       { valor: SIETE.nodosOriginal, clave: "todosOriginal",
         razon: "Los siete nodos de c siguen existiendo, pero tres de ellos quedaron fuera del " +
           "resultado: el camino 10 → 8 → 6 se rehízo. Lo que se pregunta es cuántos nodos del " +
@@ -348,7 +348,7 @@
       traza.appendChild(li);
     });
     document.getElementById("listas").textContent =
-      "val d = c insertar 7   ·   d en orden: " + SIETE.listaResultado.join(", ") +
+      "val d = c.insertar(7)   ·   d en orden: " + SIETE.listaResultado.join(", ") +
       "   ·   c en orden: " + SIETE.listaOriginal.join(", ");
     document.getElementById("carta-nueve").classList.remove("bloqueado");
   }

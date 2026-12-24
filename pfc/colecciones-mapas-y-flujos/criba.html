@@ -58,7 +58,7 @@
   tope, porque la cola de cada paso queda descrita y sin calcular. Las ocho
   preguntas van de lo que devuelve cada llamada a la traza de los cuatro
   primeros pasos, con la cola que deja cada filtro, y los dos resultados del
-  final salieron de correr el código con la versión de Scala del curso.</p>
+  final salieron de correr el código.</p>
 
   <div class="carta">
     <h2>1. Qué devuelve cada llamada</h2>
@@ -89,9 +89,10 @@
   <div class="carta bloqueado" id="carta-cierre">
     <h2>4. Por qué el proceso termina</h2>
     <div class="peldano"><span class="etiqueta">1</span><span class="cuerpo">Cada
-    llamada a <code>criba</code> devuelve dos cosas de naturaleza distinta:
-    <code>s.head</code>, que es un número concreto, y una cola que es la
-    llamada siguiente sin evaluar.</span></div>
+    llamada a <code>criba</code> devuelve dos piezas sin evaluar: la cabeza,
+    <code>s.head</code>, y una cola, que es la llamada siguiente. Recién
+    definido, <code>primos</code> se imprime
+    <code>LazyList(&lt;not computed&gt;)</code>.</span></div>
     <div class="peldano"><span class="etiqueta">2</span><span class="cuerpo">El
     filtro no recorre nada al escribirse. <code>s.tail.filter(...)</code>
     deja la condición encima de la cola y la aplica cuando alguien pide un
@@ -108,10 +109,10 @@
     <p>Que la recursión no tenga caso base y el flujo de partida no se agote
     son dos razones para esperar un cálculo sin fin, y ninguna lo produce. La
     pieza que lo explica es el <code>#::</code> de
-    <code>s.head #:: criba(...)</code>: su lado izquierdo se evalúa, su lado
-    derecho no. Cada paso entrega entonces un número y una descripción de lo
-    que vendría después, y la cadena de llamadas se detiene ahí hasta que
-    alguien pida el elemento siguiente.</p>
+    <code>s.head #:: criba(...)</code>: no evalúa ninguno de sus dos
+    lados al escribirse. Cada paso entrega entonces la descripción de un número
+    y la de lo que vendría después, y la cadena de llamadas se detiene ahí hasta
+    que alguien pida un elemento.</p>
     <p>De ahí sale la forma de contar el trabajo. Pedir el elemento del índice
     20 obliga a abrir veintiún pasos de la criba, y cada paso solo mira los
     números que los pasos anteriores le dejaron pasar. Lo que no se pide no se

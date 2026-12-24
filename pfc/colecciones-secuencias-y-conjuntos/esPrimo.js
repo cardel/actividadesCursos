@@ -5,7 +5,7 @@
 
    La simulacion recorre los divisores en el mismo orden que el Range y se
    detiene donde se detienen exists y forall. Los seis valores de n son los
-   del main (0 a 12), donde la corrida con Scala 2.13.11 da
+   del main (0 a 12), donde la corrida con Scala 3.9.0 da
    (0 to 12).filter(esPrimo) = Vector(2, 3, 5, 7, 11) y las dos columnas
    coinciden en los trece numeros. Los divisores de 9 en el rango salen de
    (2 until 9).filter(d => 9 % d == 0) = Vector(3), y que 7 no tenga ninguno,

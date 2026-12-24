@@ -2,7 +2,7 @@
    Prod(Suma(Numero(1), Numero(2)), Numero(3)) y
    Suma(Numero(1), Prod(Numero(2), Numero(3))) dan los dos "1 + 2 * 3" y valen
    9 y 7. Las tres funciones son las de 10_expresiones.scala. Medido con
-   scala-cli -S 2.13: mostrar da "1 + 2 * 3" en ambos; eval da 9 y 7;
+   scala-cli -S 3.9.0: mostrar da "1 + 2 * 3" en ambos; eval da 9 y 7;
    mostrarConParentesis da "(1 + 2) * 3" y "(1 + 2 * 3)"; la igualdad de las
    case class entre los dos arboles da false; y con divisiones
    mostrarConParentesis(Div(Div(8,4),2)) y mostrarConParentesis(Div(8,Div(4,2)))

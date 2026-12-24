@@ -4,16 +4,16 @@
    12_errores_anonimas.scala y de correr los literales con scala-cli. */
 (function () {
   var CASOS = [
-    { rotulo: "promedioMal(4, 8)", def: "val promedioMal = (x, y) => x + y / 2", valor: 8,
+    { rotulo: "promedioMal(4, 8)", def: "val promedioMal: (Int, Int) => Int = (x, y) => x + y / 2", valor: 8,
       pasos: ["4 + 8 / 2", "4 + 4", "8"],
       reglas: ["Se sustituyen x = 4, y = 8 en el cuerpo tal como está escrito.", "La división va primero: 8 / 2 = 4. El + no la agrupa.", "4 + 4 = 8. No es el promedio."] },
-    { rotulo: "promedio(4, 8)", def: "val promedio = (x, y) => (x + y) / 2", valor: 6,
+    { rotulo: "promedio(4, 8)", def: "val promedio: (Int, Int) => Int = (x, y) => (x + y) / 2", valor: 6,
       pasos: ["(4 + 8) / 2", "12 / 2", "6"],
       reglas: ["Se sustituyen x = 4, y = 8.", "El paréntesis obliga a sumar primero: 12.", "12 / 2 = 6."] },
-    { rotulo: "promedioMal(7, 9)", def: "val promedioMal = (x, y) => x + y / 2", valor: 11,
+    { rotulo: "promedioMal(7, 9)", def: "val promedioMal: (Int, Int) => Int = (x, y) => x + y / 2", valor: 11,
       pasos: ["7 + 9 / 2", "7 + 4", "11"],
       reglas: ["Se sustituyen x = 7, y = 9.", "9 / 2 entre enteros es 4: la división descarta el resto.", "7 + 4 = 11."] },
-    { rotulo: "promedio(7, 9)", def: "val promedio = (x, y) => (x + y) / 2", valor: 8,
+    { rotulo: "promedio(7, 9)", def: "val promedio: (Int, Int) => Int = (x, y) => (x + y) / 2", valor: 8,
       pasos: ["(7 + 9) / 2", "16 / 2", "8"],
       reglas: ["Se sustituyen x = 7, y = 9.", "Primero la suma: 16.", "16 / 2 = 8."] },
     { rotulo: "f1(3)", def: "val f1 = (x: Int) => x * 2 + 1", valor: 7,

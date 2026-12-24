@@ -1,7 +1,7 @@
 /* evaluar: la reducción de eval sobre Suma(Prod(Numero(2), Numero(3)),
    Resta(Numero(10), Numero(4))). El estudiante elige en cada paso cuál de tres
    expresiones sigue. El código y los cinco casos del match salen de
-   10_expresiones.scala. Medido con scala-cli -S 2.13: eval de la expresión
+   10_expresiones.scala. Medido con scala-cli -S 3.9.0: eval de la expresión
    completa da 12, eval(Prod(Numero(2), Numero(3))) da 6 y
    eval(Resta(Numero(10), Numero(4))) da 6. */
 (function () {

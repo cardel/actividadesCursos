@@ -1,6 +1,6 @@
 /* mapas: el tipo Map como asociacion de llaves a valores y como funcion que se
    aplica a una llave. Las siete lineas de la tabla y los dos casos de la llave
-   ausente salieron de correr el codigo con Scala 2.13.11: Map(USA ->
+   ausente salieron de correr el codigo con Scala 3.9.0: Map(USA ->
    Washington, COLOMBIA -> Bogota), Bogota, Some(Bogota), None, Desconocida,
    Map(USA -> Washington, COLOMBIA -> Bogota, PERU -> Lima), 2, la excepcion
    java.util.NoSuchElementException: key not found: US y el HashMap(e -> 5, a ->

@@ -5,7 +5,7 @@
    generados. El codigo sale de 06_conjent_clases.scala y
    08_conjent_sealed_case.scala del deck de la sesion. */
 (function () {
-  var HASH = "67117f44";
+  var HASH = "18ef96";
 
   /* El arbol, una sola vez: las dos versiones guardan lo mismo. */
   function vacio() { return { forma: "Vacio" }; }
@@ -126,7 +126,7 @@
     },
     caso: {
       imprime: {
-        "ConjentClases$NoVacio@67117f44":
+        "ConjentClases$NoVacio@18ef96":
           "Ese es el toString heredado, el de la otra columna. case class genera uno que recorre " +
           "los campos: escribe el nombre de la forma y, entre paréntesis, el elemento y los dos " +
           "subárboles."
@@ -356,7 +356,7 @@
     if (aciertos === total) {
       var salida = document.getElementById("salida-real");
       salida.textContent =
-        "$ scala-cli run -S 2.13 sonda.scala\n" +
+        "$ scala-cli run -S 3.9.0 sonda.scala\n" +
         salidaCompleta("clase") + "\n---\n" + salidaCompleta("caso");
       salida.style.display = "block";
       document.getElementById("carta-tres").classList.remove("bloqueado");
@@ -379,7 +379,7 @@
       if (b.getAttribute("data-razon") === "ok") {
         v.className = "veredicto bien";
         v.textContent = "Eso es. Las operaciones del conjunto son idénticas; lo que case class " +
-          "aporta es el constructor sin new, un == que responde por el contenido y un toString " +
+          "aporta es un == que responde por el contenido y un toString " +
           "que lo muestra. Con eso una función escrita por fuera se puede construir sus casos y " +
           "revisar su resultado.";
         document.getElementById("carta-cierre").classList.remove("bloqueado");

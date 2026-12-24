@@ -41,7 +41,7 @@
 
   <div class="carta">
     <h2>1. La clase y el objeto</h2>
-    <div class="codigo"><div class="linea"><span class="num"></span><span class="txt">class Racional(x: Int, y: Int) {</span></div><div class="linea"><span class="num"></span><span class="txt">  def numer = x</span></div><div class="linea"><span class="num"></span><span class="txt">  def denom = y</span></div><div class="linea"><span class="num"></span><span class="txt">}</span></div><div class="linea"><span class="num"></span><span class="txt"> </span></div><div class="linea"><span class="num"></span><span class="txt">scala&gt; val x = new Racional(1, 2)</span></div><div class="linea"><span class="num"></span><span class="txt">val x: Racional = Racional@2faf6e4a</span></div></div>
+    <div class="codigo"><div class="linea"><span class="num"></span><span class="txt">class Racional(x: Int, y: Int) {</span></div><div class="linea"><span class="num"></span><span class="txt">  def numer = x</span></div><div class="linea"><span class="num"></span><span class="txt">  def denom = y</span></div><div class="linea"><span class="num"></span><span class="txt">}</span></div><div class="linea"><span class="num"></span><span class="txt"> </span></div><div class="linea"><span class="num"></span><span class="txt">scala&gt; val x = new Racional(1, 2)</span></div><div class="linea"><span class="num"></span><span class="txt">val x: Racional = Racional@5f45d7db</span></div></div>
     <p class="nota">La cabecera recibe el 1 y el 2 con los nombres
     <code>x</code> y <code>y</code>. El cuerpo declara dos
     <code>def</code>: <code>numer</code> y <code>denom</code>. El
@@ -58,8 +58,8 @@
   <div class="carta bloqueado" id="carta-tres">
     <h2>3. Dentro de la clase <code>x</code> vale 1. ¿Por qué entonces <code>x.x</code> falla y <code>x.numer</code> responde 1?</h2>
     <div class="opciones">
-      <button data-razon="ok">Porque numer está declarado con def en el cuerpo y es miembro, mientras que x solo nombra el parámetro del constructor, que no lo es.</button>
-      <button data-razon="privado" data-msg="No hay ningún private escrito. La diferencia no está entre dos miembros con permisos distintos: x nunca llegó a ser miembro, es el nombre con que la cabecera recibe el 1.">Porque x es privado y numer es público.</button>
+      <button data-razon="ok">Porque numer está declarado con def en el cuerpo y es un miembro público, mientras que x solo nombra el parámetro del constructor, cerrado a la clase.</button>
+      <button data-razon="anidado" data-msg="El x de la derecha del punto es el parámetro de la cabecera, un Int que vale 1, y no otro Racional. La clase usa ese valor en numer; lo que el compilador rechaza es leerlo desde afuera.">Porque x.x pide un Racional dentro de otro, y la clase solo guarda enteros.</button>
       <button data-razon="choque" data-msg="No chocan: el x del REPL nombra el objeto y el x de la cabecera nombra el parámetro, y son dos ámbitos separados. x.x falla por lo que no existe a la derecha del punto.">Porque el nombre x ya está ocupado por el val x del REPL y los dos chocan.</button>
       <button data-razon="orden" data-msg="El orden no cambia nada: numer se puede declarar antes o después y sigue respondiendo. Lo que decide es qué quedó declarado en el cuerpo con def.">Porque numer está escrito antes que y, y el REPL resuelve los nombres en orden.</button>
     </div>
@@ -75,7 +75,7 @@
     los alcanza desde afuera. Lo que el cliente selecciona con el punto es la
     lista de <code>def</code> del cuerpo, y por eso el numerador se pide como
     <code>x.numer</code> aunque adentro se llame <code>x</code>.</p>
-    <p>La respuesta <code>Racional@2faf6e4a</code> es la del
+    <p>La respuesta <code>Racional@5f45d7db</code> es la del
     <code>toString</code> heredado, que imprime el nombre de la clase y una
     dirección. Para que el REPL escriba <code>1/2</code> hay que escribirle a
     <code>Racional</code> su propio <code>toString</code>.</p>

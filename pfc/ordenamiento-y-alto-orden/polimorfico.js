@@ -52,7 +52,7 @@
   }
 
   /* Un String se escribe entre comillas en el codigo fuente y sin ellas en lo
-     que imprime el interprete, igual que en el frame de uso del deck. */
+     que imprime println, igual que en el frame de uso del deck. */
   function textoFuente(xs) {
     var piezas = xs.map(function (x) {
       return typeof x === "string" ? "\"" + x + "\"" : String(x);

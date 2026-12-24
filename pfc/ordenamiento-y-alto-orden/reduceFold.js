@@ -64,27 +64,25 @@
   }
 
   var CODIGO = [
-    "abstract class List[T] {",
-    "  def foldLeft[U](z: U)(op: (U, T) => U): U = this match {",
-    "    case Nil     => z",
-    "    case x :: xs => (xs foldLeft op(z, x))(op)",
-    "  }",
+    "def plegarIzq[T, U](lst: List[T])(z: U)(op: (U, T) => U): U = lst match {",
+    "  case Nil     => z",
+    "  case x :: xs => plegarIzq(xs)(op(z, x))(op)",
+    "}",
     "",
-    "  def reduceLeft(op: (T, T) => T): T = this match {",
-    "    case Nil     => throw new Error(\"Nil.reduceLeft\")",
-    "    case x :: xs => (xs foldLeft x)(op)",
-    "  }",
+    "def reducirIzq[T](lst: List[T])(op: (T, T) => T): T = lst match {",
+    "  case Nil     => throw new Exception(\"Lista vacía\")",
+    "  case x :: xs => plegarIzq(xs)(x)(op)",
+    "}",
     "",
-    "  def foldRight[U](z: U)(op: (T, U) => U): U = this match {",
-    "    case Nil     => z",
-    "    case x :: xs => op(x, (xs foldRight z)(op))",
-    "  }",
+    "def plegarDer[T, U](lst: List[T])(z: U)(op: (T, U) => U): U = lst match {",
+    "  case Nil     => z",
+    "  case x :: xs => op(x, plegarDer(xs)(z)(op))",
+    "}",
     "",
-    "  def reduceRight(op: (T, T) => T): T = this match {",
-    "    case Nil      => throw new Error(\"Nil.reduceRight\")",
-    "    case x :: Nil => x",
-    "    case x :: xs  => op(x, xs.reduceRight(op))",
-    "  }",
+    "def reducirDer[T](lst: List[T])(op: (T, T) => T): T = lst match {",
+    "  case Nil      => throw new Exception(\"Lista vacía\")",
+    "  case x :: Nil => x",
+    "  case x :: xs  => op(x, reducirDer(xs)(op))",
     "}"
   ];
 
@@ -112,7 +110,7 @@
           "reduceLeft es el que combina los elementos, y aquí es la suma.",
         primero: "1 es el acumulador con que arranca reduceLeft, el primer " +
           "elemento de la lista. Falta combinarlo con los otros tres: la " +
-          "implementación sigue con (xs foldLeft x)(op).",
+          "definición sigue con plegarIzq(xs)(x)(op).",
         largo: "4 es cuántos elementos tiene la lista. reduceLeft no cuenta, " +
           "combina: devuelve un valor del mismo tipo que los elementos."
       }
@@ -174,8 +172,8 @@
         { clave: "vacia", valor: function () { return "List()"; } }
       ],
       exito: "Eso es. reduceLeft necesita al menos un elemento, porque el primero " +
-        "es el acumulador con que arranca: la implementación del deck responde a " +
-        "la lista vacía con throw new Error(\"Nil.reduceLeft\").",
+        "es el acumulador con que arranca: reducirIzq tampoco tiene un valor " +
+        "que devolver para la lista vacía, y también lanza una excepción.",
       fallo: {
         cero: "0 es lo que devuelve (List[Int]() foldLeft 0)(_ + _). Ahí el cero " +
           "lo pone quien llama, como valor inicial; reduceLeft no recibe ninguno.",

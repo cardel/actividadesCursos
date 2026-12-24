@@ -2,7 +2,7 @@
    lineas de 01_repaso_basico.scala, que reactivan map, filter y length sobre
    List, y sigue con la eleccion de coleccion y con la misma operacion aplicada
    sobre otras colecciones. Los valores correctos salieron de correr el codigo
-   con Scala 2.13.11, la version del proyecto del curso. Los distractores son
+   con Scala 3.9.0. Los distractores son
    las confusiones que de verdad ocurren: cambiar map por filter, pedirle a un
    conjunto una posicion y suponer que una operacion devuelve siempre una
    lista. */

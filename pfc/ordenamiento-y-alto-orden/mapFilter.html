@@ -65,7 +65,9 @@
     <p id="rotulo-fase"></p>
     <div class="arreglo" id="fila-entrada"></div>
     <div class="salida-viva" id="fila-salida">List()</div>
-    <p class="nota">La ejecución corre primero la pasada de <code>map</code> y
+    <p class="nota"><code>mapear</code> y <code>filtrar</code> hacen lo mismo que
+    <code>map</code> y <code>filter</code>, escritas como funciones aparte.
+    La ejecución corre primero la pasada de <code>map</code> y
     después la de <code>filter</code> sobre la misma lista. Los contadores de la
     derecha dicen cuántas veces se evaluó cada línea; en la pasada de
     <code>filter</code> los elementos quedan marcados en verde si pasaron y en
@@ -85,13 +87,13 @@
   <div class="carta bloqueado" id="carta-cierre">
     <h2>3. Lo que se lleva de aquí</h2>
     <p style="margin-top:0">Los dos cuerpos se diferencian en una sola
-    decisión. El caso <code>x :: xs</code> de <code>map</code> construye
-    siempre <code>f(x) :: xs.map(f)</code>: pone un elemento por cada elemento
+    decisión. El caso <code>x :: xs</code> de <code>mapear</code> construye
+    siempre <code>f(x) :: mapear(xs)(f)</code>: pone un elemento por cada elemento
     que recibe, y el contador de esa línea termina igual a la longitud de la
-    entrada. El de <code>filter</code> tiene dos ramas, y solo la primera pone
+    entrada. El de <code>filtrar</code> tiene dos ramas, y solo la primera pone
     algo al frente: cuando <code>p(x)</code> responde <code>false</code>, el
-    cuerpo devuelve <code>xs.filter(p)</code> y la <code>x</code> no vuelve a
-    aparecer. Los contadores de las líneas 9 y 10 reparten los elementos de la
+    cuerpo devuelve <code>filtrar(xs)(p)</code> y la <code>x</code> no vuelve a
+    aparecer. Los contadores de las líneas 11 y 12 reparten los elementos de la
     entrada entre los que pasaron y los que no, y su suma es la longitud de la
     lista original.</p>
     <div class="envoltura-tabla">

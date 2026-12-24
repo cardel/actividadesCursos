@@ -4,7 +4,7 @@
    Scala: las tres que recorren la lista completa preguntan por los seis
    elementos y las tres que se detienen en el primer fallo preguntan tres veces.
    Los resultados y el numero de evaluaciones salieron de correr las llamadas
-   con Scala 2.13.11, estas ultimas con un predicado que anuncia cada elemento
+   con Scala 3.9.0, estas ultimas con un predicado que anuncia cada elemento
    que recibe. */
 (function () {
 
@@ -66,7 +66,7 @@
         { txt: "List(2, 4, 8)", correcta: true },
         { txt: "List(7, 3, 1)", fallo: "Esos son los que no cumplen, que es lo que devuelve filterNot." }],
       pistaAlta: "Son menos: el predicado no se evalua dos veces sobre el mismo elemento.",
-      pistaBaja: "Son mas: filter recorre la lista entera, incluso despues de un elemento que no cumple."
+      pistaBaja: "Son más: filter recorre la lista entera, incluso después de un elemento que no cumple."
     },
     {
       nombre: "filterNot",
@@ -78,7 +78,7 @@
       ,
         { txt: "List(7, 3, 1)", correcta: true }],
       pistaAlta: "Son menos: hay seis elementos y cada uno se pregunta una vez.",
-      pistaBaja: "Son mas: negar el predicado no acorta el recorrido."
+      pistaBaja: "Son más: negar el predicado no acorta el recorrido."
     },
     {
       nombre: "takeWhile",
@@ -86,11 +86,11 @@
       cierre: "Toma el prefijo que cumple y se detiene en el primero que no.",
       opciones: [
         { txt: "List(2, 4)", correcta: true },
-        { txt: "List(2, 4, 8)", fallo: "Eso es filter. takeWhile no vuelve a mirar despues del 7: el 8 queda afuera aunque sea par." },
+        { txt: "List(2, 4, 8)", fallo: "Eso es filter. takeWhile no vuelve a mirar después del 7: el 8 queda afuera aunque sea par." },
         { txt: "List(2, 4, 7)", fallo: "El 7 es el que detiene el recorrido, y no entra en el resultado: se toma mientras cumplan." }
       ],
       pistaAlta: "Son menos: el predicado deja de preguntarse en cuanto uno falla.",
-      pistaBaja: "Son mas: al 7 tambien se le pregunto, y por eso se supo que habia que parar."
+      pistaBaja: "Son más: al 7 también se le preguntó, y por eso se supo que había que parar."
     },
     {
       nombre: "dropWhile",
@@ -102,7 +102,7 @@
         { txt: "List(7, 3, 8, 1)", correcta: true },
         { txt: "List(3, 8, 1)", fallo: "El 7 se queda: descarta mientras cumplan, y el 7 no cumple. Ahi termina el descarte." }],
       pistaAlta: "Son menos: solo se pregunta por el prefijo y por el elemento que lo corta.",
-      pistaBaja: "Son mas: devolver cuatro elementos no quiere decir haberlos mirado."
+      pistaBaja: "Son más: devolver cuatro elementos no quiere decir haberlos mirado."
     },
     {
       nombre: "span",
@@ -114,19 +114,19 @@
       ,
         { txt: "(List(2, 4),List(7, 3, 8, 1))", correcta: true }],
       pistaAlta: "Son menos: una sola pasada, no una por cada parte de la tupla.",
-      pistaBaja: "Son mas: hace falta preguntar por el 7 para saber donde cortar."
+      pistaBaja: "Son más: hace falta preguntar por el 7 para saber dónde cortar."
     },
     {
       nombre: "partition",
       llamada: "nums.partition(par)",
-      cierre: "Las dos mitades del predicado, tambien en una sola pasada.",
+      cierre: "Las dos mitades del predicado, también en una sola pasada.",
       opciones: [
         { txt: "(List(2, 4, 8),List(7, 3, 1))", correcta: true },
         { txt: "(List(2, 4),List(7, 3, 8, 1))", fallo: "Esa es la tupla de span, que corta en el primer fallo. partition clasifica los seis elementos." },
         { txt: "(List(2, 4),List(7, 3, 1))", fallo: "Falta el 8 en la primera parte: ningun elemento se pierde, los seis caen en una de las dos." }
       ],
       pistaAlta: "Son menos: cada elemento se pregunta una sola vez, aunque el resultado tenga dos listas.",
-      pistaBaja: "Son mas: para clasificar los seis hay que preguntar por los seis."
+      pistaBaja: "Son más: para clasificar los seis hay que preguntar por los seis."
     }
   ];
 
@@ -216,7 +216,7 @@
       fila.appendChild(d);
     });
     leyenda.className = "leyenda";
-    leyenda.textContent = "verde: se le pregunto y cumple    ·    rojo: se le pregunto y no cumple"
+    leyenda.textContent = "verde: se le preguntó y cumple    ·    rojo: se le preguntó y no cumple"
       + "    ·    punteado: el predicado nunca lo vio";
     salida.className = "salida";
     salida.textContent = item.llamada + "  =  " + p.salida;

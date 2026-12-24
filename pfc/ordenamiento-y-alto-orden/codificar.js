@@ -4,7 +4,7 @@
    resultado ni los distractores estan escritos a mano: los cuatro candidatos de
    cada entrada los calcula este archivo, tres de ellos con funciones parecidas
    que se equivocan de una forma reconocible. Los resultados coinciden con la
-   corrida en Scala 2.13.11. */
+   corrida en Scala 3.9.0. */
 (function () {
 
   var CODIGO = [
@@ -85,7 +85,7 @@
     fundidos: "Ahi se juntaron grupos que no venian seguidos. empaquetar agrupa "
       + "solo lo consecutivo, y entre dos corridas del mismo elemento hay otro en medio.",
     volteados: "Las dos componentes estan al reves. El par es "
-      + "(grupo.head, grupo.length): primero el elemento y despues la cantidad.",
+      + "(grupo.head, grupo.length): primero el elemento y después la cantidad.",
     porElemento: "Ese es un par por cada elemento de la entrada, sin agrupar. "
       + "El map recibe la lista de grupos, no la lista original."
   };
@@ -125,8 +125,8 @@
       opciones: ordenadas(xs, i + 1),
       pistaAlta: "Son menos. Cada grupo deja un par, y un elemento repetido "
         + "seguido no deja uno por vez.",
-      pistaBaja: "Son mas. Un elemento que vuelve a aparecer despues de otro "
-        + "abre un grupo nuevo, y ese grupo tambien deja su par.",
+      pistaBaja: "Son más. Un elemento que vuelve a aparecer después de otro "
+        + "abre un grupo nuevo, y ese grupo también deja su par.",
       cierre: "Tantos pares como grupos: " + grupos.length + "."
     };
   });
@@ -136,7 +136,7 @@
       texto: "El resultado tiene tantos pares como grupos devuelve empaquetar.",
       cierta: true,
       razon: "map pone una salida por cada elemento de la lista que recibe, y la "
-        + "que recibe es la de los grupos, asi que la longitud no cambia.",
+        + "que recibe es la de los grupos, así que la longitud no cambia.",
       fallo: "Es cierta: map no agrega ni quita elementos, los reemplaza uno por uno."
     },
     {
@@ -145,13 +145,13 @@
       razon: "Con List(1, 1, 2, 1, 1, 1) hay dos elementos distintos y salen tres "
         + "pares, porque el 1 viene en dos corridas separadas por el 2.",
       fallo: "Es falsa: un mismo elemento puede abrir varios grupos si vuelve a "
-        + "aparecer despues de otro."
+        + "aparecer después de otro."
     },
     {
       texto: "Sumar las cantidades de todos los pares da la longitud de la lista original.",
       cierta: true,
       razon: "Cada elemento cae en exactamente un grupo, y la cantidad de un par es "
-        + "el tamanio de su grupo.",
+        + "el tamaño de su grupo.",
       fallo: "Es cierta: los grupos reparten la entrada sin perder ni repetir elementos."
     }
   ];

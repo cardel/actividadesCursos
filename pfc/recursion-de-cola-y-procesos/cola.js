@@ -10,7 +10,7 @@
     { id: "b", deCola: false,
       codigo: "def factIter(cont: Int, prod: Int, n: Int): Int =\n  if (cont > n) prod\n  else 1 + factIter(cont + 1, cont * prod, n) - 1",
       en6: "720", en100000: "StackOverflowError",
-      porque: "El 1 + ... - 1 no cambia el valor, pero la suma tiene que esperar a que la llamada vuelva. Cada vuelta deja un marco en la pila. Con @tailrec no compila: could not optimize @tailrec annotated method factIter: it contains a recursive call not in tail position." },
+      porque: "El 1 + ... - 1 no cambia el valor, pero la suma tiene que esperar a que la llamada vuelva. Cada vuelta deja un marco en la pila. Con @tailrec no compila: Cannot rewrite recursive call: it is not in tail position." },
     { id: "c", deCola: false,
       codigo: "def factIter(cont: Int, prod: Int, n: Int): Int =\n  if (cont > n) prod\n  else factIter(cont + 1, prod, n) * cont",
       en6: "720", en100000: "StackOverflowError",

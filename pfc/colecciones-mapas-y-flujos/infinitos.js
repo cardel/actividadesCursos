@@ -1,12 +1,12 @@
 /* infinitos: un flujo sin final y lo que se materializa al consultarlo.
-   Todo lo que se afirma salio de correr el codigo con Scala 2.13.11:
+   Todo lo que se afirma salio de correr el codigo con Scala 3.9.0:
    enterosDesde(0) imprime LazyList(<not computed>); enteros(5) devuelve 5;
    despues de esa consulta el mismo val imprime
    LazyList(0, 1, 2, 3, 4, 5, <not computed>); y fibs.take(10).toList
    devuelve List(0, 1, 1, 2, 3, 5, 8, 13, 21, 34).
    El error tambien esta medido: la definicion de fibs copiada dentro de un
-   metodo no compila y el compilador responde "forward reference to value
-   fibs defined on line N extends over definition of value fibs"; como
+   metodo no compila y el compilador responde "forward reference to fibs
+   extends over the definition of fibs (on line N)"; como
    miembro de un objeto o de una clase si compila.
    Los distractores son las confusiones que ocurren de verdad: esperar un
    desborde de pila de una definicion sin caso base, creer que la cabeza ya
@@ -28,7 +28,7 @@
   var NO_CALCULADO = "LazyList(<not computed>)";
   var SEIS = "LazyList(0, 1, 2, 3, 4, 5, <not computed>)";
   var DIEZ_FIBS = "List(0, 1, 1, 2, 3, 5, 8, 13, 21, 34)";
-  var MENSAJE = "forward reference to value fibs defined on line N extends over definition of value fibs";
+  var MENSAJE = "forward reference to fibs extends over the definition of fibs (on line N)";
 
   /* --- Seccion 1: un flujo que no termina ---------------------------- */
 
@@ -91,7 +91,7 @@
     {
       expr: MENSAJE,
       pregunta: "Esa misma definición de fibs, copiada tal cual dentro de un método, no compila: el compilador responde eso. ¿Qué señala el mensaje?",
-      cierre: "Que dentro de un bloque el nombre fibs aparece en su propia definición, y ahí esa referencia no se admite. El mensaje nombra dos veces el valor fibs y la línea en que está definido.",
+      cierre: "Que dentro de un bloque el nombre fibs aparece en su propia definición, y ahí esa referencia no se admite. El mensaje nombra dos veces fibs y la línea en que está definido.",
       opciones: [
         { txt: "que un LazyList no puede definirse en términos de sí mismo, ni dentro de un método ni fuera de él", fallo: "La definición es válida tal como está escrita: como miembro de un objeto o de una clase compila, y fibs.take(10).toList devuelve " + DIEZ_FIBS + ". El mensaje habla de dónde está escrita.", larga: true },
         { txt: "que falta anotar el tipo del valor", fallo: "El tipo está anotado, LazyList[BigInt], y el mensaje no lo menciona: habla de una referencia hacia adelante y de la línea en que fibs queda definido.", larga: true }

@@ -104,10 +104,10 @@
     <h2>4. El mismo acceso en <code>Racional</code></h2>
     <p style="margin-top:0">Con <code>val r = new Racional(1, 2)</code>,
     <code>r.numer</code> responde <code>1</code> y <code>r.x</code> no
-    compila: <i>value x is not a member of Racional</i>. ¿Qué lo explica?</p>
+    compila: <i>value x cannot be accessed as a member of (r : Racional)</i>. ¿Qué lo explica?</p>
     <div class="opciones">
-      <button data-razon="ok">En Racional, x es solo un parámetro del constructor; miembros son los def numer y denom. En Punto el val de la cabecera declara el campo, y por eso p1.x responde.</button>
-      <button data-razon="privado" data-msg="En la cabecera de Racional no hay private; private está en mcd y en el val m. No ser miembro es distinto de ser un miembro privado: el primero no existe para nadie fuera del cuerpo de la clase, el segundo existe y está cerrado.">Porque x está declarado private en Racional.</button>
+      <button data-razon="ok">En Racional, x es solo un parámetro del constructor; miembros públicos son los def numer y denom. En Punto el val de la cabecera declara el campo, y por eso p1.x responde.</button>
+      <button data-razon="parentesis" data-msg="Los def de Racional son numer y denom, y se leen sin paréntesis: r.numer responde 1. r.x() tampoco compila, porque x es un parámetro de la cabecera y no un método.">Porque x es un método de Racional y falta escribir los paréntesis, r.x().</button>
       <button data-razon="simplifica" data-msg="La simplificación la hacen numer y denom al dividir por m, y adentro x sigue valiendo 1. Lo que falla es el acceso desde afuera, no el valor guardado.">Porque Racional guarda la fracción simplificada y x ya no tiene el valor original.</button>
       <button data-razon="tipo" data-msg="El tipo no decide nada: r.numer responde siendo Int, y p1.y responde siendo Double. Lo que decide es si el nombre quedó declarado como miembro.">Porque x es Int en Racional y los accesos con punto piden Double.</button>
     </div>

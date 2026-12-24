@@ -2,7 +2,7 @@
    expresiones for. El molde no cambia, generador, filtro y yield, y de una
    consulta a la siguiente solo cambia la condicion, hasta que aparece una que
    pide dos generadores y produce repetidos. Todo valor que la pagina da por
-   correcto salio de correr el codigo con Scala 2.13.11: los tres titulos que
+   correcto salio de correr el codigo con Scala 3.9.0: los tres titulos que
    contienen Program, los dos de un solo autor, los dos de Odersky, la lista de
    dos elementos List(Odersky, Martin, Odersky, Martin), la de un elemento con
    distinct y el Set(Odersky, Martin) con los generadores sobre libros.toSet.

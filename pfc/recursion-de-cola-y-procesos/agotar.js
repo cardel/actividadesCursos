@@ -44,7 +44,7 @@
       veredictos: {
         tiempo: "Correcto. Por valor hay que reducir bucle antes de entrar, y bucle nunca termina de reducirse. La pila no crece —la llamada a sí mismo no deja nada esperando— así que no revienta: gira para siempre. Hay que matarlo.",
         espacio: "No. Aquí la pila no crece, porque bucle no deja nada esperando alrededor de su llamada. Lo que se acaba es la paciencia: nunca devuelve.",
-        nada: "No. Este nunca llega al final. Corrido con timeout de veinte segundos, muere con código 124 y sin haber impreso nada."
+        nada: "No. Este nunca llega al final. El compilador avisa Infinite recursive call, y el programa, corrido con timeout de veinte segundos, muere con código 124 y sin haber impreso nada."
       },
       salida: "$ timeout 20 scala-cli run ...  →  $? = 124"
     }

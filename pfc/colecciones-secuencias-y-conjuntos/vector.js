@@ -1,8 +1,7 @@
 /* vector: las trece lineas de 02_vector.scala. Primero se predice lo que
    imprime cada una y despues se decide entre opciones sobre los dos agregados
    y sobre las operaciones que ya venian de List. Los valores que la pagina da
-   por correctos salieron de correr ese archivo con Scala 2.13.11, la version
-   del proyecto del curso. */
+   por correctos salieron de correr ese archivo con Scala 3.9.0. */
 (function () {
 
   var CODIGO = [

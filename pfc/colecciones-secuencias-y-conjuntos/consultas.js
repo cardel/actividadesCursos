@@ -1,6 +1,6 @@
 /* consultas: las tres operaciones de la seccion "Operaciones sobre secuencias",
    con los mismos vectores que declara 04_consultas_zip.scala. Cada valor
-   correcto salio de correr ese codigo con Scala 2.13.11; ninguno esta escrito
+   correcto salio de correr ese codigo con Scala 3.9.0; ninguno esta escrito
    de memoria. Los distractores son las dos confusiones que de verdad ocurren:
    responder con los elementos que cumplen, que es lo que devuelve filter, en
    lugar del booleano que devuelven exists y forall, y suponer que zip exige

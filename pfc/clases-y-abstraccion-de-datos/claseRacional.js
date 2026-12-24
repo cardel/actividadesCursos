@@ -1,14 +1,14 @@
 /* claseRacional: cuatro expresiones del REPL sobre class Racional(x: Int, y: Int).
    El estudiante predice la respuesta de cada una antes de verla. El modelo
    guarda aparte los parámetros del constructor y los miembros declarados con
-   def, que es lo que separa x.numer de x.x. El código y el hash 2faf6e4a
-   salen de FuncionesDatos.tex, frames "Definición de una clase en Scala" y
-   "Creación de objetos". */
+   def, que es lo que separa x.numer de x.x. El código y el hash 5f45d7db
+   salen del deck de la sesión; el mensaje de x.x es el que escribe el REPL de
+   Scala 3.9.0. */
 (function () {
-  var HASH = "2faf6e4a";
+  var HASH = "5f45d7db";
 
-  /* Un objeto Racional: los parámetros de la cabecera no son miembros, y los
-     dos def sí lo son. */
+  /* Un objeto Racional: los parámetros de la cabecera quedan cerrados a la
+     clase, y los dos def son miembros públicos. */
   function nuevoRacional(x, y) {
     return {
       clase: "Racional",
@@ -23,6 +23,24 @@
 
   var OBJETO = nuevoRacional(1, 2);
 
+  /* El error al leer desde afuera un parámetro de la cabecera, sobre un objeto
+     que se llama igual que él. El 7 es el número de la entrada en el REPL. */
+  function errorPrivado(objeto, sel, clase) {
+    var expr = objeto + "." + sel;
+    return [
+      "-- [E173] Reference Error: -----------------------------------------------------",
+      "1 |" + expr,
+      "  |" + new Array(expr.length + 1).join("^"),
+      "  |value " + sel + " cannot be accessed as a member of (" + objeto + "² : " + clase +
+        ") from object rs$line$7.",
+      "  |  private value " + sel + " can only be accessed from class " + clase + ".",
+      "  |",
+      "  |where:    " + sel + "  is a value in class " + clase,
+      "  |          " + objeto + "² is a value in the empty package",
+      "1 error found"
+    ].join("\n");
+  }
+
   /* Evalúa una expresión del REPL contra el objeto. Con el punto se selecciona
      solo lo que está en miembros; lo demás no existe para el cliente. */
   function evaluar(expr, obj) {
@@ -35,6 +53,9 @@
       return { tipo: "referencia", tipoScala: obj.clase, valor: obj.clase + "@" + obj.hash };
     }
     sel = partes[1];
+    if (Object.prototype.hasOwnProperty.call(obj.parametros, sel)) {
+      return { tipo: "error", mensaje: errorPrivado(partes[0], sel, obj.clase) };
+    }
     if (!Object.prototype.hasOwnProperty.call(obj.miembros, sel)) {
       return { tipo: "error", mensaje: "value " + sel + " is not a member of " + obj.clase };
     }
@@ -52,7 +73,7 @@
   /* La línea que escribe el REPL de vuelta. */
   function lineaRepl(expr, res, numRes) {
     if (res.tipo === "error") {
-      return "scala> " + expr + "\n-- Error -----\n" + res.mensaje;
+      return "scala> " + expr + "\n" + res.mensaje;
     }
     return "scala> " + expr + "\nval res" + numRes + ": " + res.tipoScala + " = " + res.valor;
   }
@@ -65,7 +86,7 @@
       fallo: {
         "2": "Ese es denom. numer devuelve x, y x recibió el 1 de new Racional(1, 2).",
         "1/2": "El REPL no combina los dos miembros. numer se selecciona solo y devuelve un Int.",
-        "Racional@2faf6e4a": "Eso responde x a secas. Con .numer el punto ya seleccionó un miembro, y lo que vuelve es su valor.",
+        "Racional@5f45d7db": "Eso responde x a secas. Con .numer el punto ya seleccionó un miembro, y lo que vuelve es su valor.",
         "no compila": "numer está declarado con def en el cuerpo de la clase, así que el punto lo alcanza."
       }
     },
@@ -76,7 +97,7 @@
       fallo: {
         "1": "Ese es numer. denom devuelve y, y a y le entró el 2.",
         "1/2": "Son dos miembros distintos y cada uno se selecciona por separado; aquí vuelve un Int solo.",
-        "Racional@2faf6e4a": "Esa es la respuesta de x sin punto. Aquí el punto ya seleccionó denom.",
+        "Racional@5f45d7db": "Esa es la respuesta de x sin punto. Aquí el punto ya seleccionó denom.",
         "no compila": "denom también es miembro, por el mismo def que numer."
       }
     },
@@ -94,12 +115,12 @@
     {
       expr: "x.x",
       res: null,
-      exito: "value x is not a member of Racional. El x de la cabecera nombra el parámetro del constructor y ese nombre no sale del cuerpo de la clase; lo que el cliente alcanza con el punto se llama numer.",
+      exito: "value x cannot be accessed as a member. El x de la cabecera nombra el parámetro del constructor, el compilador lo guarda como valor privado y ese nombre no sale del cuerpo de la clase; lo que el cliente alcanza con el punto se llama numer.",
       fallo: {
-        "1": "Dentro de la clase x vale 1, pero ese nombre vive en la cabecera y no es miembro. Desde afuera el 1 se consigue con x.numer.",
+        "1": "Dentro de la clase x vale 1, pero ese nombre vive en la cabecera y el cliente no lo puede leer. Desde afuera el 1 se consigue con x.numer.",
         "2": "Ni 1 ni 2: el problema no es cuál de los dos parámetros, es que ninguno de los dos se selecciona con el punto.",
-        "1/2": "No hay nada que imprimir, porque la selección falla antes: a la derecha del punto va el nombre de un miembro.",
-        "Racional@2faf6e4a": "Eso responde x a secas, sin el segundo punto. Al agregar .x se pide un miembro que no existe."
+        "1/2": "No hay nada que imprimir, porque la selección falla antes: a la derecha del punto va el nombre de un miembro público.",
+        "Racional@5f45d7db": "Eso responde x a secas, sin el segundo punto. Al agregar .x se pide un nombre que solo se usa dentro de la clase."
       }
     }
   ];

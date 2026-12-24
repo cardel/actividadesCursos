@@ -30,7 +30,7 @@
     { txt: "  def mult(r: Racional): Racional =", num: 11, bloque: 2 },
     { txt: "    new Racional(numer * r.numer, denom * r.denom)", num: 12, bloque: 2 },
     { txt: " ", num: null, bloque: 2 },
-    { txt: "  override def toString: String = numer + \"/\" + denom", num: 13, bloque: 2 },
+    { txt: "  override def toString: String = numer.toString + \"/\" + denom.toString", num: 13, bloque: 2 },
     { txt: "}", num: null, bloque: 2 }
   ];
 
@@ -138,7 +138,7 @@
       paso(12, "new Racional(" + res.n + ", " + res.d + ")",
            texto(res), texto(res),
            texto(res) + " es el número correcto y no es su forma más simple: 11/7 vale lo mismo. Nada en la clase divide por el máximo común divisor."),
-      paso(13, "numer + \"/\" + denom",
+      paso(13, "numer.toString + \"/\" + denom.toString",
            "\"" + texto(res) + "\"", texto(res),
            "toString arma la cadena desde adentro, con los campos del propio objeto: el println imprime " + texto(res) + ".")
     ];

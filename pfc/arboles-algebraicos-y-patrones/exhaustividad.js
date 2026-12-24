@@ -27,8 +27,10 @@
   var LINEA_MATCH = 10;
   var COLUMNA_MATCH = 28;
   var LINEA_DIV = 19;
+  /* La pila de la excepción apunta al último caso del match. */
+  var LINEA_FALLO = 14;
   var FUENTE_MATCH = "  def eval(e: Expr): Int = e match {";
-  var SCALA = "Scala 2.13.18, JVM (17)";
+  var SCALA = "Scala 3.9.0, JVM (17)";
 
   function numero(n) { return { forma: "Numero", valor: n }; }
   function binaria(forma, e1, e2) { return { forma: forma, e1: e1, e2: e2 }; }
@@ -71,7 +73,7 @@
         linea: LINEA_MATCH,
         columna: COLUMNA_MATCH,
         mensaje: "match may not be exhaustive.",
-        detalle: "It would fail on the following input: " +
+        detalle: "It would fail on pattern case: " +
           falta.map(patronComodin).join(", "),
         fuente: FUENTE_MATCH
       }
@@ -111,7 +113,7 @@
         fallo = {
           tipo: f.tipo, valor: f.valor, clase: f.clase,
           pila: [
-            version.objeto + "$.eval(" + version.archivo + ":" + LINEA_MATCH + ")",
+            version.objeto + "$.eval(" + version.archivo + ":" + LINEA_FALLO + ")",
             version.objeto + "$.main(" + version.archivo + ":" + p.linea + ")",
             version.objeto + ".main(" + version.archivo + ")"
           ]
@@ -145,12 +147,13 @@
     var r = compilar(version);
     var c = correr(version);
     var fuera = [];
-    fuera.push({ clase: "cmd", txt: "$ scala-cli run -S 2.13 " + version.archivo });
+    fuera.push({ clase: "cmd", txt: "$ scala-cli run -S 3.9.0 " + version.archivo });
     fuera.push({ clase: "", txt: "Compiling project (" + SCALA + ")" });
     if (r.advertencia !== null) {
       fuera.push({ clase: "w", txt: "[warn] " + r.advertencia.archivo + ":" +
         r.advertencia.linea + ":" + r.advertencia.columna });
       fuera.push({ clase: "w", txt: "[warn] " + r.advertencia.mensaje });
+      fuera.push({ clase: "w", txt: "[warn] " });
       fuera.push({ clase: "w", txt: "[warn] " + r.advertencia.detalle });
       fuera.push({ clase: "w", txt: "[warn] " + r.advertencia.fuente });
       fuera.push({ clase: "w", txt: "[warn] " +

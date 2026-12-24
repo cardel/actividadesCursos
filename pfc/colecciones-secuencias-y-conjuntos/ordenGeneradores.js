@@ -1,6 +1,6 @@
 /* ordenGeneradores: el orden de iteracion cuando dos o tres generadores van
    anidados. Las expresiones salen de la seccion de expresiones for y se
-   corrieron con Scala 2.13.11: los vectores de la version directa y de la
+   corrieron con Scala 3.9.0: los vectores de la version directa y de la
    invertida, la comparacion de esos dos vectores (false) y la de sus toSet
    (true), las seis parejas del generador dependiente contra las nueve del
    independiente, el otro triangulo con j <- i to 3, las ocho ternas de tres
@@ -139,7 +139,7 @@
     {
       expr: "for { j <- 1 to i; i <- 1 to 3 } yield (i, j)",
       pregunta: "El dependiente con los dos generadores invertidos.",
-      cierre: "No compila. El generador de arriba se evalúa primero y en 1 to i no hay todavía ningún i, así que el compilador se detiene en not found: value i. Un generador puede usar los nombres que traen los de arriba, nunca los de abajo.",
+      cierre: "No compila. El generador de arriba se evalúa primero y en 1 to i no hay todavía ningún i, así que el compilador se detiene en Not found: i. Un generador puede usar los nombres que traen los de arriba, nunca los de abajo.",
       opciones: [
         { txt: "compila y devuelve las mismas seis parejas en otro orden", fallo: "Eso vale para dos generadores independientes, donde cada uno se entiende solo. Aquí el extremo del segundo es el i del primero: al invertirlos, el nombre i se usa antes de que exista y el compilador lo rechaza.", larga: true },
         { txt: "compila y devuelve nueve parejas", fallo: "Nueve son las parejas de dos generadores independientes de 1 to 3. Esta expresión no llega a correr: 1 to i queda escrito arriba de la línea donde i se define.", larga: true }

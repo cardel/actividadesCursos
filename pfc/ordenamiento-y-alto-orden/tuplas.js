@@ -1,7 +1,6 @@
 /* tuplas: los tres frames de la seccion de tuplas, con la pareja y el triple
    que alli se declaran. Cada valor correcto y cada mensaje del compilador
-   salieron de correr y de compilar el codigo con Scala 2.13.11, la version que
-   trae el proyecto del curso; ninguno esta escrito de memoria. Los distractores
+   salieron de correr y de compilar el codigo con Scala 3.9.0; ninguno esta escrito de memoria. Los distractores
    son las dos confusiones que de verdad ocurren: pedir el componente equivocado
    y responder con el tipo de la tupla entera donde se pidio uno de sus
    componentes. */
@@ -9,10 +8,10 @@
 
   var CODIGO = [
     "val pareja = (\"hola\", 42)",
-    "// pareja: (String, Int) = (hola,42)",
+    "// val pareja: (String, Int) = (\"hola\", 42)",
     "",
     "val triple = (3.14, \"pi\", true)",
-    "// triple: (Double, String, Boolean) = (3.14,pi,true)"
+    "// val triple: (Double, String, Boolean) = (3.14, \"pi\", true)"
   ];
 
   /* ── Seccion 2: que devuelve cada expresion ─────────────────────── */
@@ -31,10 +30,10 @@
     {
       expr: "pareja._2 + 1",
       pregunta: "Sumar uno al segundo componente.",
-      cierre: "El segundo componente es un Int, asi que el + suma.",
+      cierre: "El segundo componente es un Int, así que el + suma.",
       opciones: [
         { txt: "421", fallo: "421 saldria si _2 fuera un String: el + concatenaria en vez de sumar. El tipo declarado dice que el segundo componente es Int." },
-        { txt: "no compila", fallo: "Compila: la tupla recuerda que en la segunda posicion hay un Int, y sobre un Int el + es la suma." }
+        { txt: "no compila", fallo: "Compila: la tupla recuerda que en la segunda posición hay un Int, y sobre un Int el + es la suma." }
       ,
         { txt: "43", correcta: true }]
     },
@@ -45,25 +44,25 @@
       opciones: [
         { txt: "true", correcta: true },
         { txt: "pi", fallo: "pi es triple._2. El tercero es el booleano." },
-        { txt: "no compila: las tuplas llegan hasta _2", fallo: "Hay una clase por cada tamanio, de Tuple2 hasta Tuple22, y triple es un Tuple3: _3 existe.", larga: true }
+        { txt: "no compila: las tuplas llegan hasta _2", fallo: "Hay una clase por cada tamaño, de Tuple2 hasta Tuple22, y triple es un Tuple3: _3 existe.", larga: true }
       ]
     },
     {
       expr: "val (texto, valor) = pareja\ntexto",
-      pregunta: "Se reparte la pareja con un patron y se pregunta por el primer nombre.",
-      cierre: "El patron reparte por posicion: texto recibe el primero.",
+      pregunta: "Se reparte la pareja con un patrón y se pregunta por el primer nombre.",
+      cierre: "El patrón reparte por posición: texto recibe el primero.",
       opciones: [
-        { txt: "(hola,42)", fallo: "El patron no le asigna la tupla entera a cada nombre: la descompone, y a texto le toca el primer componente." }
+        { txt: "(hola,42)", fallo: "El patrón no le asigna la tupla entera a cada nombre: la descompone, y a texto le toca el primer componente." }
       ,
         { txt: "hola", correcta: true },
-        { txt: "42", fallo: "42 queda en valor. El patron reparte en el orden en que estan los componentes." }]
+        { txt: "42", fallo: "42 queda en valor. El patrón reparte en el orden en que están los componentes." }]
     },
     {
       expr: "scala.Tuple2(1, \"hola\")",
       pregunta: "La forma larga de construir una pareja.",
       cierre: "(1, \"hola\") es azucar sintactica de esta llamada.",
       opciones: [
-        { txt: "Tuple2(1,hola)", fallo: "Asi se construye, pero al mostrarse una tupla sale entre parentesis y sin el nombre de la clase." },
+        { txt: "Tuple2(1,hola)", fallo: "Así se construye, pero al mostrarse una tupla sale entre paréntesis y sin el nombre de la clase." },
         { txt: "no compila: Tuple2 es interno", fallo: "Se puede llamar directo. Escribir (1, \"hola\") es exactamente esta llamada, y por eso las dos formas dan el mismo valor.", larga: true }
       ,
         { txt: "(1,hola)", correcta: true }]
@@ -86,7 +85,7 @@
     {
       expr: "pareja",
       pregunta: "El tipo de la tupla entera.",
-      cierre: "Un tipo por posicion, en el orden en que se escribieron.",
+      cierre: "Un tipo por posición, en el orden en que se escribieron.",
       opciones: [
         { txt: "Tuple2", fallo: "Tuple2 sin los tipos de sus componentes esta incompleto: el tipo es Tuple2[String, Int], que se abrevia (String, Int)." }
       ,
@@ -96,21 +95,21 @@
     {
       expr: "pareja._2",
       pregunta: "El tipo de un componente, no el de la tupla.",
-      cierre: "Pedir un componente devuelve el tipo de esa posicion.",
+      cierre: "Pedir un componente devuelve el tipo de esa posición.",
       opciones: [
-        { txt: "(String, Int)", fallo: "Ese es el tipo de pareja. _2 entrega el segundo componente, que es un numero." },
-        { txt: "Any", fallo: "Any seria el tipo si la tupla hubiera olvidado que hay en cada puesto. Lo recuerda por posicion, y por eso pareja._2 + 1 compila." }
+        { txt: "(String, Int)", fallo: "Ese es el tipo de pareja. _2 entrega el segundo componente, que es un número." },
+        { txt: "Any", fallo: "Any sería el tipo si la tupla hubiera olvidado qué hay en cada puesto. Lo recuerda por posición, y por eso pareja._2 + 1 compila." }
       ,
         { txt: "Int", correcta: true }]
     },
     {
       expr: "triple",
       pregunta: "Tres componentes de tres tipos distintos.",
-      cierre: "El tamanio y los tres tipos quedan escritos en el tipo.",
+      cierre: "El tamaño y los tres tipos quedan escritos en el tipo.",
       opciones: [
         { txt: "(Double, String, Boolean)", correcta: true },
-        { txt: "List[Any]", fallo: "Una lista exige el mismo tipo para todos sus elementos, y aqui hay tres distintos. Forzarlos a Any perderia que el primero es un Double." },
-        { txt: "(Double, String)", fallo: "Ese es el tipo de una pareja. El tamanio tambien forma parte del tipo de la tupla." }
+        { txt: "List[Any]", fallo: "Una lista exige el mismo tipo para todos sus elementos, y aquí hay tres distintos. Forzarlos a Any perdería que el primero es un Double." },
+        { txt: "(Double, String)", fallo: "Ese es el tipo de una pareja. El tamaño también forma parte del tipo de la tupla." }
       ]
     }
   ];
@@ -120,35 +119,35 @@
   var DECLS = [
     {
       expr: "val (a, b) = triple",
-      pregunta: "Un patron de dos nombres sobre una tupla de tres componentes.",
+      pregunta: "Un patrón de dos nombres sobre una tupla de tres componentes.",
       compila: false,
-      mensaje: "constructor cannot be instantiated to expected type;\n found   : (T1, T2)\n required: (Double, String, Boolean)",
-      cierre: "El patron de dos componentes no casa con un Tuple3: el tamanio es parte del tipo y el compilador lo revisa antes de correr.",
-      fallo: "No compila. El patron (a, b) describe una pareja, y triple tiene tres componentes."
+      mensaje: "Warning: pattern's type (Any, Any) does not match the right hand side expression's type (Double, String, Boolean)\nError: Unreachable case",
+      cierre: "El patrón de dos componentes no casa con un Tuple3: el tamaño es parte del tipo y el compilador lo revisa antes de correr. Por eso responde que a ese caso no se puede llegar.",
+      fallo: "No compila. El patrón (a, b) describe una pareja, y triple tiene tres componentes."
     },
     {
       expr: "pareja._3",
       pregunta: "El tercer componente de una pareja.",
       compila: false,
-      mensaje: "value _3 is not a member of (String, Int)\ndid you mean _1 or _2?",
-      cierre: "Cada tamanio es una clase distinta y la de dos componentes solo declara _1 y _2. El mensaje llega a ofrecer los dos que existen.",
+      mensaje: "value _3 is not a member of (String, Int) - did you mean pareja._1? or perhaps pareja._2?",
+      cierre: "Cada tamaño es una clase distinta y la de dos componentes solo declara _1 y _2. El mensaje llega a ofrecer los dos que existen.",
       fallo: "No compila. Tuple2 no tiene un miembro _3; la sugerencia del compilador nombra los dos que si existen."
     },
     {
       expr: "pareja._1 = \"otro\"",
       pregunta: "Cambiarle el primer componente a la pareja.",
       compila: false,
-      mensaje: "reassignment to val",
-      cierre: "Los componentes son val, asi que una tupla no se modifica: para tener otra pareja se construye otra.",
+      mensaje: "Reassignment to val _1",
+      cierre: "Los componentes son val, así que una tupla no se modifica: para tener otra pareja se construye otra.",
       fallo: "No compila. Una tupla es inmutable y sus componentes son val."
     },
     {
-      expr: "val (texto, valor): (String, Int) = pareja",
-      pregunta: "El mismo patron de dos nombres, ahora con el tipo escrito.",
+      expr: "val (texto: String, valor: Int) = pareja",
+      pregunta: "El mismo patrón de dos nombres, ahora con el tipo de cada uno escrito.",
       compila: true,
-      mensaje: "texto: String = hola\nvalor: Int = 42",
-      cierre: "El tipo anotado coincide con el de pareja, asi que el patron casa y los dos nombres quedan con su componente.",
-      fallo: "Si compila. El patron tiene dos nombres y pareja tiene dos componentes, de los tipos que dice la anotacion."
+      mensaje: "val texto: String = \"hola\"\nval valor: Int = 42",
+      cierre: "Los dos tipos anotados coinciden con los de pareja, así que el patrón casa y cada nombre queda con su componente.",
+      fallo: "Sí compila. El patrón tiene dos nombres y pareja tiene dos componentes, de los tipos que dicen las anotaciones."
     }
   ];
 

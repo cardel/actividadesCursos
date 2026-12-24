@@ -58,9 +58,10 @@
     <p class="rotulo-fila">el acumulador, con el elemento recién agregado en ámbar</p>
     <div class="secuencia" id="fila-acc"></div>
     <div class="devuelve" id="devuelve">sin cerrar todavía</div>
-    <p class="nota">El elemento en ámbar de la fila de arriba es el que la
+    <p class="nota"><code>plegarIzq</code> hace lo mismo que
+    <code>foldLeft</code>, escrita como función aparte. El elemento en ámbar de la fila de arriba es el que la
     vuelta acaba de tomar; el de la fila de abajo es el mismo, ya puesto de
-    cabeza en el acumulador. La línea 5 corre una sola vez, al final, y es la
+    cabeza en el acumulador. La línea 6 corre una sola vez, al final, y es la
     que devuelve el acumulador terminado.</p>
   </div>
 
@@ -94,7 +95,7 @@
     Con <code>List[T]()</code>, la lista vacía entra por
     <code>case Nil =&gt; z</code> y sale como <code>List()</code>, que es lo que
     <code>reverse(Nil)</code> tiene que responder. Ese caso también cierra las
-    otras ejecuciones: la línea 5 corre una sola vez, cuando ya no queda
+    otras ejecuciones: la línea 6 corre una sola vez, cuando ya no queda
     elemento, y entrega el acumulador sin tocarlo.</p>
     <p>El costo es una pasada. Cada vuelta hace una sola operación,
     <code>x :: acc</code>, que no recorre el acumulador porque solo agrega una

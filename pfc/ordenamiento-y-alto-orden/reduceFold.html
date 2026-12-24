@@ -48,10 +48,14 @@
   <div class="carta">
     <h2>1. Las cuatro definiciones</h2>
     <div class="codigo" id="panel-codigo"></div>
-    <p class="nota">Las dos versiones <code>Left</code> pasan el acumulador
+    <p class="nota"><code>plegarIzq</code> y <code>plegarDer</code> hacen lo mismo
+    que <code>foldLeft</code> y <code>foldRight</code>, y <code>reducirIzq</code>
+    y <code>reducirDer</code>, lo mismo que <code>reduceLeft</code> y
+    <code>reduceRight</code>, escritas como funciones aparte. Las dos versiones
+    <code>Izq</code> pasan el acumulador
     hacia adentro y devuelven el resultado de la llamada recursiva; las dos
-    versiones <code>Right</code> aplican el operador sobre lo que esa llamada
-    devuelve. Los dos <code>reduce</code> no tienen caso para
+    versiones <code>Der</code> aplican el operador sobre lo que esa llamada
+    devuelve. Las dos <code>reducir</code> no tienen caso para
     <code>Nil</code> que devuelva un valor.</p>
   </div>
 
@@ -74,7 +78,7 @@
     combinar: sobre la lista vacía responde <code>0</code> con la suma y
     <code>1</code> con el producto, según lo que se haya escrito.
     <code>reduceLeft</code> usa el primer elemento de la lista, como se ve en
-    <code>case x :: xs =&gt; (xs foldLeft x)(op)</code>, y por eso sobre
+    <code>case x :: xs =&gt; plegarIzq(xs)(x)(op)</code>, y por eso sobre
     <code>Nil</code> no tiene con qué arrancar. El operador que recibe tampoco
     se lo puede decir: <code>(T, T) =&gt; T</code> no trae el neutro de la
     operación. La definición <code>(0 :: xs).reduceLeft(_ + _)</code> resuelve

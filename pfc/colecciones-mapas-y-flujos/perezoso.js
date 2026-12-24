@@ -1,5 +1,5 @@
 /* perezoso: un LazyList se construye por demanda, elemento por elemento.
-   Todo lo que se afirma salio de correr el codigo con Scala 2.13.11: el 1013
+   Todo lo que se afirma salio de correr el codigo con Scala 3.9.0: el 1013
    que devuelve el indice 1 del rango filtrado; el LazyList(<not computed>)
    que imprime 1 #:: 2 #:: LazyList.empty y el List(1, 2) que deja .toList
    sobre ese mismo flujo; y los primos(0) = 1009, primos(1) = 1013 y

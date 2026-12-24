@@ -64,8 +64,7 @@
   agota entero cada vez. Eso decide en qué orden salen las parejas, y por eso
   invertir los generadores devuelve las mismas parejas en otra secuencia. Hay
   un caso en que no se pueden invertir: cuando el segundo generador usa el
-  valor del primero. Lo que devuelve cada expresión salió de correrla con la
-  versión de Scala del curso.</p>
+  valor del primero. Lo que devuelve cada expresión salió de correrla.</p>
 
   <div class="carta">
     <h2>1. ¿En qué orden salen las parejas?</h2>
@@ -180,10 +179,10 @@
     <div class="codigo">
       <div class="linea"><span class="num">1</span><span class="txt">val v = for { j &lt;- 1 to i; i &lt;- 1 to 3 } yield (i, j)</span></div>
     </div>
-<pre class="compilador">./Invertido.scala:3:29
-not found: value i
-    val v = for { j &lt;- 1 to i; i &lt;- 1 to 3 } yield (i, j)
-                            ^</pre>
+<pre class="compilador">-- [E006] Not Found Error: Invertido.scala:3:24
+3 |val v = for { j &lt;- 1 to i; i &lt;- 1 to 3 } yield (i, j)
+  |                        ^
+  |                        Not found: i</pre>
     <p>Con tres generadores la regla es la misma y se ve mejor: el de la derecha
     cambia en cada terna, el del medio cuando el de la derecha se agota y el de
     la izquierda cuando se agotan los otros dos.

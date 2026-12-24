@@ -1,7 +1,7 @@
 /* parejas: un Map es tambien un Iterable de parejas, y de ahi que acepte
    toList, map, filter y expresiones for con la misma escritura de cualquier
    coleccion. Los cinco valores que la pagina da por correctos salieron de
-   correr el codigo con Scala 2.13.11: List((USA,Washington),
+   correr el codigo con Scala 3.9.0: List((USA,Washington),
    (COLOMBIA,Bogota)), Map(Washington -> USA, Bogota -> COLOMBIA), Set(USA,
    COLOMBIA), Iterable(Washington, Bogota) y HashMap(s -> 2, m -> 2, l -> 1).
    Los dos puntos de confusion que la actividad trabaja son que keys y values

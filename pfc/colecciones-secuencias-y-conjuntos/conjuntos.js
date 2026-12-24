@@ -1,6 +1,6 @@
 /* conjuntos: la seccion de Conjuntos del deck de colecciones, con las cuatro
    declaraciones de 07_set.scala. Cada valor y cada linea impresa salieron de
-   correr ese archivo con Scala 2.13.11, la version del proyecto del curso;
+   correr ese archivo con Scala 3.9.0;
    ninguno esta escrito de memoria. El ultimo grupo pregunta por el texto
    exacto que sale de println, que es donde el conjunto deja de comportarse
    como una secuencia: cambia el nombre con que se imprime y los elementos
@@ -172,18 +172,18 @@
       cierre: "Dos elementos, y sale como Set, aunque la unión de los mismos dos salga como HashSet.",
       opciones: [
         { txt: "Set(3, 4)", correcta: true },
-        { txt: "HashSet(3, 4)", fallo: "Los dos elementos son esos. Con dos elementos el nombre impreso es Set, y el de a union b es HashSet: el nombre cambia con el resultado, no con la operación.", larga: true },
+        { txt: "HashSet(3, 4)", fallo: "Los dos elementos son esos. El nombre impreso es Set, el mismo con que sale a, mientras el de a union b es HashSet.", larga: true },
         { txt: "Set(1, 2, 5, 6)", fallo: "Esos están en uno solo de los dos conjuntos. intersect deja los que están en los dos." }
       ]
     },
     {
       expr: "println(nums.filter(_ > 4))",
       pregunta: "Los elementos de nums mayores que 4.",
-      cierre: "filter entrega los elementos que cumplen, y aquí quedan dos.",
+      cierre: "filter entrega los elementos que cumplen. Quedan dos, y el nombre sigue siendo HashSet, el de nums.",
       opciones: [
-        { txt: "HashSet(5, 6)", fallo: "Los dos elementos son esos, y con dos el nombre impreso es Set, aunque nums salga como HashSet." }
+        { txt: "Set(5, 6)", fallo: "Los dos elementos son esos. El nombre impreso es HashSet, el mismo con que sale nums, aunque queden solo dos." }
       ,
-        { txt: "Set(5, 6)", correcta: true },
+        { txt: "HashSet(5, 6)", correcta: true },
         { txt: "true", fallo: "true es lo que devuelve nums.exists(_ > 4). exists responde si hay alguno; filter entrega los que hay." }]
     }
   ];

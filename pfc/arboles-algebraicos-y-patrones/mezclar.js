@@ -1,8 +1,9 @@
 /* mezclar: qué exige cada trait a la clase que lo mezcla. Los dos traits y el
    Rectangulo son los de 07_traits.scala: Plano con alto y ancho abstractos y
    area ya escrito a partir de los dos, Movible con mover abstracto. Las cinco
-   declaraciones se compilaron con scala-cli (Scala 2.13.18); los mensajes de
-   las que fallan son los que imprimió el compilador. r.area y
+   declaraciones se compilaron con scala-cli (Scala 3.9.0), cada una en un
+   archivo mezclar.scala con los traits arriba y una línea en blanco en medio;
+   los mensajes de las que fallan son los que imprimió el compilador. r.area y
    r.mover(10, 5).area dan 12, y new Marco(3, 4).area da 10. */
 (function () {
 
@@ -27,12 +28,14 @@
       ],
       compila: false,
       mensaje: [
-        "class Cuadrado needs to be abstract.",
-        "Missing implementations for 2 members of trait Plano.",
-        "  def alto: Int = ???",
-        "  def ancho: Int = ???",
-        "class Cuadrado(val lado: Int) extends Plano",
-        "      ^^^^^^^^"
+        "[error] ./mezclar.scala:11:7",
+        "[error] class Cuadrado needs to be abstract, since it has 2 unimplemented members.",
+        "[error] ",
+        "[error] Members declared in Plano:",
+        "[error] - def alto: Int",
+        "[error] - def ancho: Int",
+        "[error] class Cuadrado(val lado: Int) extends Plano",
+        "[error]       ^^^^^^^^"
       ].join("\n"),
       exito: "Plano trae area escrito, y lo escribió a partir de alto y ancho, que no tienen " +
         "cuerpo. Mezclar el trait obliga a dar los dos: el val lado no sirve de nada, porque " +
@@ -72,11 +75,10 @@
       ],
       compila: false,
       mensaje: [
-        "class Ficha needs to be abstract.",
-        "Missing implementation for member of trait Movible:",
-        "  def mover(dx: Int, dy: Int): Movible = ???",
-        "class Ficha(val alto: Int, val ancho: Int)",
-        "      ^^^^^"
+        "[error] ./mezclar.scala:11:7",
+        "[error] class Ficha needs to be abstract, since def mover(dx: Int, dy: Int): Movible in trait Movible is not defined",
+        "[error] class Ficha(val alto: Int, val ancho: Int)",
+        "[error]       ^^^^^"
       ].join("\n"),
       exito: "La parte de Plano está resuelta: los dos val de la cabecera implementan alto y " +
         "ancho, y area viene hecho. Lo que falta es mover, el único miembro de Movible y sin " +
@@ -116,10 +118,11 @@
       ],
       compila: false,
       mensaje: [
-        "`override` modifier required to override concrete member:",
-        "def area: Int (defined in trait Plano)",
-        "  def area: Int = alto * ancho - (alto - 2) * (ancho - 2)",
-        "      ^^^^"
+        "[error] ./mezclar.scala:12:7",
+        "[error] error overriding method area in trait Plano of type => Int;",
+        "[error]   method area of type => Int needs `override` modifier",
+        "[error]   def area: Int =",
+        "[error]       ^"
       ].join("\n"),
       exito: "Es la misma clase de antes sin la palabra override, y eso basta para que el " +
         "compilador la rechace. Dar cuerpo a un miembro que no lo tenía se escribe sin nada " +

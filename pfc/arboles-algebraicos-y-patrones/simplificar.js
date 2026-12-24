@@ -5,7 +5,7 @@
    Suma(Prod(Numero(1), Numero(5)), Prod(Numero(0), Numero(7))), de las hojas
    hacia la raiz.
 
-   Medido con scala-cli -S 2.13 sobre esa expresion:
+   Medido con scala-cli -S 3.9.0 sobre esa expresion:
      simplificar(Numero(5))        = Numero(5)
      simplificar(Prod(1,5))        = Numero(5)
      simplificar(Prod(0,7))        = Numero(0)

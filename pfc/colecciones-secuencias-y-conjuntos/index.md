@@ -4,8 +4,7 @@ Once ejercicios para recorrer en el navegador, en el orden en que se presentan
 los temas. Ninguno muestra nada antes de que usted produzca algo: hay trazas
 que avanzan paso a paso, valores que hay que predecir antes de verlos y
 opciones entre las que hay que escoger, y cada opción equivocada dice en qué
-consiste la confusión. Todo lo que se afirma salió de correr el código con
-Scala 2.13.11, la versión del curso.
+consiste la confusión. Todo lo que se afirma salió de correr el código.
 
 Dos ideas los atraviesan. Una, que la colección se escoge por cómo se va a
 acceder a los datos, y que `map`, `filter`, `exists` y `forall` se escriben

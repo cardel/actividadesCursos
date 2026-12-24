@@ -3,7 +3,7 @@
    orden en que la busqueda prueba las candidatas, y la simulacion lo sigue
    tal cual: primero c, dentro b hasta c, dentro a hasta b.
 
-   De la corrida con Scala 2.13.11: con n = 5 se prueban 35 candidatas y
+   De la corrida con Scala 3.9.0: con n = 5 se prueban 35 candidatas y
    sobrevive una, ternasPFor(5) imprime Set((3,4,5)); con n = 20 sobreviven
    seis, ternasPFor(20).size es 6, ternasPFor(20) imprime
    HashSet((5,12,13), (12,16,20), (8,15,17), (6,8,10), (9,12,15), (3,4,5)) y

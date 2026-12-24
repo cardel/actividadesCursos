@@ -2,7 +2,7 @@
    05_flatmap.scala y la traza reproduce la expresion
    (1 to 3).flatMap(x => (1 to 2).map(y => (x, y))) repartida en varias lineas,
    con un paso por cada vez que se evalua una de ellas. Los valores correctos
-   salieron de correr ese archivo con Scala 2.13.11: el anidado de tres
+   salieron de correr ese archivo con Scala 3.9.0: el anidado de tres
    vectores, el plano de seis parejas, el 32.0 del producto escalar y las siete
    parejas primas. La traza corre con un solo juego de parametros, el medido.
    Los distractores son las confusiones que ocurren de verdad: contar las

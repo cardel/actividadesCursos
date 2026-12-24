@@ -83,17 +83,19 @@
   /* ── El panel de código ─────────────────────────────────────────── */
 
   var CODIGO = [
-    { num: null, txt: "def map[U](f: T => U): List[U] = this match {" },
-    { num: 2, txt: "  case Nil     => Nil", bloque: 1 },
-    { num: 3, txt: "  case x :: xs => f(x) :: xs.map(f)", bloque: 1 },
-    { num: null, txt: "}" },
+    { num: null, txt: "def mapear[T, U](lst: List[T])(f: T => U): List[U] =" },
+    { num: null, txt: "  lst match {" },
+    { num: 3, txt: "    case Nil     => Nil", bloque: 1 },
+    { num: 4, txt: "    case x :: xs => f(x) :: mapear(xs)(f)", bloque: 1 },
+    { num: null, txt: "  }" },
     { num: null, txt: "" },
-    { num: null, txt: "def filter(p: T => Boolean): List[T] = this match {" },
-    { num: 7, txt: "  case Nil     => Nil", bloque: 2 },
-    { num: null, txt: "  case x :: xs =>" },
-    { num: 9, txt: "    if (p(x)) x :: xs.filter(p)", bloque: 2 },
-    { num: 10, txt: "    else xs.filter(p)", bloque: 3 },
-    { num: null, txt: "}" }
+    { num: null, txt: "def filtrar[T](lst: List[T])(p: T => Boolean): List[T] =" },
+    { num: null, txt: "  lst match {" },
+    { num: 9, txt: "    case Nil     => Nil", bloque: 2 },
+    { num: null, txt: "    case x :: xs =>" },
+    { num: 11, txt: "      if (p(x)) x :: filtrar(xs)(p)", bloque: 2 },
+    { num: 12, txt: "      else filtrar(xs)(p)", bloque: 3 },
+    { num: null, txt: "  }" }
   ];
 
   /* ── La simulación: primero la pasada de map, despues la de filter ─ */
@@ -119,14 +121,14 @@
     function pasarMap(xs) {
       var x, y;
       if (xs.length === 0) {
-        anotar(2, { fase: "map", resto: "Nil", evalua: "Nil => Nil" });
+        anotar(3, { fase: "map", resto: "Nil", evalua: "Nil => Nil" });
         return;
       }
       x = xs[0];
       y = f.aplicar(x);
       salida.push(y);
       consumidos = consumidos + 1;
-      anotar(3, {
+      anotar(4, {
         fase: "map", x: x, pasa: true,
         evalua: "f(" + x + ") = " + f.cuenta(x) + " = " + y,
         resto: textoLista(xs.slice(1))
@@ -137,14 +139,14 @@
     function pasarFiltro(xs) {
       var x, ok;
       if (xs.length === 0) {
-        anotar(7, { fase: "filter", resto: "Nil", evalua: "Nil => Nil" });
+        anotar(9, { fase: "filter", resto: "Nil", evalua: "Nil => Nil" });
         return;
       }
       x = xs[0];
       ok = p.cumple(x);
       if (ok) { salida.push(x); }
       consumidos = consumidos + 1;
-      anotar(ok ? 9 : 10, {
+      anotar(ok ? 11 : 12, {
         fase: "filter", x: x, pasa: ok,
         evalua: "p(" + x + "): " + p.cuenta(x) + " es " + (ok ? "true" : "false"),
         resto: textoLista(xs.slice(1))
@@ -215,11 +217,11 @@
     if (dados.length !== buena.length) {
       return { ok: false, msg: "map pone un elemento de salida por cada elemento " +
         "de entrada, así que la lista lleva " + buena.length + ". El caso " +
-        "x :: xs construye f(x) :: xs.map(f) y no deja ninguno por fuera." };
+        "x :: xs construye f(x) :: mapear(xs)(f) y no deja ninguno por fuera." };
     }
     if (mismosElementos(dados, buena)) {
       return { ok: false, msg: "Están los valores, en otro orden. f(x) queda al " +
-        "frente de lo que devuelve xs.map(f), así que cada posición de la salida " +
+        "frente de lo que devuelve mapear(xs)(f), así que cada posición de la salida " +
         "corresponde a la misma posición de la entrada." };
     }
     return { ok: false, msg: "Revise elemento por elemento: la posición i de la " +
@@ -255,7 +257,7 @@
     if (mismaLista(dados, transformados)) {
       return { ok: false, msg: "Esos son los valores transformados, que es lo que " +
         "hace map. filter no cambia ningún elemento: el caso x :: xs escribe " +
-        "x :: xs.filter(p), con la x que recibió." };
+        "x :: filtrar(xs)(p), con la x que recibió." };
     }
     if (mismaLista(dados, noCumplen)) {
       return { ok: false, msg: "Esos son los que no cumplen el predicado, que es " +
@@ -264,7 +266,7 @@
     }
     if (mismaLista(dados, r.lista)) {
       return { ok: false, msg: "Esa es la lista completa. La rama else descarta: " +
-        "cuando p(x) responde false el cuerpo devuelve xs.filter(p) y la x no " +
+        "cuando p(x) responde false el cuerpo devuelve filtrar(xs)(p) y la x no " +
         "aparece en la salida." };
     }
     return { ok: false, msg: "Recorra la entrada y pregunte " + p.txt + " en cada " +
@@ -468,7 +470,7 @@
   });
 
   Motor.iniciar({
-    código: CODIGO,
+    codigo: CODIGO,
     paramsIniciales: rondaEnPanel,
     simular: simular,
     chips: [

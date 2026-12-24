@@ -136,21 +136,18 @@
       tiempo: "varía poco entre repeticiones consecutivas" }
   ];
 
-  /* ---- los tres warmers ---------------------------------------------- */
+  /* ---- los dos warmers ----------------------------------------------- */
 
   var WARMERS = [
     { clave: "default", txt: "new Warmer.Default()",
-      comportamiento: "calentamiento adaptativo: ejecuta el bloque hasta que la varianza entre tiempos consecutivos cae bajo un umbral",
+      comportamiento: "calentamiento adaptativo: ejecuta el bloque hasta que la varianza entre tiempos consecutivos cae bajo un umbral, con un tope de cincuenta ejecuciones",
       cuando: "caso general, rendimiento sostenido" },
     { clave: "zero", txt: "Warmer.Zero",
       comportamiento: "no calienta: la primera repetición es ya la primera medición",
-      cuando: "arranque en frío, latencia de la primera invocación" },
-    { clave: "jvm", txt: "new Warmer.JvmHeating()",
-      comportamiento: "número fijo de iteraciones, suficiente para que HotSpot compile sin esperar convergencia",
-      cuando: "suites grandes donde el adaptativo resulta muy lento" }
+      cuando: "arranque en frío, latencia de la primera invocación" }
   ];
 
-  function trio(correcta, cierre, fallos) {
+  function porWarmer(correcta, cierre, fallos) {
     return WARMERS.map(function (w) {
       return {
         txt: w.txt,
@@ -179,7 +176,7 @@
   var QUE_HACE = [
     {
       expr: "¿Qué hace new Warmer.Default() para que la primera medición reportada ya salga estabilizada?",
-      cierre: "Ejecuta el bloque repetidamente, descarta cada medición y observa la varianza entre tiempos consecutivos. Solo cuando esa varianza cae bajo un umbral interno reporta la primera medición real.",
+      cierre: "Ejecuta el bloque repetidamente, descarta cada medición y observa la varianza entre tiempos consecutivos. Cuando esa varianza cae bajo un umbral interno, o al llegar a cincuenta ejecuciones, reporta la primera medición real.",
       opciones: [
         { txt: "mide las diez repeticiones igual que antes y descarta las dos más altas antes de promediar lo que queda", fallo: "Ese es el descarte de atípicos, que es otra cosa y se hace después de medir. El warmer actúa antes, y los dos valores altos nunca llegan a reportarse.", larga: true },
         { txt: "pide a la JVM que compile el método a código nativo antes de la primera repetición, sin llegar a ejecutarlo", fallo: "No hay forma de pedir la compilación sin ejecutar: HotSpot compila lo que ve correr. El warmer lo hace correr, y por eso el calentamiento cuesta tiempo de reloj.", larga: true },
@@ -191,11 +188,11 @@
   var SINTAXIS = [
     {
       expr: "De las tres líneas, ¿cuál compila?",
-      cierre: "Warmer.Zero es un object y se usa tal cual. Default y JvmHeating son case class y piden new.",
+      cierre: "Warmer.Zero es un object y se usa tal cual. Default es una case class y su instancia se crea con new.",
       opciones: [
         { txt: "withWarmer(Warmer.Zero) measure { sumarArray(arr) }", correcta: true, larga: true },
         { txt: "withWarmer(new Warmer.Zero()) measure { sumarArray(arr) }", fallo: "Zero es un object, no una clase: ya es el único valor que hay y no se instancia con new.", larga: true },
-        { txt: "withWarmer(Warmer.Default) measure { sumarArray(arr) }", fallo: "Default es una case class, así que el nombre solo no es un valor del tipo que withWarmer espera: hay que escribir new Warmer.Default.", larga: true }
+        { txt: "withWarmer(Warmer.Default) measure { sumarArray(arr) }", fallo: "Default es una case class, así que el nombre solo no es un valor del tipo que withWarmer espera: la instancia se crea con new Warmer.Default.", larga: true }
       ]
     }
   ];
@@ -203,29 +200,26 @@
   var ESCOGER = [
     {
       expr: "Medir el rendimiento sostenido de sumarArray sobre cien millones de enteros, como el que va a tener el cálculo dentro de un servicio que corre todo el día.",
-      opciones: trio("default",
+      opciones: porWarmer("default",
         "Es el caso general: interesa el tiempo con la JVM ya estabilizada, y el adaptativo espera hasta que lo esté.",
         {
-          zero: "Sin calentar, las dos primeras mediciones quedan desfasadas y la media de las diez sube " + fmt(GANANCIA, 2) + " ms. Eso describe el arranque, no el rendimiento sostenido.",
-          jvm: "Un número fijo de iteraciones sirve cuando esperar la convergencia cuesta demasiado. Para un solo bloque y un número que va a reportarse, conviene esperarla."
+          zero: "Sin calentar, las dos primeras mediciones quedan desfasadas y la media de las diez sube " + fmt(GANANCIA, 2) + " ms. Eso describe el arranque, no el rendimiento sostenido."
         })
     },
     {
       expr: "Medir cuánto tarda la primera invocación tal como la vive quien abre la aplicación, con la JVM recién lanzada.",
-      opciones: trio("zero",
+      opciones: porWarmer("zero",
         "El arranque en frío es justo lo que el calentamiento borra. Para medirlo, la primera repetición tiene que ser ya la primera medición.",
         {
-          default: "Con el adaptativo esa primera invocación se gasta durante el calentamiento y no se reporta: la corrida con warmer arranca en " + fmt(R.con.primera, 2) + " ms, cuando la medición en frío fue " + fmt(R.sin.primera, 2) + ".",
-          jvm: "Un número fijo de iteraciones también calienta, solo que sin esperar convergencia. Cualquier calentamiento borra lo que se quiere medir aquí."
+          default: "Con el adaptativo esa primera invocación se gasta durante el calentamiento y no se reporta: la corrida con warmer arranca en " + fmt(R.con.primera, 2) + " ms, cuando la medición en frío fue " + fmt(R.sin.primera, 2) + "."
         })
     },
     {
-      expr: "Una suite con sesenta bloques, donde esperar la convergencia de cada uno vuelve impracticable la corrida completa.",
-      opciones: trio("jvm",
-        "Un número fijo de iteraciones basta para que HotSpot compile, y al no esperar convergencia el costo por bloque queda acotado.",
+      expr: "Comparar el rendimiento sostenido de sesenta bloques en una misma suite, con el temor de que el calentamiento de alguno no termine nunca.",
+      opciones: porWarmer("default",
+        "El adaptativo para a las cincuenta ejecuciones aunque los tiempos no se hayan estabilizado, de modo que el calentamiento de cada bloque queda acotado y la suite termina.",
         {
-          default: "Es lo más fiel por bloque y lo que vuelve impracticable la suite: el adaptativo no tiene cota de tiempo, porque repite hasta que la varianza baje.",
-          zero: "Quitar el calentamiento sí acorta la suite, y entonces los sesenta números quedan medidos sobre una JVM en frío, que es un estado que el servicio no vive."
+          zero: "Quitar el calentamiento sí acorta la suite, y entonces los sesenta números incluyen el arranque en frío. El temor no se cumple: el adaptativo para a las cincuenta ejecuciones."
         })
     }
   ];
@@ -561,7 +555,7 @@
     ];
   }
 
-  /* ---- carta 5: los tres warmers ------------------------------------- */
+  /* ---- carta 5: los dos warmers -------------------------------------- */
 
   function construirWarmers() {
     var caja = document.getElementById("warmers");

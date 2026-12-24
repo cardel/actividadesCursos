@@ -28,7 +28,7 @@ no hay cuatro enteros que emparejar a mano.
 
 Cuatro respuestas del REPL para predecir antes de verlas, sobre `val x = new
 Racional(1, 2)`. Dos son las esperadas; la tercera, escribir `x` solo, devuelve
-`Racional@2faf6e4a` y no `1/2`, porque todavía no hay `toString` propio. La
+`Racional@5f45d7db` y no `1/2`, porque todavía no hay `toString` propio. La
 cuarta, `x.x`, ni siquiera compila: `x` es parámetro del constructor y lo que
 el cliente alcanza con el punto es `numer`, que es un método. Ahí se separa el
 nombre que se escribe en la cabecera de la clase del nombre que queda público.
@@ -93,6 +93,6 @@ de cada línea, siempre iguales.
 
 Lo mismo en otro dominio, y ahí aparece una diferencia que en `Racional` pasaba
 inadvertida: en `Punto` los parámetros van declarados `val` en la cabecera, así
-que `p1.x` responde, mientras que `r.x` no existe. Se llenan los valores de
-`p1.x`, `p1 + p2`, `p1 distancia p2`, `p2 distancia p1` y `(p1 + p2).x`, con los
+que `p1.x` responde, mientras que `r.x` no se puede leer desde afuera. Se llenan los valores de
+`p1.x`, `p1 + p2`, `p1.distancia(p2)`, `p2.distancia(p1)` y `(p1 + p2).x`, con los
 `.0` que aparecen porque los literales entran como `Double`.

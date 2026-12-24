@@ -1,7 +1,7 @@
 /* reversaFold: la solución y la traza de los frames Ejercicio guiado: invertir
    una lista con foldLeft y Traza de reverse(List(1,2,3)) del deck
-   ListasParte2. El panel de código lleva reverse y la definición de foldLeft
-   del frame de implementación interna del mismo deck, que es la que marca los
+   ListasParte2. El panel de código lleva reverse y plegarIzq, el foldLeft
+   escrito como función aparte del mismo deck, que es la que marca los
    pasos. La simulación reproduce la tabla del deck: con List(1,2,3) el
    acumulador pasa por List(), List(1), List(2, 1) y List(3, 2, 1). */
 (function () {
@@ -43,10 +43,11 @@
     { num: null, txt: "def reverse[T](xs: List[T]): List[T] =" },
     { num: 2, txt: "  (xs foldLeft List[T]())((acc, x) => x :: acc)", bloque: 1 },
     { num: null, txt: "" },
-    { num: null, txt: "def foldLeft[U](z: U)(op: (U, T) => U): U = this match {" },
-    { num: 5, txt: "  case Nil     => z", bloque: 2 },
-    { num: 6, txt: "  case x :: xs => (xs foldLeft op(z, x))(op)", bloque: 3 },
-    { num: null, txt: "}" }
+    { num: null, txt: "def plegarIzq[T, U](lst: List[T])(z: U)(op: (U, T) => U): U =" },
+    { num: null, txt: "  lst match {" },
+    { num: 6, txt: "    case Nil     => z", bloque: 2 },
+    { num: 7, txt: "    case x :: xs => plegarIzq(xs)(op(z, x))(op)", bloque: 3 },
+    { num: null, txt: "  }" }
   ];
 
   /* ── La simulación: un paso por cada vuelta de foldLeft ──────────── */
@@ -66,7 +67,7 @@
     function vuelta(xs, acc, n) {
       var x, nuevo;
       if (xs.length === 0) {
-        anotar(5, {
+        anotar(6, {
           paso: n, operacion: "no queda elemento, devuelve el acumulador",
           acc: textoLista(acc), porRecorrer: "List()", vistos: n,
           devuelve: textoLista(acc)
@@ -75,7 +76,7 @@
       }
       x = xs[0];
       nuevo = [x].concat(acc);
-      anotar(6, {
+      anotar(7, {
         paso: n + 1, x: x,
         operacion: x + " :: " + textoLista(acc),
         acc: textoLista(nuevo), porRecorrer: textoLista(xs.slice(1)),
@@ -95,7 +96,7 @@
   /* La tabla del deck, con una fila por paso. */
   function filasDeTabla(lista) {
     return simular(lista)
-      .filter(function (p) { return p.linea === 2 || p.linea === 6; })
+      .filter(function (p) { return p.linea === 2 || p.linea === 7; })
       .map(function (p) {
         return {
           paso: p.paso,

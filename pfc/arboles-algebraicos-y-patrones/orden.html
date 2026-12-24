@@ -87,9 +87,9 @@
         <table id="tabla-comparacion"></table>
       </div>
       <p class="nota">La columna de la derecha dice qué caso atrapó el valor en
-      cada orden. El archivo con las dos líneas intercambiadas compila sin que
-      el compilador escriba nada: ningún mensaje señala que <code>case 0</code>
-      quedó tapado.</p>
+      cada orden. El archivo con las dos líneas intercambiadas compila, y
+      el compilador de Scala 3.9.0 marca la línea de <code>case 0</code> con el
+      aviso <code>Unreachable case</code>: ese patrón quedó tapado.</p>
     </div>
   </div>
 
@@ -123,9 +123,10 @@
     <code>case Nil</code> antes del de la cabeza.</p>
     <p>De ahí sale la forma práctica de escribir un <code>match</code>: los
     casos específicos primero, el comodín al final, y cuando dos patrones se
-    solapan, el más estrecho arriba. El cambio de orden de este ejemplo compiló
-    sin un solo mensaje, así que el orden se revisa leyendo el
-    <code>match</code>.</p>
+    solapan, el más estrecho arriba. Con el cambio de orden de este ejemplo el
+    programa compila y corre, y el cero responde <code>entero: 0</code>. El
+    aviso <code>Unreachable case</code> dice qué línea quedó sin uso; cuál va
+    primero se decide leyendo el <code>match</code>.</p>
   </div>
 </div>
 <script src="orden.js"></script>

@@ -45,9 +45,9 @@
       que: "lee el campo de la cabecera" },
     { expr: "p1 + p2", tipo: "Punto", esperado: comoTexto(SUMA),
       que: "el método +, y el toString del resultado" },
-    { expr: "p1 distancia p2", tipo: "Double", esperado: textoDouble(distancia(P1, P2)),
+    { expr: "p1.distancia(p2)", tipo: "Double", esperado: textoDouble(distancia(P1, P2)),
       que: "dx y dy desde p1" },
-    { expr: "p2 distancia p1", tipo: "Double", esperado: textoDouble(distancia(P2, P1)),
+    { expr: "p2.distancia(p1)", tipo: "Double", esperado: textoDouble(distancia(P2, P1)),
       que: "dx y dy desde p2" },
     { expr: "(p1 + p2).x", tipo: "Double", esperado: textoDouble(mas(P1, P2).x),
       que: "el + otra vez, y después el campo x" },
@@ -113,30 +113,30 @@
       nota: "El REPL escribe el resultado con toString: " + comoTexto(SUMA)
         + ", de tipo Punto." });
 
-    paso({ linea: 3, fila: 2, evaluando: "p1 distancia p2",
-      nota: "p1 distancia p2 es p1.distancia(p2): el x de adentro es el de p1, y p.x es "
+    paso({ linea: 3, fila: 2, evaluando: "p1.distancia(p2)",
+      nota: "En p1.distancia(p2) el x de adentro es el de p1, y p.x es "
         + "el de p2." });
-    paso({ linea: 4, fila: 2, dx: dxA, evaluando: "p1 distancia p2",
+    paso({ linea: 4, fila: 2, dx: dxA, evaluando: "p1.distancia(p2)",
       nota: "dx = " + textoDouble(P1.x) + " - " + textoDouble(P2.x) + " = "
         + textoDouble(dxA) + "." });
-    paso({ linea: 5, fila: 2, dx: dxA, dy: dyA, evaluando: "p1 distancia p2",
+    paso({ linea: 5, fila: 2, dx: dxA, dy: dyA, evaluando: "p1.distancia(p2)",
       nota: "dy = " + textoDouble(P1.y) + " - " + textoDouble(P2.y) + " = "
         + textoDouble(dyA) + "." });
     paso({ linea: 6, fila: 2, dx: dxA, dy: dyA, cierra: 2,
-      valor: textoDouble(distancia(P1, P2)), evaluando: "p1 distancia p2",
+      valor: textoDouble(distancia(P1, P2)), evaluando: "p1.distancia(p2)",
       nota: "math.sqrt(" + textoDouble(dxA * dxA) + " + " + textoDouble(dyA * dyA) + ") = "
         + textoDouble(distancia(P1, P2)) + "." });
 
-    paso({ linea: 3, fila: 3, evaluando: "p2 distancia p1",
+    paso({ linea: 3, fila: 3, evaluando: "p2.distancia(p1)",
       nota: "La misma llamada al revés: ahora el x de adentro es el de p2, y p.x es el de p1." });
-    paso({ linea: 4, fila: 3, dx: dxB, evaluando: "p2 distancia p1",
+    paso({ linea: 4, fila: 3, dx: dxB, evaluando: "p2.distancia(p1)",
       nota: "dx = " + textoDouble(P2.x) + " - " + textoDouble(P1.x) + " = " + textoDouble(dxB)
         + ", el opuesto del anterior." });
-    paso({ linea: 5, fila: 3, dx: dxB, dy: dyB, evaluando: "p2 distancia p1",
+    paso({ linea: 5, fila: 3, dx: dxB, dy: dyB, evaluando: "p2.distancia(p1)",
       nota: "dy = " + textoDouble(P2.y) + " - " + textoDouble(P1.y) + " = "
         + textoDouble(dyB) + "." });
     paso({ linea: 6, fila: 3, dx: dxB, dy: dyB, cierra: 3,
-      valor: textoDouble(distancia(P2, P1)), evaluando: "p2 distancia p1",
+      valor: textoDouble(distancia(P2, P1)), evaluando: "p2.distancia(p1)",
       nota: "Los cuadrados borran el signo: " + textoDouble(dxB * dxB) + " + "
         + textoDouble(dyB * dyB) + " es la misma suma de antes, y la raíz da "
         + textoDouble(distancia(P2, P1)) + "." });

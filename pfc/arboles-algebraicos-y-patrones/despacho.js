@@ -516,7 +516,7 @@
       if (b.getAttribute("data-razon") === "ok") {
         b.className = "primario";
         v.className = "veredicto bien";
-        v.textContent = "Eso es. La llamada se escribe una sola vez, izq pertenece x, y el " +
+        v.textContent = "Eso es. La llamada se escribe una sola vez, izq.pertenece(x), y el " +
           "cuerpo que corre lo aporta el objeto que esté en izq en ese momento: si es un " +
           "NoVacio, la cadena de comparaciones; si es Vacio, el false.";
         document.getElementById("carta-cierre").classList.remove("bloqueado");

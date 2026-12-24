@@ -40,7 +40,7 @@ Las diez repeticiones de `measure` en barras, con las dos primeras en otro
 color, y la misma vista para la corrida envuelta en
 `withWarmer(new Warmer.Default)`. Las cuatro etapas de la JVM explican el
 desfase, el descarte del peor diez por ciento se queda corto cuando los
-atípicos son dos, y los tres warmers se reparten tres situaciones distintas,
+atípicos son dos, y los dos warmers se reparten tres situaciones distintas,
 incluida la que el calentamiento borra: el arranque en frío. Cierra con la
 decisión de repartir o no un cálculo cuyo secuencial ya se midió en
 microsegundos.
