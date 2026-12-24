@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elegir líder con el algoritmo del matón</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Elegir líder con el algoritmo del matón</h1>
+  <p class="intro">Cinco procesos con identificadores del 1 al 5, y gana el vivo con el número más
+  alto. Aquí se siguen los mensajes de una elección, se cuentan según quién la empiece y se ve qué
+  pasa cuando el silencio no era una caída.</p>
+
+  <div class="carta">
+    <h2>1. Se cae el 5 y lo nota el 2</h2>
+    <ul style="margin-top:0">
+      <li>Quien nota el silencio del líder envía <code>ELECCIÓN</code> a todos los mayores que él.</li>
+      <li>Quien recibe <code>ELECCIÓN</code> contesta <code>OK</code> y empieza su propia elección,
+      si no la había empezado.</li>
+      <li>Si alguien le contesta <code>OK</code>, se retira. Si vence el plazo y nadie contestó, es
+      el líder y envía <code>COORDINADOR</code> a los demás.</li>
+    </ul>
+    <div class="secuencia" id="fichas-maton"></div>
+    <div class="codigo" id="traza-maton"></div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-paso" class="primario">Siguiente línea</button>
+      <button id="btn-reiniciar">Volver al inicio</button>
+      <span class="progreso" id="progreso-maton"></span>
+    </div>
+    <div id="pregunta-ok" hidden>
+      <p style="margin-top:1rem;margin-bottom:0.3rem">Al 2 le acaba de llegar el <code>OK</code>
+      del 3. ¿Qué hace?</p>
+      <div class="opciones" id="op-ok">
+        <button data-op="lider">Declara líder al 3, que fue quien le contestó</button>
+        <button data-op="correcta">Se retira y espera el anuncio del ganador</button>
+        <button data-op="insiste">Le insiste al 5 hasta que venza el plazo</button>
+        <button data-op="sigue">Espera los <code>OK</code> del 4 y del 5 para escoger al mayor</button>
+      </div>
+      <div id="ver-ok" class="veredicto"></div>
+    </div>
+    <div class="nota">La traza es la de <code>python maton.py</code>. Las tres últimas líneas las
+    escriben procesos distintos y su orden puede cambiar entre corridas.</div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Cuántos mensajes cuesta</h2>
+    <div class="fila-n">
+      <label>El primero que lo nota es:</label>
+      <span class="presets">
+        <button data-inicia="4">el 4</button>
+        <button data-inicia="3">el 3</button>
+        <button data-inicia="2">el 2</button>
+        <button data-inicia="1">el 1</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿Cuántos mensajes <code>ELECCIÓN</code> se envían en total,
+    contando los que van al 5?</b></div>
+    <div class="opciones" id="op-mensajes"></div>
+    <div id="ver-mensajes" class="veredicto"></div>
+    <div class="envoltura-tabla" style="margin-top:0.7rem">
+      <table>
+        <thead><tr><th>Lo nota</th><th><code>ELECCIÓN</code></th><th><code>OK</code></th><th><code>COORDINADOR</code></th><th>Líder</th></tr></thead>
+        <tbody id="cuerpo-mensajes"></tbody>
+      </table>
+    </div>
+    <div class="alerta" id="nota-peor" hidden>El peor caso es que lo note el de número más bajo: con
+    n procesos son n(n − 1)/2 mensajes <code>ELECCIÓN</code>. Con 5 son 10, y con 50 son
+    1225.</div>
+  </div>
+
+  <div class="carta">
+    <h2>3. El 5 va y vuelve</h2>
+    <p style="margin-top:0;margin-bottom:0.3rem">El 4 es el líder. El 5 arranca otra vez. ¿Qué
+    ocurre?</p>
+    <div class="opciones" id="op-vuelve">
+      <button data-op="sigue">Nada: el 4 sigue hasta que falle</button>
+      <button data-op="vota">Los cinco votan entre el 4 y el 5</button>
+      <button data-op="correcta">Hace su elección y recupera el puesto</button>
+      <button data-op="dos">Quedan dos líderes hasta la próxima caída</button>
+    </div>
+    <div id="ver-vuelve" class="veredicto"></div>
+    <p style="margin-top:1rem">El equipo del 5 tiene una fuente dañada: se apaga seis veces en una
+    hora y todas las veces vuelve a arrancar en esa misma hora.</p>
+    <div><b>¿Cuántas veces cambia de líder el grupo en esa hora?</b></div>
+    <div class="opciones" id="op-cambios"></div>
+    <div id="ver-cambios" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. La red se parte y nadie se cayó</h2>
+    <div class="fila-n">
+      <label>Grupos:</label>
+      <span class="presets" id="presets-red"></span>
+    </div>
+    <p style="margin-bottom:0.3rem">El 5 era el líder. En cada lado, el de número más bajo empieza
+    una elección.</p>
+    <div><b>¿Quién queda de líder con el algoritmo tal como está?</b></div>
+    <div class="opciones" id="op-partida"></div>
+    <div id="ver-partida" class="veredicto"></div>
+    <div id="caja-partida" hidden>
+      <div class="codigo" id="traza-partida" style="margin-top:0.7rem"></div>
+      <div style="margin-top:1rem"><b>Se agrega una regla: solo se declara líder quien alcance, con
+      él, a tres de los cinco. ¿Quién queda ahora?</b></div>
+      <div class="opciones" id="op-regla"></div>
+      <div id="ver-regla" class="veredicto"></div>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Para resolver a mano</h2>
+    <p style="margin-top:0">Son siete procesos, el 7 es el líder y se cae. Lo notan a la vez el 1 y
+    el 4. Escriba todos los mensajes <code>ELECCIÓN</code> y cuéntelos. Después diga qué pasa si
+    el 6 se cae justo después de contestar <code>OK</code>.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="maton.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

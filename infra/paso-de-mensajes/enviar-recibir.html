@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviar, recibir y esperar</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Enviar, recibir y esperar</h1>
+  <p class="intro">Dos procesos de MPI no comparten memoria: el dato pasa de uno a otro porque
+  el dueño lo envía y el otro lo recibe. Aquí se sigue esa corrida línea por línea, se calcula
+  cuánto se queda esperando cada proceso y se ve qué pasa cuando la etiqueta no coincide.</p>
+
+  <div class="carta">
+    <h2>1. Un archivo, cuatro procesos</h2>
+    <div class="codigo">
+      <div class="linea"><span class="num">1</span><span class="txt">MPI_Comm_rank(MPI_COMM_WORLD, &amp;rango);</span></div>
+      <div class="linea"><span class="num">2</span><span class="txt">MPI_Comm_size(MPI_COMM_WORLD, &amp;total);</span></div>
+      <div class="linea"><span class="num">3</span><span class="txt">std::printf("soy el rango %d de %d\n", rango, total);</span></div>
+    </div>
+    <p style="margin-bottom:0.3rem">Se arranca con <code>mpirun -np 4 ./hola</code>. ¿Qué
+    aparece en la pantalla?</p>
+    <div class="opciones" id="op-hola">
+      <button data-op="uno">Una línea, la del rango 0, que es el que imprime</button>
+      <button data-op="orden">Cuatro líneas, siempre en el orden 0, 1, 2 y 3</button>
+      <button data-op="correcta">Cuatro líneas, en un orden que cambia entre corridas</button>
+      <button data-op="igual">Cuatro líneas iguales, porque el archivo es el mismo</button>
+    </div>
+    <div id="ver-hola" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>2. La corrida, paso a paso</h2>
+    <div class="codigo">
+      <div class="linea" id="lin-1"><span class="num">1</span><span class="txt">if (rango == 0) {</span></div>
+      <div class="linea" id="lin-2"><span class="num">2</span><span class="txt">  while (MPI_Wtime() - t0 &lt; 2) {}   // dos segundos ocupado</span></div>
+      <div class="linea" id="lin-3"><span class="num">3</span><span class="txt">  dato = 42;</span></div>
+      <div class="linea" id="lin-4"><span class="num">4</span><span class="txt">  MPI_Send(&amp;dato, 1, MPI_INT, 1, 7, MPI_COMM_WORLD);</span></div>
+      <div class="linea" id="lin-5"><span class="num">5</span><span class="txt">} else {</span></div>
+      <div class="linea" id="lin-6"><span class="num">6</span><span class="txt">  MPI_Recv(&amp;dato, 1, MPI_INT, 0, 7, MPI_COMM_WORLD, MPI_STATUS_IGNORE);</span></div>
+      <div class="linea" id="lin-7"><span class="num">7</span><span class="txt">}</span></div>
+    </div>
+    <div class="botones" style="margin-top:0.7rem">
+      <button id="btn-paso" class="primario">Siguiente paso</button>
+      <button id="btn-reiniciar">Volver al inicio</button>
+      <span class="progreso" id="progreso-corrida"></span>
+    </div>
+    <div class="envoltura-tabla" style="margin-top:0.6rem">
+      <table>
+        <thead><tr><th>Segundo</th><th>Rango 0</th><th><code>dato</code> en 0</th><th>Rango 1</th><th><code>dato</code> en 1</th></tr></thead>
+        <tbody id="cuerpo-corrida"></tbody>
+      </table>
+    </div>
+    <div id="pregunta-copia" hidden>
+      <p style="margin-top:1rem;margin-bottom:0.3rem">Después del envío, el rango 0 escribe
+      <code>dato = 50</code>. ¿Cuánto vale <code>dato</code> en el rango 1?</p>
+      <div class="opciones" id="op-copia">
+        <button data-op="correcta">42: recibió una copia</button>
+        <button data-op="cincuenta">50: los dos leen la misma variable</button>
+        <button data-op="depende">42 o 50, según cuál proceso llegue primero</button>
+        <button data-op="cero">0, hasta que el rango 0 vuelva a enviar</button>
+      </div>
+      <div id="ver-copia" class="veredicto"></div>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Quién espera a quién</h2>
+    <p style="margin-top:0">Ahora los dos trabajan antes del mensaje. El rango 0 calcula, envía un
+    entero y sigue. El rango 1 hace lo suyo y después llama a <code>MPI_Recv</code>.</p>
+    <div class="fila-n">
+      <label>El rango 0 calcula:</label>
+      <span class="presets">
+        <button data-cero="2">2 s</button>
+        <button data-cero="4">4 s</button>
+      </span>
+    </div>
+    <div class="fila-n" style="margin-top:0.5rem">
+      <label>El rango 1 trabaja antes:</label>
+      <span class="presets">
+        <button data-uno="1">1 s</button>
+        <button data-uno="3">3 s</button>
+        <button data-uno="6">6 s</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿En qué segundo sale el rango 1 de <code>MPI_Recv</code>?</b></div>
+    <div class="opciones" id="op-salida"></div>
+    <div id="ver-salida" class="veredicto"></div>
+    <div id="caja-gantt" hidden>
+      <div id="panel-gantt" style="margin-top:0.8rem"></div>
+      <div class="chips" id="chips-espera" style="margin-top:0.6rem"></div>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>4. La etiqueta que no coincide</h2>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="num">0</span><span class="txt">MPI_Send(&amp;dato, 1, MPI_INT, 1, 8, MPI_COMM_WORLD);</span></div>
+      <div class="linea bloque-1"><span class="num">0</span><span class="txt">std::printf("0: envié\n");</span></div>
+      <div class="linea bloque-2"><span class="num">1</span><span class="txt">MPI_Recv(&amp;dato, 1, MPI_INT, 0, 7, MPI_COMM_WORLD, MPI_STATUS_IGNORE);</span></div>
+      <div class="linea bloque-2"><span class="num">1</span><span class="txt">std::printf("1: recibí\n");</span></div>
+    </div>
+    <p style="margin-bottom:0.3rem">El número de la izquierda es el rango que ejecuta la línea. El
+    0 envía con la etiqueta 8 y el 1 pide la 7. ¿Qué pasa?</p>
+    <div class="opciones" id="op-etiqueta">
+      <button data-op="igual">Imprimen los dos: solo hay un mensaje y es el que el 1 recibe</button>
+      <button data-op="correcta">Sale <code>0: envié</code> y el programa no termina</button>
+      <button data-op="error">MPI detecta la diferencia y aborta con un mensaje de error</button>
+      <button data-op="nada">No sale nada: el 0 tampoco pasa de <code>MPI_Send</code></button>
+    </div>
+    <div id="ver-etiqueta" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Recoger tres resultados</h2>
+    <p style="margin-top:0">El rango 0 les encargó una cuenta a otros tres y recoge los
+    resultados en orden: recibe del 1, después del 2 y después del 3. El 1 tarda 6 segundos, el
+    2 tarda 1 y el 3 tarda 2.</p>
+    <div><b>¿En qué segundo tiene el rango 0 los tres resultados?</b></div>
+    <div class="opciones" id="op-tres"></div>
+    <div id="ver-tres" class="veredicto"></div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">¿Cuántos resultados ha podido usar el rango
+    0 en el segundo 3?</p>
+    <div class="opciones" id="op-usados">
+      <button data-op="dos">Dos, los del 2 y el 3, que ya terminaron</button>
+      <button data-op="uno">Uno, el del 2, que fue el primero en llegar</button>
+      <button data-op="tres">Los tres, porque los encargos corren a la vez</button>
+      <button data-op="correcta">Ninguno: sigue detenido en el primer <code>MPI_Recv</code></button>
+    </div>
+    <div id="ver-usados" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>6. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Escriba un programa en el que un entero sale del rango 0 con valor
+    100, pasa por el 1, el 2 y el 3, y vuelve al 0. Cada proceso le suma su rango antes de
+    pasarlo. Diga qué valor va a imprimir el rango 0 y en qué línea está detenido cada uno de los
+    otros mientras espera, y después córralo.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="enviar-recibir.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

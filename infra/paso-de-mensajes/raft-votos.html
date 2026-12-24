@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raft: términos y votos</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Raft: términos y votos</h1>
+  <p class="intro">En Raft cada elección lleva un número, el término, y un candidato necesita los
+  votos de la mayoría. Aquí se decide voto por voto con la función de <code>raft.py</code>, se sigue
+  la primera elección y se calcula quién puede ganar después de una partición.</p>
+
+  <div class="carta">
+    <h2>1. ¿Se le da el voto?</h2>
+    <div class="codigo">
+      <div class="linea"><span class="num">1</span><span class="txt">def conceder(estado, termino, candidato, su_registro):</span></div>
+      <div class="linea bloque-1"><span class="num">2</span><span class="txt">    if termino &lt; estado["termino"]:</span></div>
+      <div class="linea bloque-1"><span class="num">3</span><span class="txt">        return False</span></div>
+      <div class="linea bloque-2"><span class="num">4</span><span class="txt">    if estado["voto"] not in (None, candidato):</span></div>
+      <div class="linea bloque-2"><span class="num">5</span><span class="txt">        return False</span></div>
+      <div class="linea bloque-3"><span class="num">6</span><span class="txt">    return al_dia(su_registro) >= al_dia(estado["registro"])</span></div>
+    </div>
+    <p>Antes de llamar a <code>conceder</code>, un nodo que ve un término mayor que el suyo lo adopta
+    y borra el voto que tenía. <code>al_dia</code> compara primero el término de la última entrada y,
+    si empatan, el largo del registro. Aquí un registro se escribe con el término de cada entrada:
+    <code>[1, 1, 2]</code> son tres, y la última es del término 2.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>El votante</th><th>La petición</th><th>¿Vota?</th><th>Por qué</th></tr></thead>
+        <tbody id="cuerpo-votos"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-votos">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-votos"></span>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>2. La primera elección</h2>
+    <p style="margin-top:0">Cinco procesos arrancan como seguidores. Cada uno sortea un plazo entre
+    0,6 y 1,2 s, y al nodo 0 se le vence primero.</p>
+    <div class="codigo" id="traza-eleccion"></div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-paso" class="primario">Siguiente línea</button>
+      <button id="btn-reiniciar">Volver al inicio</button>
+      <span class="progreso" id="progreso-eleccion"></span>
+    </div>
+    <div class="chips" id="chips-votos" style="margin-top:0.6rem"></div>
+    <div style="margin-top:0.8rem"><b>¿Cuántos votos de otros nodos le bastan al 0 para ser
+    líder?</b></div>
+    <div class="opciones" id="op-bastan"></div>
+    <div id="ver-bastan" class="veredicto"></div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">¿Para qué se sortea el plazo, en vez de darles a
+    todos el mismo?</p>
+    <div class="opciones" id="op-sorteo">
+      <button data-op="correcta">Para que casi nunca se postulen dos a la vez y se repartan los votos</button>
+      <button data-op="justo">Para que todos los nodos tengan la misma oportunidad de mandar</button>
+      <button data-op="rapido">Para que gane el nodo con el equipo más rápido de los cinco</button>
+      <button data-op="seguro">Para que no pueda haber dos líderes en el mismo término</button>
+    </div>
+    <div id="ver-sorteo" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Dos candidatos a la vez</h2>
+    <p style="margin-top:0">El nodo 4 está caído. A los nodos 0 y 3 se les vence el plazo casi al
+    mismo tiempo y los dos se postulan para el término 5. El 1 vota por el 0 y el 2 vota por el
+    3.</p>
+    <p style="margin-bottom:0.3rem">¿Cómo sigue?</p>
+    <div class="opciones" id="op-empate">
+      <button data-op="menor">Gana el 0, porque su identificador es menor</button>
+      <button data-op="dos">Los dos quedan de líderes, cada uno con su voto</button>
+      <button data-op="cambian">El 1 y el 2 vuelven a votar en el término 5</button>
+      <button data-op="correcta">Nadie gana, y luego se vota en el término 6</button>
+    </div>
+    <div id="ver-empate" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. ¿Quién puede ganar después del corte?</h2>
+    <p style="margin-top:0">La red estuvo partida. El lado de 0 y 1 se quedó con el líder viejo y
+    anotó <code>x=5</code> en el término 1. El otro lado eligió líder y confirmó <code>x=8</code> en
+    el término 2. Vuelve la red. Suponga que todos ya vieron el término 2 y que uno de los nodos se
+    postula para el 3 antes de que el líder les mande su registro.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Nodos</th><th>Registro</th></tr></thead>
+        <tbody>
+          <tr><td>0 y 1</td><td><code>[1, 1]</code>: x=3, x=5</td></tr>
+          <tr><td>2, 3 y 4</td><td><code>[1, 2]</code>: x=3, x=8</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fila-n" style="margin-top:0.7rem">
+      <label>Se postula:</label>
+      <span class="presets">
+        <button data-candidato="1">el 1</button>
+        <button data-candidato="3">el 3</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿Cuántos votos junta, contando el suyo?</b></div>
+    <div class="opciones" id="op-junta"></div>
+    <div id="ver-junta" class="veredicto"></div>
+    <div class="secuencia" id="fichas-junta"></div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">¿Qué se perdería si los nodos votaran por
+    cualquiera que lo pida, sin mirar el registro?</p>
+    <div class="opciones" id="op-sinmirar">
+      <button data-op="mayoria">La garantía de que haya un solo líder por término</button>
+      <button data-op="correcta">Escrituras ya confirmadas, como <code>x=8</code></button>
+      <button data-op="tiempo">Tiempo, porque habría más elecciones empatadas</button>
+      <button data-op="nada">Nada: el líder nuevo le pide a los demás lo que le falte</button>
+    </div>
+    <div id="ver-sinmirar" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Para resolver a mano</h2>
+    <p style="margin-top:0">Los registros de cinco nodos son <code>[1, 1, 2]</code>,
+    <code>[1, 1]</code>, <code>[1, 1, 1, 1]</code>, <code>[1, 1, 2, 2]</code> y <code>[1]</code>.
+    Todos van en el término 2 y nadie ha votado en el 3. Diga cuáles pueden ganar la elección del
+    término 3 y con cuántos votos. ¿Cambia la respuesta si se cae el cuarto?</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="raft-votos.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

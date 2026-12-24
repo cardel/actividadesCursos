@@ -57,7 +57,7 @@ tabla no existe para quien busca.
 
 ## Catálogo
 
-Son 527 actividades. El enlace lleva al archivo; para verlas funcionando hay que
+Son 536 actividades. El enlace lleva al archivo; para verlas funcionando hay que
 abrirlas desde el sitio de notas, porque el enlace de vuelta usa el referente.
 
 ### Árboles y Grafos — `ayg-puj`
@@ -471,6 +471,7 @@ abrirlas desde el sitio de notas, porque el enlace de vuelta usa el referente.
 | `introduccion-programacion-paralela` | [`amdahl`](infra/introduccion-programacion-paralela/amdahl.html) | el techo de una paralelización |
 |  | [`dependencias`](infra/introduccion-programacion-paralela/dependencias.html) | cuándo dejan de servir los procesadores |
 |  | [`falso`](infra/introduccion-programacion-paralela/falso.html) | la línea que va y viene |
+|  | [`flynn`](infra/introduccion-programacion-paralela/flynn.html) | instrucciones distintas a la vez y sobre cuántos datos |
 |  | [`localidad`](infra/introduccion-programacion-paralela/localidad.html) | la misma matriz, dos recorridos |
 |  | [`walls`](infra/introduccion-programacion-paralela/walls.html) | por qué la frecuencia dejó de subir |
 | `kubernetes` | [`actualizacion`](infra/kubernetes/actualizacion.html) | el techo, el piso y la traza de los ocho pasos |
@@ -491,6 +492,14 @@ abrirlas desde el sitio de notas, porque el enlace de vuelta usa el referente.
 |  | [`reduccion`](infra/openmp-cpp/reduccion.html) | Tres escrituras de la misma reducción en OpenMP |
 |  | [`reparto`](infra/openmp-cpp/reparto.html) | schedule y regiones anidadas |
 |  | [`variables`](infra/openmp-cpp/variables.html) | shared, private y firstprivate |
+| `paso-de-mensajes` | [`cruce`](infra/paso-de-mensajes/cruce.html) | dos envíos que se cruzan y el búfer que esconde el problema |
+|  | [`enviar-recibir`](infra/paso-de-mensajes/enviar-recibir.html) | quién espera a quién en un envío |
+|  | [`latidos`](infra/paso-de-mensajes/latidos.html) | el plazo de espera y el nodo que calla |
+|  | [`maton`](infra/paso-de-mensajes/maton.html) | la elección mensaje por mensaje y la red partida |
+|  | [`mayoria`](infra/paso-de-mensajes/mayoria.html) | cuántos nodos deciden y cuántos pueden caer |
+|  | [`raft-registro`](infra/paso-de-mensajes/raft-registro.html) | qué escritura queda confirmada |
+|  | [`raft-votos`](infra/paso-de-mensajes/raft-votos.html) | a quién se le da el voto en cada término |
+|  | [`reparto`](infra/paso-de-mensajes/reparto.html) | qué tramo calcula cada proceso y cuánto cuesta enviarlo |
 | `profiling-linux` | [`cache`](infra/profiling-linux/cache.html) | Contar los fallos de caché con Valgrind |
 |  | [`contadores`](infra/profiling-linux/contadores.html) | Los contadores del procesador |
 |  | [`dosprogramas`](infra/profiling-linux/dosprogramas.html) | Dos programas que hacen la misma cuenta |

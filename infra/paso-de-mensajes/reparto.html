@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quién calcula qué parte y cuánto cuesta enviarla</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Quién calcula qué parte y cuánto cuesta enviarla</h1>
+  <p class="intro">Repartir una suma entre procesos tiene tres piezas: qué tramo le toca a cada
+  rango, cómo se juntan los parciales y cuánto tarda en viajar lo que se reparte. La tercera
+  decide si vale la pena.</p>
+
+  <div class="carta">
+    <h2>1. El tramo sale del rango</h2>
+    <div class="codigo">
+      <div class="linea"><span class="num">1</span><span class="txt">long desde = n * rango / total;</span></div>
+      <div class="linea"><span class="num">2</span><span class="txt">long hasta = n * (rango + 1) / total;</span></div>
+      <div class="linea"><span class="num">3</span><span class="txt">for (long i = desde; i &lt; hasta; i++)   // suma los rectángulos del tramo</span></div>
+    </div>
+    <div class="fila-n" style="margin-top:0.7rem">
+      <label>n = 1000, procesos:</label>
+      <span class="presets">
+        <button data-total="4">4</button>
+        <button data-total="5">5</button>
+        <button data-total="3">3</button>
+        <button data-total="6">6</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿Cuál es el último índice que calcula el rango 1?</b></div>
+    <div class="opciones" id="op-tramo"></div>
+    <div id="ver-tramo" class="veredicto"></div>
+    <div id="caja-tramos" hidden>
+      <div class="envoltura-tabla" style="margin-top:0.7rem">
+        <table>
+          <thead><tr><th>Rango</th><th>Primer índice</th><th>Último índice</th><th>Cuántos</th></tr></thead>
+          <tbody id="cuerpo-tramos"></tbody>
+        </table>
+      </div>
+      <div class="nota">Cada proceso hace esta cuenta con su propio rango, así que nadie le tiene
+      que avisar qué le toca.</div>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Repartir doce números y juntar la suma</h2>
+    <div class="codigo">
+      <div class="linea"><span class="num">1</span><span class="txt">if (rango == 0) v = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};</span></div>
+      <div class="linea"><span class="num">2</span><span class="txt">int k = 12 / total;</span></div>
+      <div class="linea"><span class="num">3</span><span class="txt">MPI_Scatter(v.data(), k, MPI_INT, mio.data(), k, MPI_INT, 0, MPI_COMM_WORLD);</span></div>
+      <div class="linea"><span class="num">4</span><span class="txt">int parcial = 0, suma = 0;</span></div>
+      <div class="linea"><span class="num">5</span><span class="txt">for (int i = 0; i &lt; k; i++) parcial += mio[i];</span></div>
+      <div class="linea"><span class="num">6</span><span class="txt">MPI_Reduce(&amp;parcial, &amp;suma, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);</span></div>
+    </div>
+    <div class="fila-n" style="margin-top:0.7rem">
+      <label>Procesos:</label>
+      <span class="presets">
+        <button data-partes="4">4</button>
+        <button data-partes="3">3</button>
+        <button data-partes="6">6</button>
+        <button data-partes="5">5</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿Cuánto vale <code>suma</code> en el rango 0 al final?</b></div>
+    <div class="opciones" id="op-suma"></div>
+    <div id="ver-suma" class="veredicto"></div>
+    <div id="caja-partes" hidden>
+      <div class="envoltura-tabla" style="margin-top:0.7rem">
+        <table>
+          <thead><tr><th>Rango</th><th>Recibe</th><th>Parcial</th></tr></thead>
+          <tbody id="cuerpo-partes"></tbody>
+        </table>
+      </div>
+    </div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">Con cuatro procesos, el rango 2 también
+    imprime su <code>suma</code> después de la línea 6. ¿Qué sale?</p>
+    <div class="opciones" id="op-otro">
+      <button data-op="total">78, porque <code>MPI_Reduce</code> lo llaman todos</button>
+      <button data-op="correcta">0, el valor con que la declaró</button>
+      <button data-op="parcial">24, la suma de su propio tramo</button>
+      <button data-op="acumulado">45, lo que suman los rangos 0, 1 y 2</button>
+    </div>
+    <div id="ver-otro" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Dos sumas, dos resultados</h2>
+    <p style="margin-top:0">La primera es el área que da π, con mil millones de rectángulos. La
+    segunda suma 96 millones de <code>double</code> que están en el rango 0. Las dos se
+    midieron en un equipo de seis núcleos.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Con 6 procesos</th><th>Secuencial</th><th>Repartida</th><th>Speedup</th></tr></thead>
+        <tbody id="cuerpo-medidas"></tbody>
+      </table>
+    </div>
+    <p style="margin-bottom:0.3rem">De los 120,3 ms de la segunda, 104,7 se van en
+    <code>MPI_Scatter</code>.</p>
+    <div><b>¿Qué parte del tiempo repartido es solo repartir?</b></div>
+    <div class="opciones" id="op-parte"></div>
+    <div id="ver-parte" class="veredicto"></div>
+    <p style="margin-top:1rem">Ahora los procesos están en cuatro equipos, uno en cada uno, y el
+    vector viaja por la red. El rango 0 se queda con su tramo y envía los otros tres.</p>
+    <div class="fila-n">
+      <label>Red:</label>
+      <span class="presets">
+        <button data-red="1">1 Gbit/s</button>
+        <button data-red="10">10 Gbit/s</button>
+        <button data-red="100">100 Gbit/s</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿Cuántos segundos tarda el envío, como mínimo?</b></div>
+    <div class="opciones" id="op-red"></div>
+    <div id="ver-red" class="veredicto"></div>
+    <div class="chips" id="chips-red" style="margin-top:0.7rem"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. ¿Se reparte o se deja en un equipo?</h2>
+    <p style="margin-top:0">Hay cuatro equipos unidos por una red de 1 Gbit/s. Decida en cada caso
+    si repartir el trabajo entre los cuatro termina antes que hacerlo en uno solo.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Trabajo</th><th>Decisión</th><th>La cuenta</th></tr></thead>
+        <tbody id="cuerpo-casos"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-reiniciar">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-casos"></span>
+    </div>
+    <div class="alerta" id="nota-casos" hidden>Un <code>double</code> son 64 bits, y a 1 Gbit/s
+    tarda 64 ns en llegar. Si procesarlo cuesta menos que eso, enviarlo cuesta más que
+    hacer la cuenta donde está.</div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Para resolver en la máquina</h2>
+    <p style="margin-top:0">Con cinco procesos, el programa de la segunda parte deja números sin
+    sumar. Reescríbalo sin <code>MPI_Scatter</code>: cada rango calcula su tramo con las dos
+    líneas de la primera parte y el rango 0 le envía a cada uno el suyo con
+    <code>MPI_Send</code>. El total tiene que ser 78 con cualquier cantidad de procesos entre 1 y
+    12.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="reparto.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

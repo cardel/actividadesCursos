@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La taxonomía de Flynn</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>La taxonomía de Flynn</h1>
+  <p class="intro">Dos preguntas clasifican una máquina: cuántas instrucciones distintas ejecuta a la
+  vez y sobre cuántos datos trabaja. La casilla dice cómo se programa: vectorizando un ciclo, con hilos
+  o con mensajes.</p>
+
+  <div class="carta">
+    <h2>1. Las dos preguntas</h2>
+    <div class="fila-n">
+      <label>Instrucciones distintas a la vez:</label>
+      <span class="presets">
+        <button data-instrucciones="1">una</button>
+        <button data-instrucciones="2">varias</button>
+      </span>
+    </div>
+    <div class="fila-n" style="margin-top:0.5rem">
+      <label>Datos a la vez:</label>
+      <span class="presets">
+        <button data-datos="1">uno</button>
+        <button data-datos="2">varios</button>
+      </span>
+    </div>
+    <div class="envoltura-tabla" style="margin-top:0.7rem">
+      <table>
+        <thead><tr><th></th><th>Un dato</th><th>Varios datos</th></tr></thead>
+        <tbody id="cuerpo-casillas"></tbody>
+      </table>
+    </div>
+    <p id="texto-casilla" style="margin-bottom:0"></p>
+  </div>
+
+  <div class="carta">
+    <h2>2. ¿En qué casilla cae?</h2>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Caso</th><th>Casilla</th><th>Por qué</th></tr></thead>
+        <tbody id="cuerpo-casos"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-casos">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-casos"></span>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>3. El mismo ciclo en dos casillas</h2>
+    <p style="margin-top:0">Un polinomio de grado ocho evaluado en dieciséis millones de
+    <code>float</code>, con un solo hilo. La segunda versión calcula ocho <code>float</code> por
+    instrucción.</p>
+    <div class="codigo">
+      <div class="linea bloque-1"><span class="txt">$ g++ -std=c++17 -O2 -fno-tree-vectorize -Wall -Wextra poli.cpp -o poli_esc</span></div>
+      <div class="linea bloque-1"><span class="txt">$ ./poli_esc</span></div>
+      <div class="linea"><span class="txt">y[0] = 16.0039   40.9 ms</span></div>
+      <div class="linea bloque-2"><span class="txt">$ g++ -std=c++17 -O3 -march=native -Wall -Wextra poli.cpp -o poli_avx</span></div>
+      <div class="linea bloque-2"><span class="txt">$ ./poli_avx</span></div>
+      <div class="linea"><span class="txt">y[0] = 16.0039   9.5 ms</span></div>
+    </div>
+    <div style="margin-top:0.8rem"><b>¿Cuántas veces más rápida es la segunda?</b></div>
+    <div class="opciones" id="op-veces"></div>
+    <div id="ver-veces" class="veredicto"></div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">Ahora el ciclo vectorizado se reparte entre seis
+    núcleos. ¿En qué casilla queda?</p>
+    <div class="opciones" id="op-mezcla">
+      <button data-op="simd">Solo SIMD, porque la instrucción sigue siendo la misma en todos</button>
+      <button data-op="mimd">Solo MIMD, porque los hilos reemplazan a las instrucciones AVX</button>
+      <button data-op="correcta">En dos: MIMD entre los núcleos y SIMD dentro de cada uno</button>
+      <button data-op="misd">En MISD, porque seis núcleos evalúan el mismo polinomio</button>
+    </div>
+    <div id="ver-mezcla" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. La matriz que no cabe</h2>
+    <p style="margin-top:0;margin-bottom:0.3rem">Una matriz ocupa 200 GB. Hay cuatro equipos de 64 GB
+    de memoria y seis núcleos cada uno, unidos por una red. ¿Cómo se trabaja con ella?</p>
+    <div class="opciones" id="op-matriz">
+      <button data-op="correcta">MIMD de memoria distribuida: un trozo por equipo, y mensajes entre ellos</button>
+      <button data-op="compartida">MIMD de memoria compartida: 24 hilos, uno por núcleo, sobre la misma matriz</button>
+      <button data-op="simd">SIMD: con ocho datos por instrucción ocupa la octava parte de la memoria</button>
+      <button data-op="sisd">SISD: un equipo la recorre por partes y los otros tres quedan de reserva</button>
+    </div>
+    <div id="ver-matriz" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Para resolver por su cuenta</h2>
+    <p style="margin-top:0">Corra <code>lscpu</code> en su equipo y busque cuántos núcleos tiene y qué
+    extensiones vectoriales aparecen en <code>Flags</code>. Diga en qué casillas puede trabajar y
+    describa, para cada una, un ciclo que la aproveche y otro que no.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="flynn.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

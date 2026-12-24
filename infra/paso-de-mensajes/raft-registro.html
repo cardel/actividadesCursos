@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raft: qué escritura queda confirmada</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Raft: qué escritura queda confirmada</h1>
+  <p class="intro">El líder anota cada escritura, la copia a los demás y la confirma cuando está en
+  una mayoría. Aquí se sigue la corrida de <code>raft.py</code> con la red partida y se decide, copia
+  por copia, qué escritura sobrevive.</p>
+
+  <div class="carta">
+    <h2>1. Tres escrituras y un corte</h2>
+    <div class="botones">
+      <button id="btn-paso" class="primario">Siguiente momento</button>
+      <button id="btn-reiniciar">Volver al inicio</button>
+      <span class="progreso" id="progreso-raft"></span>
+    </div>
+    <p id="texto-raft" style="margin:0.6rem 0"></p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Nodo</th><th>Término</th><th>Papel</th><th>Registro</th></tr></thead>
+        <tbody id="cuerpo-raft"></tbody>
+      </table>
+    </div>
+    <div class="nota">Cada entrada lleva su término delante: <code>1: x=3</code> se anotó en el
+    término 1. En verde, las confirmadas.</div>
+    <div id="pregunta-cinco" hidden>
+      <p style="margin-top:1rem;margin-bottom:0.3rem">El líder viejo tiene <code>x=5</code> en dos
+      nodos de cinco. ¿Qué recibe el cliente que la pidió?</p>
+      <div class="opciones" id="op-cinco">
+        <button data-op="listo">La confirmación: el nodo 0 es el líder y ya la guardó</button>
+        <button data-op="mayoria">La confirmación: está en los dos nodos que contestan</button>
+        <button data-op="correcta">Nada: le falta una copia para tres y no la consigue</button>
+        <button data-op="rechazo">Un rechazo: el nodo 0 ya sabe que dejó de ser el líder</button>
+      </div>
+      <div id="ver-cinco" class="veredicto"></div>
+    </div>
+    <div id="pregunta-vuelve" hidden>
+      <p style="margin-top:1rem;margin-bottom:0.3rem">Vuelve la red. ¿Cuál de los dos líderes se
+      queda, y qué pasa con <code>x=5</code>?</p>
+      <div class="opciones" id="op-vuelve">
+        <button data-op="correcta">El 2, porque va en el término 2; <code>x=5</code> se descarta</button>
+        <button data-op="viejo">El 0, que fue elegido primero; <code>x=8</code> se descarta</button>
+        <button data-op="junta">El 2, y agrega <code>x=5</code> al final de su registro</button>
+        <button data-op="vota">Ninguno: los cinco votan cuál de las dos escrituras vale</button>
+      </div>
+      <div id="ver-vuelve" class="veredicto"></div>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>2. ¿Confirmada o todavía no?</h2>
+    <p style="margin-top:0">En cada caso hay un líder activo. Diga si ya puede confirmar la
+    escritura.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Caso</th><th>¿Se confirma?</th><th>Por qué</th></tr></thead>
+        <tbody id="cuerpo-casos"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-casos">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-casos"></span>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Cuánto espera el cliente</h2>
+    <p style="margin-top:0">El líder les manda la escritura a todos los seguidores a la vez. Cada uno
+    contesta cuando puede.</p>
+    <div class="fila-n">
+      <label>Los seguidores contestan en:</label>
+      <span class="presets" id="presets-demoras"></span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿A los cuántos milisegundos queda confirmada?</b></div>
+    <div class="opciones" id="op-demora"></div>
+    <div id="ver-demora" class="veredicto"></div>
+    <div class="chips" id="chips-demora" style="margin-top:0.7rem"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Leer del líder viejo</h2>
+    <p style="margin-top:0">Durante el corte, cuando el otro lado ya confirmó <code>x=8</code>, un
+    cliente que solo alcanza al nodo 0 le pregunta cuánto vale <code>x</code>. El 0 todavía se cree
+    líder y contesta con lo último que tiene confirmado.</p>
+    <div><b>¿Qué valor devuelve?</b></div>
+    <div class="opciones" id="op-lee"></div>
+    <div id="ver-lee" class="veredicto"></div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">¿Cómo evita un líder contestar con un dato
+    viejo?</p>
+    <div class="opciones" id="op-evita">
+      <button data-op="reloj">Contesta solo si fue elegido hace poco</button>
+      <button data-op="ultima">Contesta con su última entrada, aunque no esté confirmada</button>
+      <button data-op="vecino">Le pregunta antes a cualquier otro nodo</button>
+      <button data-op="correcta">Comprueba antes que una mayoría lo sigue reconociendo</button>
+    </div>
+    <div id="ver-evita" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Para resolver a mano</h2>
+    <p style="margin-top:0">Repita la traza de la primera parte con otro corte: el nodo 0, que es el
+    líder, queda con el 1 y el 2, y del otro lado quedan el 3 y el 4. Durante el corte se le piden al 0 las
+    dos escrituras, <code>x=5</code> y después <code>x=8</code>. Escriba los cinco registros cuando
+    vuelve la red y diga cuáles escrituras están confirmadas. El 3 y el 4 llevan varios plazos
+    postulándose y van en un término mayor que el del 0: siga la elección que eso provoca y diga
+    quiénes la pueden ganar.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="raft-registro.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

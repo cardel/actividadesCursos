@@ -15,8 +15,8 @@ un número hay que escoger uno, y cada respuesta equivocada dice por qué no.
 
 Cuántos contenedores aparecen en la máquina después de arrancar el clúster y
 qué corre dentro de ellos. El centro del ejercicio es la tabla de los cinco
-puertos publicados: cuál atiende las órdenes de `kubectl`, por cuál sale el
-tráfico de los Services y cuáles tres son andamio del nodo. Cierra con lo que
+puertos publicados: cuál atiende las órdenes de `kubectl`, cuáles cuatro son
+andamio del nodo y por qué ninguno es un `NodePort`. Cierra con lo que
 este montaje de un solo nodo no puede mostrar y con cuál de las dos órdenes de
 cierre conserva los objetos aplicados.
 

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El plazo de espera y el nodo que calla</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>El plazo de espera y el nodo que calla</h1>
+  <p class="intro">Tres nodos le mandan un latido a un monitor cada 0,2 segundos. C muere en el
+  segundo 1. B sigue vivo y se queda pausado 1,2 segundos desde el 2. El monitor solo ve
+  silencio, y con un plazo tiene que decidir de quién sospecha.</p>
+
+  <div class="carta">
+    <h2>1. El monitor, con cuatro plazos</h2>
+    <div class="fila-n">
+      <label>Plazo de espera:</label>
+      <span class="presets">
+        <button data-plazo="500">0,5 s</button>
+        <button data-plazo="1000">1 s</button>
+        <button data-plazo="2000">2 s</button>
+        <button data-plazo="3000">3 s</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿En qué segundo sospecha el monitor de C?</b></div>
+    <div class="opciones" id="op-sospecha"></div>
+    <div id="ver-sospecha" class="veredicto"></div>
+    <div id="caja-traza" hidden>
+      <div class="codigo" id="traza-latidos" style="margin-top:0.7rem"></div>
+      <div id="panel-latidos" style="margin-top:0.8rem"></div>
+      <div class="nota">Azul: llegan latidos. Ámbar: silencio que el plazo tolera. Rojo: el monitor
+      sospecha.</div>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Escoger el plazo</h2>
+    <div><b>¿Cuál es el más corto de estos plazos que no acusa a B?</b></div>
+    <div class="opciones" id="op-minimo"></div>
+    <div id="ver-minimo" class="veredicto"></div>
+    <div id="caja-plazos" hidden>
+      <div class="envoltura-tabla" style="margin-top:0.7rem">
+        <table>
+          <thead><tr><th>Plazo</th><th>Detecta a C en</th><th>Demora desde que murió</th><th>B, que estaba vivo</th></tr></thead>
+          <tbody id="cuerpo-plazos"></tbody>
+        </table>
+      </div>
+    </div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">Alguien quiere enterarse antes y baja el plazo
+    a 0,15 s, con los latidos igual, cada 0,2 s. ¿Qué hace el monitor?</p>
+    <div class="opciones" id="op-corto">
+      <button data-op="mejor">Detecta a C en 1,15 s y no se equivoca con los otros dos</button>
+      <button data-op="correcta">Acusa a los tres una y otra vez, también a A, que nunca se detuvo</button>
+      <button data-op="igual">Se comporta como con 0,2 s, porque no puede ver nada más fino</button>
+      <button data-op="soloB">Acusa a B desde el principio, y a los demás solo si se detienen</button>
+    </div>
+    <div id="ver-corto" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. ¿Se hace una vez o dos?</h2>
+    <p style="margin-top:0">A le encargó un trabajo a B y venció el plazo sin respuesta. A decide
+    pasárselo a C. Diga cuántas veces se termina haciendo ese trabajo según lo que le pasó a
+    B.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Lo que pasó</th><th>El trabajo se hace</th><th>Por qué</th></tr></thead>
+        <tbody id="cuerpo-causas"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-causas">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-causas"></span>
+    </div>
+    <div class="alerta" id="nota-causas" hidden>Desde A los cuatro casos se ven igual: venció el
+    plazo y no llegó nada. En dos de ellos repartir de nuevo hace el trabajo dos veces.</div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Preguntarles a los demás</h2>
+    <p style="margin-top:0">A les pide a C y a D que también prueben. Diga qué indica cada
+    observación.</p>
+    <div class="envoltura-tabla">
+      <table>
+        <thead><tr><th>Lo que se observa</th><th>Qué indica</th><th>Respuesta</th></tr></thead>
+        <tbody id="cuerpo-pistas"></tbody>
+      </table>
+    </div>
+    <div class="botones" style="margin-top:0.6rem">
+      <button id="btn-pistas">Empezar de nuevo</button>
+      <span class="progreso" id="progreso-pistas"></span>
+    </div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">Ni A ni C ni D llegan a B. ¿Ya se puede
+    repartir su trabajo con la seguridad de que nadie más lo está haciendo?</p>
+    <div class="opciones" id="op-seguro">
+      <button data-op="tres">Sí: tres nodos coinciden, y eso descarta un fallo de la red</button>
+      <button data-op="plazo">Sí, si el plazo fue más largo que la pausa más larga conocida</button>
+      <button data-op="otra">No: hace falta que un cuarto nodo lo confirme</button>
+      <button data-op="correcta">No: B puede estar aislado de todos y seguir trabajando</button>
+    </div>
+    <div id="ver-seguro" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Para resolver en la máquina</h2>
+    <p style="margin-top:0">En <code>latidos.py</code>, cambie la pausa de B de 1,2 a 3 segundos.
+    Escoja un plazo que no lo acuse y diga cuánto tarda entonces en detectar a C. Después proponga
+    una regla para que el monitor ajuste el plazo de cada nodo según los latidos que le ha visto, y
+    describa una pausa que la engañe.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="latidos.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

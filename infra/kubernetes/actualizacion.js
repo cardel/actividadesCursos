@@ -284,8 +284,9 @@ var RAZONES_PAUSE = {
     "tráfico.",
   reinicia: "<code>resume</code> continúa desde donde quedó. Lo que ya se cambió no se " +
     "vuelve a cambiar.",
-  bloqueo: "El Deployment sigue aceptando cambios, y de hecho se le puede pedir la vuelta " +
-    "atrás estando en pausa."
+  bloqueo: "El Deployment sigue aceptando cambios, y se aplican cuando se reanuda. Lo que " +
+    "<code>kubectl</code> rechaza en pausa es <code>rollout undo</code>: antes hay que " +
+    "escribir <code>rollout resume</code>."
 };
 
 var RAZONES_DESHACER = {

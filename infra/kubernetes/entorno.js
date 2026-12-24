@@ -14,9 +14,12 @@ var MINIKUBE = {
 
 var ROLES_PUERTO = [
   { clave: "kubectl", rotulo: "entra kubectl" },
-  { clave: "services", rotulo: "sale el tráfico de los Services" },
+  { clave: "nodeport", rotulo: "es un NodePort" },
   { clave: "andamio", rotulo: "andamio del nodo" }
 ];
+
+/* El rango del que Kubernetes toma los NodePort si no se cambia. */
+var RANGO_NODEPORT = { desde: 30000, hasta: 32767 };
 
 var PUERTOS = [
   { publicado: 32768, interno: 22, clave: "andamio",
@@ -29,8 +32,10 @@ var PUERTOS = [
   { publicado: 32771, interno: 8443, clave: "kubectl",
     razon: "Por aquí entra <code>kubectl</code>: el 8443 del nodo es el API server, el punto " +
       "único de entrada al clúster." },
-  { publicado: 32772, interno: 32443, clave: "services",
-    razon: "Por aquí sale el tráfico de los Services: es el rango de <code>NodePort</code>." }
+  { publicado: 32772, interno: 32443, clave: "andamio",
+    razon: "Andamio. Es el proxy de la pausa automática de Minikube. El número cae entre " +
+      RANGO_NODEPORT.desde + " y " + RANGO_NODEPORT.hasta + ", el rango por defecto de los " +
+      "<code>NodePort</code>, pero es un solo puerto y no pertenece a ningún Service." }
 ];
 
 /* ---------- las cuentas ---------- */
@@ -89,9 +94,9 @@ function opcionesApi() {
     { valor: api.interno, clave: "interno",
       razon: "El <code>" + api.interno + "</code> es el puerto del nodo, el lado derecho de " +
         "la flecha. Desde el equipo se marca el publicado." },
-    { valor: puertoDeRol("services").publicado, clave: "nodeport",
-      razon: "El rango de <code>NodePort</code> es ese, y por ahí sale el tráfico de los " +
-        "Services que se publiquen." },
+    { valor: PUERTOS[4].publicado, clave: "pausa",
+      razon: "Ese lleva al <code>" + PUERTOS[4].interno + "</code> del nodo, el proxy de la " +
+        "pausa automática de Minikube." },
     { valor: PUERTOS[0].publicado, clave: "ssh",
       razon: "El SSH del nodo está detrás de ese. Sirve para entrar a la máquina, no para hablarle al " +
         "API server." }
@@ -110,6 +115,19 @@ var RAZONES_DENTRO = {
     "publicado. Lo que vive dentro es lo que atiende esas órdenes.",
   etcd: "<code>etcd</code> está ahí dentro, con el resto del plano de control. Nada del " +
     "clúster quedó como proceso suelto del equipo."
+};
+
+var RAZONES_NODEPORT = {
+  correcta: "Eso es. Docker publicó los cinco puertos al crear el nodo, antes de que existiera " +
+    "ningún Service, y el 30575 no está entre ellos. En Linux se llega con la IP del " +
+    "nodo y ese puerto; en macOS y Windows, por el túnel que abre " +
+    "<code>minikube service</code>.",
+  pausa: "El 32443 es un solo puerto, el del proxy de la pausa automática. Que caiga en el " +
+    "rango de los <code>NodePort</code> no lo vuelve la entrada de los demás.",
+  api: "Por el 8443 entran las órdenes de <code>kubectl</code>, no las peticiones de los " +
+    "clientes de un Service.",
+  nuevo: "Los puertos de un contenedor se publican al crearlo. Docker no agrega otro cuando " +
+    "aparece un Service dentro del nodo."
 };
 
 var RAZONES_STATUS = {
@@ -185,9 +203,8 @@ function iniciar() {
       { texto: "puertos publicados", valor: PUERTOS.length },
       { texto: "andamio del nodo",
         valor: completo(puertos) ? cuantosConRol("andamio") : "?", cuenta: true },
-      { texto: "los que importan hoy",
-        valor: completo(puertos)
-          ? cuantosConRol("kubectl") + cuantosConRol("services") : "?", cuenta: true }
+      { texto: "NodePort",
+        valor: completo(puertos) ? cuantosConRol("nodeport") : "?", cuenta: true }
     ]);
     document.querySelectorAll("#cuerpo-puertos button").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -203,6 +220,7 @@ function iniciar() {
   Motor.opcionesNumericas("op-api", "ver-api", opcionesApi);
 
   Motor.conectarOpciones("op-dentro", "ver-dentro", RAZONES_DENTRO);
+  Motor.conectarOpciones("op-nodeport", "ver-nodeport", RAZONES_NODEPORT);
   Motor.conectarOpciones("op-status", "ver-status", RAZONES_STATUS);
   Motor.conectarOpciones("op-unnodo", "ver-unnodo", RAZONES_UNNODO);
   Motor.conectarOpciones("op-recursos", "ver-recursos", RAZONES_RECURSOS);
@@ -222,6 +240,7 @@ if (typeof module !== "undefined" && module.exports) {
     cuantosConRol: cuantosConRol, puertoDeRol: puertoDeRol,
     aciertosPuertos: aciertosPuertos, completo: completo, razonPuerto: razonPuerto,
     opcionesContenedores: opcionesContenedores, opcionesApi: opcionesApi,
+    RANGO_NODEPORT: RANGO_NODEPORT, RAZONES_NODEPORT: RAZONES_NODEPORT,
     RAZONES_DENTRO: RAZONES_DENTRO, RAZONES_STATUS: RAZONES_STATUS,
     RAZONES_UNNODO: RAZONES_UNNODO, RAZONES_RECURSOS: RAZONES_RECURSOS,
     RAZONES_CIERRE: RAZONES_CIERRE

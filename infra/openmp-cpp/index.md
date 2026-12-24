@@ -1,7 +1,7 @@
 # Ejercicios · Infra · Openmp cpp
 
-OpenMP en C++. Los apartados van en el orden de la clase y todos se resuelven
-en el navegador. Cada uno parte de una medición de la sesión y la deja mover:
+OpenMP en C++. Los apartados van en el orden de la clase y casi todos se
+resuelven en el navegador. Cada uno parte de una medición de la sesión y la deja mover:
 antes de ver un número hay que escribirlo, y cada respuesta equivocada dice por
 qué no.
 
@@ -61,6 +61,36 @@ Las tres compilan. Una da el resultado correcto en 31 ms y otra lo multiplica
 por el número de hilos; la tercera también acierta el número, pero corre
 secuencial y solo el reloj lo delata. Prediga qué imprime la del medio y vea qué
 delata a cada error, incluida la versión de la matriz que recorre por columnas.
+
+## Falsa compartición
+
+### [False sharing](../introduccion-programacion-paralela/falso.html){ target=_blank rel=noopener }
+
+Cuatro hilos, cada uno escribiendo en su propia posición de un arreglo. El
+resultado siempre es correcto y el programa puede ser lento igual.
+
+Hay dos perillas y las cuatro combinaciones importan. La tabla del final
+guarda la sorpresa: sin relleno y con las escrituras por bloques el costo es
+el mismo que con relleno. Compartir la línea no basta para que duela; hace
+falta que dos núcleos se turnen para escribirla.
+
+### Cuentas sobre el false sharing
+
+1. Cuatro hilos acumulan en `long sumas[4]` y el programa va más lento que la
+   versión secuencial. Explique por qué, sin usar la palabra *carrera*.
+2. Proponga dos correcciones distintas y diga cuál prefiere y por qué.
+3. ¿Por qué un detector de condiciones de carrera no reporta nada aquí?
+4. Con ocho hilos en vez de cuatro y `long sumas[8]`, ¿mejora, empeora o da
+   igual? Justifique con el tamaño de la línea.
+
+### Para comprobar en la máquina
+
+Cuente con cuatro hilos los puntos de una malla que caen dentro de un círculo, con
+un contador por hilo. Escriba dos versiones: una con los contadores seguidos en
+`alignas(64) long cuenta[4]`, que comparten línea, y otra con
+`struct alignas(64) Casilla { long n = 0; };`, que le da una línea a cada uno.
+Compile con `g++ -std=c++17 -O2 -fopenmp -Wall -Wextra` y mida las dos con
+`perf stat`. Compare el tiempo y el contador de fallos de caché.
 
 ## Comparación: std::thread, TBB y OpenMP
 

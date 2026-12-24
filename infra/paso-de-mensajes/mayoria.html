@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decidir por mayoría</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Decidir por mayoría</h1>
+  <p class="intro">Con dos réplicas, un corte de red alcanza para vender dos veces el mismo cupo.
+  Exigir una mayoría lo evita y tiene un precio: el lado que no la junta deja de decidir. Aquí se
+  cuenta cuántos nodos hacen falta y qué lado sigue.</p>
+
+  <div class="carta">
+    <h2>1. Queda un cupo</h2>
+    <p style="margin-top:0">La réplica 1 es la principal y le copia cada venta a la 2. Si la 2 pasa
+    medio segundo sin latidos, toma el lugar de la principal.</p>
+    <div class="botones">
+      <button id="btn-paso" class="primario">Siguiente momento</button>
+      <button id="btn-reiniciar">Volver al inicio</button>
+      <span class="progreso" id="progreso-cupo"></span>
+    </div>
+    <div class="envoltura-tabla" style="margin-top:0.6rem">
+      <table>
+        <thead><tr><th>Segundo</th><th>Qué pasa</th><th>Cupos en 1</th><th>Cupos en 2</th></tr></thead>
+        <tbody id="cuerpo-cupo"></tbody>
+      </table>
+    </div>
+    <div id="pregunta-falla" hidden>
+      <p style="margin-top:1rem;margin-bottom:0.3rem">¿Cuál de las dos réplicas falló?</p>
+      <div class="opciones" id="op-falla">
+        <button data-op="uno">La 1: vendió sin poder copiarle la venta al respaldo</button>
+        <button data-op="correcta">Ninguna: la 2 hizo lo previsto con una sospecha equivocada</button>
+        <button data-op="dos">La 2: se declaró principal antes de que venciera el plazo</button>
+        <button data-op="ambas">Las dos: tenían datos distintos desde antes del corte</button>
+      </div>
+      <div id="ver-falla" class="veredicto"></div>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Cuántos pueden caer</h2>
+    <p style="margin-top:0">Una decisión vale cuando la aceptan
+    <code>⌊n/2⌋ + 1</code> nodos del total, contando también los que no responden.</p>
+    <div class="fila-n">
+      <label>Nodos:</label>
+      <span class="presets">
+        <button data-nodos="3">3</button>
+        <button data-nodos="4">4</button>
+        <button data-nodos="5">5</button>
+        <button data-nodos="6">6</button>
+        <button data-nodos="7">7</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿Cuántos pueden caer sin que el grupo deje de decidir?</b></div>
+    <div class="opciones" id="op-caen"></div>
+    <div id="ver-caen" class="veredicto"></div>
+    <div class="envoltura-tabla" style="margin-top:0.7rem">
+      <table>
+        <thead><tr><th>Nodos</th><th>Mayoría</th><th>Pueden caer</th></tr></thead>
+        <tbody id="cuerpo-mayoria"></tbody>
+      </table>
+    </div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">¿Qué se gana al pasar de tres nodos a
+    cuatro?</p>
+    <div class="opciones" id="op-cuarto">
+      <button data-op="tolera">Tolerar una caída más, porque queda un nodo de reserva</button>
+      <button data-op="rapido">Decidir antes, porque hay más nodos que pueden contestar</button>
+      <button data-op="empate">Evitar que la red se parta en dos lados iguales</button>
+      <button data-op="correcta">Nada en tolerancia, y cada decisión espera un voto más</button>
+    </div>
+    <div id="ver-cuarto" class="veredicto"></div>
+    <div class="fila-n" style="margin-top:1rem">
+      <label>Al revés, se quieren tolerar:</label>
+      <span class="presets">
+        <button data-f="1">1 caída</button>
+        <button data-f="3">3 caídas</button>
+        <button data-f="4">4 caídas</button>
+      </span>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿Cuántos nodos hacen falta, como mínimo?</b></div>
+    <div class="opciones" id="op-hacen"></div>
+    <div id="ver-hacen" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. El voto del nodo 3</h2>
+    <p style="margin-top:0">Cinco nodos deciden quién se lleva el cupo y cada uno vota una vez. Ana
+    tiene los votos de 1 y 2; Beto, los de 4 y 5. Al nodo 3 le llega primero la petición de
+    Beto.</p>
+    <p style="margin-bottom:0.3rem">Después le llega la de Ana. ¿Puede ganar ella también?</p>
+    <div class="opciones" id="op-voto">
+      <button data-op="correcta">No: el 3 ya votó y ella se queda con dos de cinco</button>
+      <button data-op="cambia">Sí, si el 3 cambia su voto antes de que Beto se entere</button>
+      <button data-op="tres">Sí: con 1, 2 y 3 ella también junta tres votos</button>
+      <button data-op="empate">No, porque los dos quedan empatados y se repite la votación</button>
+    </div>
+    <div id="ver-voto" class="veredicto"></div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">Otra corrida: el 3 se cae antes de votar por
+    nadie. Ana tiene dos votos y Beto dos. ¿Qué se decide?</p>
+    <div class="opciones" id="op-cae">
+      <button data-op="cuatro">Se vuelve a contar con mayoría de cuatro nodos, que también es tres</button>
+      <button data-op="primero">Gana el que haya juntado sus dos votos primero</button>
+      <button data-op="correcta">Nada: hacen falta tres de cinco y ninguno los tiene</button>
+      <button data-op="reparte">Se decide con los cuatro que contestaron: empate y cupo partido</button>
+    </div>
+    <div id="ver-cae" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Se parte la red de un Swarm</h2>
+    <p style="margin-top:0">Los managers de Docker Swarm deciden por mayoría. El enlace entre los
+    centros de datos se corta y quedan estos grupos:</p>
+    <div class="fila-n">
+      <label>Managers:</label>
+      <span class="presets" id="presets-corte"></span>
+    </div>
+    <div class="secuencia" id="fichas-corte"></div>
+    <div><b>¿Qué lado puede seguir creando servicios?</b></div>
+    <div class="opciones" id="op-lado"></div>
+    <div id="ver-lado" class="veredicto"></div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">En el lado que perdió la mayoría hay tareas
+    corriendo. ¿Qué pasa con ellas?</p>
+    <div class="opciones" id="op-tareas">
+      <button data-op="paran">Se detienen, para no contradecir al otro lado</button>
+      <button data-op="correcta">Siguen atendiendo, pero nadie las puede mover ni actualizar</button>
+      <button data-op="migran">Pasan solas al lado que conserva la mayoría</button>
+      <button data-op="normal">Siguen, y las órdenes nuevas se guardan para después</button>
+    </div>
+    <div id="ver-tareas" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>5. Para resolver a mano</h2>
+    <p style="margin-top:0">Una empresa tiene dos centros de datos y cinco managers. Repártalos de
+    modo que el Swarm siga decidiendo cuando se pierda cualquiera de los dos centros. Si no
+    encuentra el reparto, demuestre que no existe y diga qué habría que agregar.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="mayoria.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dos envíos que se cruzan</title>
+<link rel="stylesheet" href="../../comun/estilo.css">
+</head>
+<body>
+<div class="contenedor">
+  <a class="volver" href="#">← Volver a los ejercicios</a>
+  <h1>Dos envíos que se cruzan</h1>
+  <p class="intro">Cada proceso tiene un vector y necesita el del otro. Las mismas dos llamadas,
+  en otro orden, terminan o se quedan esperando sin un mensaje de error. Aquí se prueban los
+  tres órdenes de <code>cruce.cpp</code> y después cuatro procesos en anillo.</p>
+
+  <div class="carta">
+    <h2>1. Tres órdenes, cuatro tamaños</h2>
+    <div class="fila-n">
+      <label>Orden:</label>
+      <span class="presets">
+        <button data-orden="turnos">por turnos</button>
+        <button data-orden="recibir">los dos reciben primero</button>
+        <button data-orden="enviar">los dos envían primero</button>
+      </span>
+    </div>
+    <div class="fila-n" style="margin-top:0.5rem">
+      <label>Enteros:</label>
+      <span class="presets">
+        <button data-n="1">1</button>
+        <button data-n="1000">1000</button>
+        <button data-n="1100">1100</button>
+        <button data-n="1000000">1.000.000</button>
+      </span>
+    </div>
+    <div class="envoltura-tabla" style="margin-top:0.7rem">
+      <table>
+        <thead><tr><th></th><th>Rango 0</th><th>Rango 1</th></tr></thead>
+        <tbody id="cuerpo-programa"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:0.7rem"><b>¿Cómo acaba esta corrida?</b></div>
+    <div class="opciones" id="op-acaba">
+      <button data-fin="termina">Terminan los dos</button>
+      <button data-fin="cuelga">Se quedan esperando</button>
+    </div>
+    <div id="ver-acaba" class="veredicto"></div>
+    <div id="caja-rondas" hidden>
+      <div class="envoltura-tabla" style="margin-top:0.7rem">
+        <table>
+          <thead><tr><th>Ronda</th><th>Qué avanza</th><th>Rango 0 queda en</th><th>Rango 1 queda en</th></tr></thead>
+          <tbody id="cuerpo-rondas"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="chips" id="chips-cruce" style="margin-top:0.7rem"></div>
+    <div class="nota">El límite entre 1000 y 1100 enteros se midió con Open MPI 5.0.11 y dos
+    procesos en el mismo equipo. En otra instalación cambia.</div>
+  </div>
+
+  <div class="carta">
+    <h2>2. Pasó la prueba y se cuelga con los datos reales</h2>
+    <p style="margin-top:0;margin-bottom:0.3rem">Un programa intercambia vectores con los dos
+    procesos enviando primero. Con 1000 enteros pasó todas las pruebas; con los 50.000 del caso
+    real se queda detenido. ¿Qué se cambia?</p>
+    <div class="opciones" id="op-arreglo">
+      <button data-op="trozos">Partir cada vector en envíos de 1000 enteros, que sí caben en el búfer</button>
+      <button data-op="correcta">El orden en uno de los dos: que reciba antes de enviar</button>
+      <button data-op="barrera">Nada en las llamadas: basta una barrera antes de los envíos</button>
+      <button data-op="plazo">El plazo de <code>timeout</code>, porque 50.000 enteros tardan más</button>
+    </div>
+    <div id="ver-arreglo" class="veredicto"></div>
+  </div>
+
+  <div class="carta">
+    <h2>3. Cuatro procesos en anillo</h2>
+    <p style="margin-top:0">Cada uno le envía un millón de enteros al siguiente y recibe del
+    anterior. El 3 le envía al 0.</p>
+    <div><b>Si los cuatro envían primero, ¿cuántos terminan?</b></div>
+    <div class="opciones" id="op-anillo"></div>
+    <div id="ver-anillo" class="veredicto"></div>
+    <p style="margin-top:1rem;margin-bottom:0.3rem">Se cambia solo el rango 0, que ahora recibe
+    primero. ¿Quién es el primero que logra enviar?</p>
+    <div class="opciones" id="op-primero">
+      <button data-op="uno">El 1, porque recibe del 0</button>
+      <button data-op="todos">Los tres que envían, a la vez</button>
+      <button data-op="cero">El 0, porque es el que cambió</button>
+      <button data-op="correcta">El 3, porque le envía al 0</button>
+    </div>
+    <div id="ver-primero" class="veredicto"></div>
+    <div style="margin-top:1rem"><b>Una ronda son todos los mensajes que pasan a la vez. ¿Cuántas
+    rondas tarda el anillo completo con ese arreglo?</b></div>
+    <div class="opciones" id="op-rondas"></div>
+    <div id="ver-rondas" class="veredicto"></div>
+    <div id="caja-anillo" hidden>
+      <div class="envoltura-tabla" style="margin-top:0.7rem">
+        <table>
+          <thead><tr><th>Procesos</th><th>El 0 recibe primero</th><th>Los impares reciben primero</th></tr></thead>
+          <tbody id="cuerpo-anillo"></tbody>
+        </table>
+      </div>
+      <div class="nota">Si los pares envían primero y los impares reciben primero, la mitad de los
+      mensajes pasa en la primera ronda y la otra mitad en la segunda, con cualquier número par
+      de procesos.</div>
+    </div>
+  </div>
+
+  <div class="carta">
+    <h2>4. Para resolver a mano</h2>
+    <p style="margin-top:0">Con cinco procesos, el 4 y el 0 son vecinos y los dos son pares. Siga
+    la regla de pares e impares con un millón de enteros, diga si el anillo termina y en cuántas
+    rondas. Después escriba el programa y compruébelo con <code>timeout 5 mpirun -np 5</code>.</p>
+  </div>
+</div>
+<script src="../comun/motor.js"></script>
+<script src="cruce.js"></script>
+<script src="../../comun/volver.js"></script>
+</body>
+</html>
