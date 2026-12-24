@@ -92,8 +92,8 @@ var RAZONES_MECANISMO = {
   lider: "La elección de líder decide quién ordena las escrituras cuando hay varias réplicas " +
     "del mismo dato. No cambia cuántos datos caben: el líder tendría el mismo problema de " +
     "espacio.",
-  consenso: "El consenso sirve para acordar un valor entre nodos, y cobra al menos dos rondas " +
-    "de red por decisión. Usarlo en cada lectura de perfil haría lento lo que ahora cuesta una " +
+  consenso: "El consenso sirve para acordar un valor entre nodos, y cobra al menos una ronda " +
+    "de red por decisión, con el líder ya elegido. Usarlo en cada lectura de perfil haría lento lo que ahora cuesta una " +
     "sola ida, y seguiría sin resolver dónde guardar los treinta millones."
 };
 
