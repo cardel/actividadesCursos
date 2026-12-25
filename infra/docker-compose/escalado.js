@@ -118,16 +118,16 @@ var RAZONES_PUERTO_FIJO = {
     "intentarlo: lo toma una sola.",
   rango: "El número sale del archivo, y ahí está escrito uno fijo para el servicio. Compose " +
     "no lo va corriendo réplica por réplica.",
-  caidas: "No llegan a quedar reiniciando. El puerto se reserva al crear el contenedor, y es " +
-    "ahí donde la orden se detiene."
+  caidas: "No llegan a quedar reiniciando. Los contenedores se crean, el segundo pide el 8080 " +
+    "al arrancar, recibe <code>port is already allocated</code> y la orden se detiene ahí."
 };
 
 var RAZONES_ARREGLO = {
   correcta: "Eso es. Sin <code>ports</code>, las réplicas quedan alcanzables dentro de la red " +
     "del proyecto y ninguna pelea por el 8080. Quien publica el puerto es el balanceador, y " +
     "él decide a qué réplica le manda cada petición.",
-  restart: "<code>restart</code> trabaja sobre contenedores que ya existen, y el choque " +
-    "aparece al crearlos. Levantarlas de una en una tampoco libera nada: la primera retiene " +
+  restart: "<code>restart</code> vuelve a arrancar un contenedor, y al arrancar pediría otra " +
+    "vez el mismo puerto. Levantarlas de una en una tampoco libera nada: la primera retiene " +
     "el puerto mientras viva.",
   host: "En la red del anfitrión no hay una dirección por contenedor: las réplicas usan la " +
     "pila de red de la máquina, así que el 8080 sigue siendo el mismo para las tres.",
